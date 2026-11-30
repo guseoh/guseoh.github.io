@@ -27,21 +27,22 @@ JPA, Spring Security, HTTP·Network, Database, Infra 등으로 학습 범위를 
 
 
 
-목차, 읽기 진행률, 코드 하이라이팅과 관련 글 탐색을 지원해  
+본문 옆에 따라오는 목차, 시리즈 순서 배너, 코드 복사와 관련 글 추천으로  
 긴 기술 글에서도 필요한 내용을 쉽게 찾을 수 있도록 구성했습니다.
 
 ### 🔎 Explore
 
 
 
-본문 검색과 Category, Tag를 이용해 이전에 학습한 내용을 다시 찾을 수 있습니다.
+어느 페이지에서나 Ctrl/⌘ + K로 제목·본문·코드를 검색하고,  
+연도별 글 목록과 카테고리·태그·시리즈로 이전에 학습한 내용을 다시 찾을 수 있습니다.
 
 ### 🌓 Theme
 
 
 
-Light / Dark Mode와 반응형 레이아웃을 지원해  
-데스크톱과 모바일 환경 모두에서 사용할 수 있습니다.
+시스템 설정을 따르는 Light / Dark Mode를 지원하고,  
+두 모드 모두 같은 틸(teal) 강조색과 WCAG AA 대비 기준을 지킵니다.
 
 <br />
 
@@ -58,7 +59,7 @@ Light / Dark Mode와 반응형 레이아웃을 지원해
 Astro가 콘텐츠를 정적 페이지로 생성하며,  
 GitHub Actions에서 검증과 빌드를 수행한 뒤 **GitHub Pages**에 배포합니다.
 
-댓글은 **Utterances**를 통해 이 저장소의 GitHub Issues와 연결합니다.
+댓글은 **giscus**(GitHub Discussions)로 연결합니다. `src/config/site.ts`의 categoryId가 비어 있는 동안에는 **Utterances**(GitHub Issues)를 사용합니다.
 
 <br />
 
