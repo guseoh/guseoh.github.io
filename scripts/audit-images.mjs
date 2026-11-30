@@ -45,7 +45,10 @@ for (const file of markdown) {
   // Drafts and UI fixtures (ui-preview/) are tracked but not emitted in dist.
   const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
   const isDraft = /^draft:\s*true\s*$/m.test(frontmatter);
-  const slug = frontmatter.match(/^slug:\s*["']?([^\n"']+)/m)?.[1]?.trim();
+  // Same default as generateId in src/content.config.ts.
+  const slug = frontmatter.match(/^slug:\s*["']?([^\n"']+)/m)?.[1]?.trim()
+    || path.relative(blogRoot, file).replace(/\.md$/i, "").split(path.sep)
+      .map((part) => part.toLowerCase().replace(/\s+/g, "-")).join("/");
   const isFixture = slug?.startsWith("ui-preview/") ?? false;
   if (!isDraft && !isFixture && localImageCount > 0) {
     publishedPostsWithImages++;

@@ -31,10 +31,11 @@ test("공개 글만 검색·RSS·sitemap에 등록되고 개별 canonical을 가
   for (const file of files) {
     const markdown = await readFile(file, "utf8");
     const meta = markdown.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
-    const slug = meta.match(/^slug:\s*["']?([^"'\r\n]+)["']?\s*$/m)?.[1];
-    const draft = meta.match(/^draft:\s*(true|false)\s*$/m)?.[1];
-    expect(slug, file).toBeTruthy();
-    expect(draft, file).toMatch(/^(true|false)$/);
+    // Same default as generateId in src/content.config.ts.
+    const slug = meta.match(/^slug:\s*["']?([^"'\r\n]+)["']?\s*$/m)?.[1]
+      ?? path.relative(path.resolve("src/content/blog"), file).replace(/\.md$/i, "")
+        .split(path.sep).map((part) => part.toLowerCase().replace(/\s+/g, "-")).join("/");
+    const draft = meta.match(/^draft:\s*(true|false)\s*$/m)?.[1] ?? "false";
     (draft === "true" ? drafts : slug?.startsWith("ui-preview/") ? fixtures : published).push(`/blog/${slug}/`);
   }
 

@@ -20,7 +20,7 @@ for (const file of files) {
     continue;
   }
 
-  const slug = normalizePostSlug(readScalar(frontmatter, "slug"));
+  const slug = normalizePostSlug(readScalar(frontmatter, "slug") || legacySlugFor(file));
   const aliases = readList(frontmatter, "aliases").map(normalizeBlogPath);
   const commentKey = normalizeBlogPath(readScalar(frontmatter, "commentKey") || slug);
   const legacyPath = normalizeBlogPath(legacySlugFor(file));
@@ -31,7 +31,7 @@ for (const file of files) {
   const lastVerified = parseOptionalDate(readScalar(frontmatter, "lastVerified"));
 
   assert(slug.length > 0, `${relativePath} slug가 비어 있습니다.`);
-  assert(draftValue === "true" || draftValue === "false", `${relativePath} draft는 true 또는 false여야 합니다.`);
+  assert(draftValue === "" || draftValue === "true" || draftValue === "false", `${relativePath} draft는 true 또는 false여야 합니다.`);
   assert(commentKey.startsWith("/blog/"), `${relativePath} commentKey는 /blog/.../ 형태여야 합니다.`);
 
   if (legacyPath !== normalizeBlogPath(slug)) {

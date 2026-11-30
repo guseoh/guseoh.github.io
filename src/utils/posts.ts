@@ -77,15 +77,8 @@ export function getPostActivityDate(post: CollectionEntry<"blog">) {
   return post.data.updated ?? post.data.lastVerified ?? post.data.date;
 }
 
+// Every post gets a generated 1200x630 card (src/pages/og/[...slug].png.ts).
 export function getPostOgImagePath(post: CollectionEntry<"blog">) {
-  // Existing Markdown uses /og-image.svg as a legacy default.
-  // Preserve genuinely custom hero images without redirecting old metadata.
-  if (post.data.heroImage
-    && post.data.heroImage !== SITE_OG_IMAGE
-    && post.data.heroImage !== "/og-image.svg") {
-    return post.data.heroImage;
-  }
-
   return `/og/${encodeURIComponent(getPostSlug(post)).replace(/%2F/g, "/")}.png`;
 }
 

@@ -8,7 +8,6 @@ tags:
     - Learning
 aliases:
     - "/blog/ui-preview/02-code-and-table/"
-draft: false
 ---
 
 > [!WARNING]

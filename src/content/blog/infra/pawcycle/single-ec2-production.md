@@ -2,11 +2,7 @@
 title: "제한된 비용에서 단일 EC2 운영 구조를 선택한 이유"
 description: "PawCycle Commerce를 단일 EC2에 배포하면서 비용과 장애 격리 사이에서 어떤 선택을 했고, proxy 단절 문제를 어떻게 해결하고 검증했는지 정리한다."
 date: 2026-07-24
-updated: 2026-07-24
 lastVerified: 2026-07-24
-slug: "infra/pawcycle/single-ec2-production"
-aliases: []
-commentKey: "/blog/infra/pawcycle/single-ec2-production/"
 category: "Infra"
 tags:
     - AWS
@@ -18,7 +14,6 @@ testedWith:
     os: "Ubuntu 24.04 LTS"
 series: "pawcycle-commerce-운영-트러블슈팅"
 chapter: 1
-heroImage: "/og-image.svg"
 draft: true
 ---
 

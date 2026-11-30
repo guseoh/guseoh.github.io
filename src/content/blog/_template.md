@@ -2,7 +2,6 @@
 title: "글 제목"
 description: "글이 답할 핵심 질문이나 다루는 범위를 한두 문장으로 작성한다."
 date: YYYY-MM-DD
-slug: "category/example-post"
 category: "Category"
 tags:
     - Topic
@@ -15,15 +14,16 @@ draft: true
 - 실제 코드, 테스트, 설정, 로그와 공식 자료로 내용을 확인한다.
 - 확인하지 않은 버전과 실행 결과는 frontmatter나 본문에 작성하지 않는다.
 - date는 최초 작성일을 YYYY-MM-DD 형식으로 입력한다.
-- slug로 URL과 기본 댓글 식별자가 자동 생성되므로 발행 후 변경하지 않는다.
-- 기존 댓글 연결을 유지해야 하는 특별한 경우에만 commentKey를 명시한다.
+- URL과 댓글 식별자는 파일 경로로 자동 생성된다(예: jpa/persistence-context.md → /blog/jpa/persistence-context/). 발행 후에는 파일을 옮기거나 이름을 바꾸지 않는다.
+- 경로와 다른 URL이 필요할 때만 slug를, 기존 댓글을 이어야 하는 특별한 경우에만 commentKey를 명시한다.
+- 필수 항목은 title, description, date, category, tags다. draft는 발행 전까지만 true로 두고 발행할 때 줄을 지운다.
 - aliases는 이전 공개 URL이 있을 때만 /blog/.../ 형식으로 추가한다.
 - updated는 실제 수정 시, lastVerified는 실제 내용과 링크를 재검증한 경우에만 추가한다.
-- featured·heroImage는 대표 글 지정이나 별도 이미지가 필요할 때만 추가한다.
+- 공유 이미지는 제목으로 자동 생성된다.
 - testedWith는 실제로 확인한 환경만 남기고, 검증 환경이 없으면 필드를 삭제한다.
 - series에는 src/data/series.json에 등록된 id만 작성한다. 시리즈에 속하지 않으면 series와 chapter를 삭제한다.
-- 서로 다른 공개 글을 연결할 때는 실제 게시글의 /blog/.../ 경로로 Markdown 링크를 작성한다. 없는 글/초안 링크로 Backlinks를 만들지 않는다.
-- chapter는 같은 카테고리나 등록된 Series에서 학습 순서를 실제로 정했을 때만 작성한다. 관계 그래프는 이 순서와 실제 본문 링크만 활용한다.
+- 서로 다른 공개 글을 연결할 때는 실제 게시글의 /blog/.../ 경로로 Markdown 링크를 작성한다.
+- chapter는 시리즈 안에서의 읽기 순서(1부터)다. series 없이 쓰지 않는다.
 - 본문 heading은 ## 1. ..., ### 1.1 ...처럼 번호를 사용한다.
 - 코드 펜스에는 java, sql, yaml, json, http, bash, text 같은 언어 이름만 작성한다.
 - 파일명과 코드 설명은 코드 블록 밖의 일반 문단에 작성한다.
