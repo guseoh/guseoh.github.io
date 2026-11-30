@@ -552,3 +552,27 @@
 .search-dialog__all:focus-visible {
   text-decoration: underline;
 }
+
+.search-dialog__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.1rem 1rem 0.2rem;
+}
+
+.search-dialog__chips button {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  padding: 0.25rem 0.7rem;
+  cursor: pointer;
+}
+
+.search-dialog__chips button:hover,
+.search-dialog__chips button:focus-visible {
+  border-color: var(--accent);
+  color: var(--link-hover);
+}

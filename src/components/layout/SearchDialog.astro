@@ -19,6 +19,10 @@
     />
     <kbd>Esc</kbd>
   </form>
+  <div class="search-dialog__recent" data-search-dialog-recent hidden>
+    <p class="search-dialog__status">최근 검색어</p>
+    <div class="search-dialog__chips" data-search-dialog-recent-list></div>
+  </div>
   <p class="search-dialog__status" data-search-dialog-status role="status" aria-live="polite"></p>
   <ul id="search-dialog-results" class="search-dialog__results" role="listbox" aria-label="검색 결과"></ul>
   <a class="search-dialog__all" data-search-dialog-all href="/search/">검색 페이지에서 필터와 함께 보기 →</a>
@@ -34,6 +38,48 @@
   const allLink = document.querySelector<HTMLAnchorElement>("[data-search-dialog-all]");
   const form = document.querySelector<HTMLFormElement>("[data-search-dialog-form]");
   const MAX_RESULTS = 6;
+  // Shared with the /search/ page so both show the same history.
+  const RECENT_KEY = "guseo:recent-searches";
+  const RECENT_LIMIT = 5;
+  const recent = document.querySelector<HTMLElement>("[data-search-dialog-recent]");
+  const recentList = document.querySelector<HTMLElement>("[data-search-dialog-recent-list]");
+
+  const readRecent = (): string[] => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === "string") : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const saveRecent = (query: string) => {
+    const value = query.trim();
+    if (!value) return;
+    const next = [value, ...readRecent().filter((item) => item.toLowerCase() !== value.toLowerCase())];
+    try {
+      localStorage.setItem(RECENT_KEY, JSON.stringify(next.slice(0, RECENT_LIMIT)));
+    } catch {
+      // Storage may be unavailable; searching still works.
+    }
+  };
+
+  const renderRecent = (query: string) => {
+    if (!recent || !recentList || !input) return;
+    const searches = query ? [] : readRecent();
+    recent.hidden = searches.length === 0;
+    recentList.replaceChildren(...searches.map((value) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.textContent = value;
+      chip.addEventListener("click", () => {
+        input.value = value;
+        render();
+        input.focus();
+      });
+      return chip;
+    }));
+  };
 
   let index: SearchIndexItem[] | null = null;
   let loading: Promise<SearchIndexItem[]> | null = null;
@@ -65,6 +111,7 @@
     const query = input.value.trim();
     allLink.href = query ? `/search/?q=${encodeURIComponent(query)}` : "/search/";
     list.replaceChildren();
+    renderRecent(query);
     active = -1;
     input.setAttribute("aria-activedescendant", "");
     if (!index) {
@@ -120,8 +167,12 @@
   form?.addEventListener("submit", (event) => {
     event.preventDefault();
     const target = options()[active] ?? options()[0];
+    if (input) saveRecent(input.value);
     if (target) window.location.href = target.href;
     else if (allLink) window.location.href = allLink.href;
+  });
+  list?.addEventListener("click", (event) => {
+    if ((event.target as Element).closest("a") && input) saveRecent(input.value);
   });
   // Clicking the backdrop (the dialog element itself) closes it.
   dialog?.addEventListener("click", (event) => {
