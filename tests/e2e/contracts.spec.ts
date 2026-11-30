@@ -48,18 +48,12 @@ test("공개 글만 검색·RSS·sitemap에 등록되고 개별 canonical을 가
     expect(sitemap).toContain(`https://guseoh.github.io${url}`);
     expect(rss).toContain(`https://guseoh.github.io${url}`);
   }
-  for (const url of fixtures) {
+  // Drafts and UI fixtures exist only on the dev server, never in a production build.
+  for (const url of [...fixtures, ...drafts]) {
     expect(paths.has(url)).toBe(false);
     expect(sitemap).not.toContain(`https://guseoh.github.io${url}`);
     expect(rss).not.toContain(`https://guseoh.github.io${url}`);
-    const response = await request.get(url);
-    expect(response.ok(), url).toBe(true);
-    expect(await response.text()).toContain('content="noindex,follow"');
-  }
-  for (const url of drafts) {
-    expect(paths.has(url)).toBe(false);
-    expect(sitemap).not.toContain(`https://guseoh.github.io${url}`);
-    expect(rss).not.toContain(`https://guseoh.github.io${url}`);
+    expect((await request.get(url)).status(), url).toBe(404);
   }
 });
 

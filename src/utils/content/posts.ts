@@ -1,13 +1,22 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import { getPostAliases, getPostSlug, normalizePostSlug, sortPostsByDate } from "../posts";
 
-export async function getRenderablePosts() {
-  return getCollection("blog", ({ data }) => !data.draft);
+export function isUiFixture(post: CollectionEntry<"blog">) {
+  return getPostSlug(post).startsWith("ui-preview/");
 }
 
-// UI fixtures stay reachable for visual checks but do not appear in reader discovery.
+function isPublic(post: CollectionEntry<"blog">) {
+  return !post.data.draft && !isUiFixture(post);
+}
+
+// Drafts and UI fixtures get a page only on the local dev server, for writing
+// and visual checks. Production builds never emit them.
+export async function getRenderablePosts() {
+  return getCollection("blog", (post) => import.meta.env.DEV || isPublic(post));
+}
+
 export async function getPublishedPosts() {
-  return (await getRenderablePosts()).filter((post) => !getPostSlug(post).startsWith("ui-preview/"));
+  return getCollection("blog", isPublic);
 }
 
 export async function getPublishedPostsSorted() {

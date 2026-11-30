@@ -42,12 +42,13 @@ for (const file of markdown) {
     }
   }
 
-  // Draft content is tracked but not emitted in dist.
+  // Drafts and UI fixtures (ui-preview/) are tracked but not emitted in dist.
   const frontmatter = source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
   const isDraft = /^draft:\s*true\s*$/m.test(frontmatter);
-  if (!isDraft && localImageCount > 0) {
+  const slug = frontmatter.match(/^slug:\s*["']?([^\n"']+)/m)?.[1]?.trim();
+  const isFixture = slug?.startsWith("ui-preview/") ?? false;
+  if (!isDraft && !isFixture && localImageCount > 0) {
     publishedPostsWithImages++;
-    const slug = frontmatter.match(/^slug:\s*["']?([^\n"']+)/m)?.[1]?.trim();
     if (!slug) {
       failures.push("Missing post slug for " + path.relative(root, file));
       continue;

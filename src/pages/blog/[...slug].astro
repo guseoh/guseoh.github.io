@@ -22,7 +22,7 @@ import PostToc from "../../components/post/PostToc.astro";
 import SecurityExample from "../../components/post/SecurityExample.astro";
 import { SITE } from "../../config/site";
 import { normalizeCategory } from "../../utils/categories";
-import { getPublishedPostsSorted, getRenderablePosts } from "../../utils/content/posts";
+import { getPublishedPostsSorted, getRenderablePosts, isUiFixture } from "../../utils/content/posts";
 import { getAdjacentPosts, getLearningPathPosts } from "../../utils/postNavigation";
 import { buildPostTocHeadings } from "../../utils/postToc";
 import { getRelatedPosts } from "../../utils/relatedPosts";
@@ -215,7 +215,7 @@ const breadcrumbStructuredData = {
   </BaseLayout>
 ) : (
 <BaseLayout
-  robots={getPostSlug(post).startsWith("ui-preview/") ? "noindex,follow" : undefined}
+  robots={post.data.draft || isUiFixture(post) ? "noindex,follow" : undefined}
   title={`${post.data.title} | devjune.dev`}
   description={description || SITE_DESCRIPTION}
   image={postImagePath}
