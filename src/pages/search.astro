@@ -36,8 +36,9 @@ import { SITE_DESCRIPTION } from "../utils/posts";
     <div class="search-recent__list" data-search-recent-list></div>
   </section>
 
-  <div class="search-results-meta" data-search-meta role="status" aria-live="polite" hidden></div>
-  <ul class="post-list search-results" data-search-list aria-live="polite"></ul>
+  <!-- Both keep their space while the index loads so nothing below jumps (CLS). -->
+  <div class="search-results-meta" data-search-meta role="status" aria-live="polite">검색 데이터를 불러오는 중입니다.</div>
+  <ul class="post-list search-results" data-search-list aria-live="polite" aria-busy="true"></ul>
   <section class="section-empty search-empty" data-search-empty role="region" aria-label="검색 결과 없음" aria-live="polite" aria-atomic="true" hidden>
     <h2 class="search-empty__title">조건에 맞는 글이 없습니다.</h2>
     <p class="search-empty__description">검색어를 바꾸거나 필터를 초기화해 보세요.</p>

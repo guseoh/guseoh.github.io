@@ -107,6 +107,7 @@ if (
       meta.textContent = "검색 데이터를 불러오지 못했습니다. 페이지를 새로고침해 다시 시도해 주세요.";
       empty.hidden = true;
       list.replaceChildren();
+      list.removeAttribute("aria-busy");
       if (status) status.textContent = "현재 검색 결과를 표시할 수 없습니다.";
     });
 
@@ -181,6 +182,7 @@ function renderSearch(posts: SearchIndexItem[], navigationGroups: NavigationGrou
     : groupFiltered.map((post) => ({ post, match: scoreSearchItem(post, "") }));
 
   list.replaceChildren(...filtered.map(({ post, match }) => renderPost(post, match.reasons, query)));
+  list.removeAttribute("aria-busy");
   empty.hidden = filtered.length > 0;
   meta.hidden = false;
   meta.textContent = group ? `${group.title} 그룹 · 총 ${filtered.length}개 결과` : `총 ${filtered.length}개 결과`;
