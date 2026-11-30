@@ -47,7 +47,7 @@ function renderOgSvg({
   <style>
     text { font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; }
     .eyebrow { fill: #d6dbe2; font-size: 30px; font-weight: 800; letter-spacing: 0; }
-    .title { fill: #f2f3f4; font-size: 58px; font-weight: 850; letter-spacing: 0; }
+    .title { fill: #f2f3f4; font-size: 58px; font-weight: 800; letter-spacing: 0; }
     .tags { fill: #bec4cb; font-size: 28px; font-weight: 700; letter-spacing: 0; }
     .meta, .author { fill: #d2d5db; font-size: 26px; font-weight: 800; letter-spacing: 0; }
   </style>

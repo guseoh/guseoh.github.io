@@ -1,0 +1,52 @@
+---
+// Footnotes ([^1] in Markdown) show their text in a small popover on hover or
+// keyboard focus, so readers do not have to jump to the end of the article.
+// Clicking the number still jumps to the footnote list as a fallback.
+---
+<div class="footnote-popover" role="tooltip" id="footnote-popover" hidden></div>
+
+<script>
+  const popover = document.getElementById("footnote-popover");
+  const content = document.querySelector<HTMLElement>(".post__content");
+  const refs = content?.querySelectorAll<HTMLAnchorElement>("a[data-footnote-ref]") ?? [];
+  let hideTimer = 0;
+
+  const textFor = (ref: HTMLAnchorElement) => {
+    const id = decodeURIComponent(ref.hash.slice(1));
+    const note = document.getElementById(id)?.cloneNode(true) as HTMLElement | undefined;
+    note?.querySelectorAll("[data-footnote-backref]").forEach((link) => link.remove());
+    return note?.textContent?.trim() ?? "";
+  };
+
+  const show = (ref: HTMLAnchorElement) => {
+    if (!popover) return;
+    const text = textFor(ref);
+    if (!text) return;
+    window.clearTimeout(hideTimer);
+    popover.textContent = text;
+    popover.hidden = false;
+    const rect = ref.getBoundingClientRect();
+    const width = popover.offsetWidth;
+    const left = Math.min(Math.max(12, rect.left + rect.width / 2 - width / 2), window.innerWidth - width - 12);
+    const above = rect.top - popover.offsetHeight - 10;
+    popover.style.left = `${left + window.scrollX}px`;
+    popover.style.top = `${(above > 8 ? above : rect.bottom + 10) + window.scrollY}px`;
+    ref.setAttribute("aria-describedby", "footnote-popover");
+  };
+
+  const hide = () => {
+    hideTimer = window.setTimeout(() => {
+      if (popover) popover.hidden = true;
+    }, 120);
+  };
+
+  refs.forEach((ref) => {
+    ref.addEventListener("mouseenter", () => show(ref));
+    ref.addEventListener("focus", () => show(ref));
+    ref.addEventListener("mouseleave", hide);
+    ref.addEventListener("blur", hide);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && popover && !popover.hidden) popover.hidden = true;
+  });
+</script>

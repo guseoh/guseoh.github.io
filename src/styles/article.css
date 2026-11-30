@@ -2704,21 +2704,24 @@ html[data-theme="dark"] .post img.light-bg {
 @media print { .post-quick-actions { display: none; } }
 
 /*
- * Article layout: one reading column and a sticky table of contents beside it.
- * Below 1100px the contents collapse into the accordion above the article.
+ * Article layout: three columns with the reading column exactly centred.
+ * [site panel | article | table of contents]. The side columns share the
+ * leftover width equally, so the article sits on the viewport centre line at
+ * every width. Below 1360px both side columns give way: the panel becomes the
+ * header drawer and the contents collapse above the article.
  */
 .post-view {
-  --post-reading-width: 48rem;
-  --post-toc-width: 15rem;
+  --post-reading-width: 45rem;
+  --post-side-width: 15rem;
+  --post-side-gap: 4rem;
   display: grid;
-  grid-template-columns: minmax(0, var(--post-reading-width)) var(--post-toc-width);
-  justify-content: center;
-  gap: 0 3.5rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--post-reading-width)) minmax(0, 1fr);
+  column-gap: var(--post-side-gap);
   width: 100%;
 }
 
 .post-view > .post-column {
-  grid-column: 1;
+  grid-column: 2;
   grid-row: 1;
   min-width: 0;
   width: 100%;
@@ -2727,12 +2730,14 @@ html[data-theme="dark"] .post img.light-bg {
 }
 
 .post-view > .post-toc {
-  grid-column: 2;
+  grid-column: 3;
   grid-row: 1;
+  justify-self: start;
   display: block;
   position: sticky;
   top: 5.5rem;
   align-self: start;
+  width: var(--post-side-width);
   max-height: calc(100vh - 7rem);
   overflow-y: auto;
 }
@@ -2741,9 +2746,10 @@ html[data-theme="dark"] .post img.light-bg {
   display: none;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1359px) {
   .post-view {
     grid-template-columns: minmax(0, var(--post-reading-width));
+    justify-content: center;
   }
 
   .post-view > .post-toc {
@@ -2758,7 +2764,15 @@ html[data-theme="dark"] .post img.light-bg {
   }
 
   .post-view > .post-column {
+    grid-column: 1;
     grid-row: 2;
+  }
+}
+
+/* The docked panel already lists the series on wide screens. */
+@media (min-width: 1360px) {
+  .post-view .post-series-banner {
+    display: none;
   }
 }
 

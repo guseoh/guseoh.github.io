@@ -37,3 +37,18 @@ test("헤더 검색 버튼은 빠른 검색을 열고 Esc로 닫힌다", async (
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(/\/$/);
 });
+
+test("빠른 검색에서 이동한 검색어는 다음에 열 때 최근 검색어로 보인다", async ({ page }) => {
+  await page.goto("/blog/");
+  await page.keyboard.press("Control+k");
+  const input = page.getByRole("searchbox", { name: "검색어", exact: true });
+  await input.fill("세션");
+  await expect(page.getByRole("option").first()).toBeVisible();
+  await input.press("Enter");
+  await page.waitForURL(/\/blog\/security\//);
+  await page.keyboard.press("Control+k");
+  const chip = page.locator("[data-search-dialog-recent-list] button", { hasText: "세션" });
+  await expect(chip).toBeVisible();
+  await chip.click();
+  await expect(input).toHaveValue("세션");
+});

@@ -1201,3 +1201,8 @@
 .post-author__links {
   margin-top: 0.6rem;
 }
+
+/* Search page: hold the result area open until the index has loaded. */
+.search-results[aria-busy="true"] {
+  min-height: 70vh;
+}

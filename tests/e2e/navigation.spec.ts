@@ -3,7 +3,7 @@ import { ARTICLE } from "./helpers";
 
 test("글 목록 → 상세 글 → 카테고리 → 태그로 이동할 수 있다", async ({ page }) => {
   await page.goto("/blog/");
-  const firstLink = page.locator("main [data-post-slug] a[href^='/blog/']").first();
+  const firstLink = page.locator("main [data-post-slug] .post-item__title a").first();
   const title = (await firstLink.textContent())?.trim() ?? "";
   await firstLink.click();
   await expect(page.locator("main h1")).toHaveText(title);
@@ -83,4 +83,44 @@ test("시리즈 글은 시리즈 페이지에서 순서대로 보인다", async 
     "/blog/security/basic2/",
     "/blog/security/basic3/"
   ]);
+});
+
+test("헤더의 탐색 버튼은 서랍 패널을 열고 Esc로 닫는다", async ({ page }) => {
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: "블로그 탐색 열기" });
+  const panel = page.getByRole("navigation", { name: "블로그 탐색" });
+  await expect(panel).toBeHidden();
+  await toggle.click();
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole("searchbox")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(toggle).toBeFocused();
+});
+
+test("목록 보기(리스트/카드)는 선택이 저장되어 다른 목록에도 적용된다", async ({ page }) => {
+  await page.goto("/");
+  const root = page.locator("html");
+  await expect(root).not.toHaveAttribute("data-post-view", /./);
+  await expect(page.getByRole("button", { name: "카드로 보기" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "리스트로 보기" }).click();
+  await expect(root).toHaveAttribute("data-post-view", "list");
+  await page.goto("/blog/");
+  await expect(root).toHaveAttribute("data-post-view", "list");
+  await page.getByRole("button", { name: "카드로 보기" }).click();
+  await page.reload();
+  await expect(root).toHaveAttribute("data-post-view", "card");
+  await expect(page.getByRole("button", { name: "카드로 보기" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("홈 주제 칩은 해당 주제의 글만 보여 주고 전체 보기 링크를 바꾼다", async ({ page }) => {
+  await page.goto("/");
+  const chips = page.getByRole("group", { name: "주제로 거르기" });
+  await chips.getByRole("button", { name: /^JPA/ }).click();
+  const visible = page.locator("#home-latest-post-list > li:not([hidden])");
+  await expect(visible).toHaveCount(2);
+  for (const item of await visible.all()) await expect(item).toHaveAttribute("data-topic", "jpa");
+  await expect(page.locator("[data-home-all-link]")).toHaveAttribute("href", "/categories/jpa/");
+  await chips.getByRole("button", { name: "전체" }).click();
+  await expect(visible).toHaveCount(6);
 });

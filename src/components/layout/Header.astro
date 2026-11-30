@@ -31,7 +31,19 @@ function isActive(href: string) {
 
 <header class="site-header">
   <div class="site-header__inner">
-    <a class="brand" href="/" aria-label={`${SITE_TITLE} 홈으로 이동`}>{SITE_TITLE}</a>
+    <div class="header-start">
+      <button
+        type="button"
+        class="site-panel-toggle"
+        aria-label="블로그 탐색 열기"
+        aria-controls="site-panel"
+        aria-expanded="false"
+        data-site-panel-open
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h10"></path></svg>
+      </button>
+      <a class="brand" href="/" aria-label={`${SITE_TITLE} 홈으로 이동`}>{SITE_TITLE}</a>
+    </div>
 
     <div class="header-actions">
       <button

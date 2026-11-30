@@ -47,7 +47,7 @@ const categorySummary = buildCategorySummary(allPosts);
   </nav>
 
   {posts.length > 0 ? (
-    <><ul class="post-list">
+    <><ul class="post-list post-collection" data-default-view="list">
       {posts.map((post) => (
         <li>
           <PostCard post={post} />

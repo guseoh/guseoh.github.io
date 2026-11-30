@@ -1,0 +1,43 @@
+---
+// List / card switch for post collections. The choice is stored once and used
+// by every .post-collection; BaseLayout applies it before first paint
+// (html[data-post-view]) so lists never flash in the wrong layout. Without a
+// stored choice each collection uses its own data-default-view.
+---
+
+<div class="view-toggle" role="group" aria-label="글 목록 보기 방식">
+  <button type="button" data-post-view-option="list" aria-pressed="false" aria-label="리스트로 보기" title="리스트로 보기">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"></path></svg>
+  </button>
+  <button type="button" data-post-view-option="card" aria-pressed="false" aria-label="카드로 보기" title="카드로 보기">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="7" height="7" rx="1.5"></rect><rect x="13" y="4" width="7" height="7" rx="1.5"></rect><rect x="4" y="13" width="7" height="7" rx="1.5"></rect><rect x="13" y="13" width="7" height="7" rx="1.5"></rect></svg>
+  </button>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const options = document.querySelectorAll<HTMLButtonElement>("[data-post-view-option]");
+
+  const effectiveView = () => {
+    const defaultView = document.querySelector<HTMLElement>(".post-collection")?.dataset.defaultView;
+    return root.dataset.postView ?? defaultView ?? "list";
+  };
+
+  const sync = () => {
+    const view = effectiveView();
+    options.forEach((option) => option.setAttribute("aria-pressed", String(option.dataset.postViewOption === view)));
+  };
+
+  options.forEach((option) => option.addEventListener("click", () => {
+    const view = option.dataset.postViewOption === "card" ? "card" : "list";
+    root.dataset.postView = view;
+    try {
+      localStorage.setItem("post-view", view);
+    } catch {
+      // Storage may be unavailable; the choice still applies to this page.
+    }
+    sync();
+  }));
+
+  sync();
+</script>

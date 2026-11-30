@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PostYearList from "../../components/PostYearList.astro";
+import PostViewToggle from "../../components/PostViewToggle.astro";
 import Pagination from "../../components/Pagination.astro";
 import { getPublishedPostsSorted } from "../../utils/content/posts";
 import { getPostSlug, POSTS_PER_PAGE, SITE_DESCRIPTION } from "../../utils/posts";
@@ -24,6 +25,7 @@ const totalPages = getPageCount(posts.length, POSTS_PER_PAGE);
         <h1 class="blog-list-head__title">전체 글 ({posts.length})</h1>
         <p class="blog-list-head__description">{SITE_DESCRIPTION}</p>
       </div>
+      <PostViewToggle />
     </div>
 
     <PostYearList posts={pagePosts} id="blog-post-list" />

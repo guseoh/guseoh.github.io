@@ -5,6 +5,7 @@ import "../styles/global.css";
 import Header from "../components/layout/Header.astro";
 import Footer from "../components/layout/Footer.astro";
 import SearchDialog from "../components/layout/SearchDialog.astro";
+import SitePanel from "../components/layout/SitePanel.astro";
 import LayoutScripts from "../components/layout/LayoutScripts.astro";
 import { SITE } from "../config/site";
 import { serializeInlineJson } from "../utils/serializeInlineJson";
@@ -30,6 +31,8 @@ interface Props {
   canonicalUrl?: string;
   refreshUrl?: string;
   robots?: string;
+  /** The page renders its own docked SitePanel (article pages). */
+  ownPanel?: boolean;
 }
 
 const {
@@ -44,7 +47,8 @@ const {
   structuredData,
   canonicalUrl: canonicalUrlOverride,
   refreshUrl,
-  robots
+  robots,
+  ownPanel = false
 } = Astro.props;
 
 const posts = await getPublishedPosts();
@@ -128,6 +132,13 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
           : stored === "planner" || systemDark ? "dark" : "light";
         document.documentElement.setAttribute("data-theme", theme);
         document.documentElement.style.colorScheme = theme;
+        // List or card view chosen with PostViewToggle, applied before paint.
+        let view = null;
+        try {
+          view = localStorage.getItem("post-view");
+        } catch {
+        }
+        if (view === "list" || view === "card") document.documentElement.dataset.postView = view;
       })();
     </script>
   </head>
@@ -149,6 +160,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
       <Footer />
     </div>
     <SearchDialog />
+    {!ownPanel && <SitePanel />}
 
     <LayoutScripts />
   </body>
