@@ -16,7 +16,6 @@ tags:
 testedWith:
     ec2: "t3.small"
     os: "Ubuntu 24.04 LTS"
-book: ""
 series: "pawcycle-commerce-운영-트러블슈팅"
 chapter: 1
 heroImage: "/og-image.svg"

@@ -232,7 +232,7 @@ function checkDuplicateLocations(label, entries) {
 }
 
 function buildSitemapPaths(sourcePosts) {
-  const paths = new Set(["/", "/about/", "/blog/", "/books/", "/categories/", "/tags/", "/series/", "/search/"]);
+  const paths = new Set(["/", "/about/", "/blog/", "/categories/", "/tags/", "/series/", "/search/"]);
   for (const post of sourcePosts) {
     paths.add(post.path);
   }

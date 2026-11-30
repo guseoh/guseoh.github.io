@@ -14,7 +14,6 @@ tags:
     - EntityManager
     - Hibernate
 testedWith: {}
-book: ""
 series: ""
 heroImage: "/og-image.svg"
 featured: true

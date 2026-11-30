@@ -14,8 +14,7 @@ tags:
     - Cookie
     - Session
 
-book: ""
-series: ""
+series: "spring-security-basics"
 chapter: 2
 heroImage: "/og-image.svg"
 draft: false

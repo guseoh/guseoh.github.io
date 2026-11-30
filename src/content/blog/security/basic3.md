@@ -14,8 +14,7 @@ tags:
     - Authentication
     - Authorization
 
-book: ""
-series: ""
+series: "spring-security-basics"
 chapter: 3
 heroImage: "/og-image.svg"
 draft: false

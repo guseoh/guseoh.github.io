@@ -14,7 +14,6 @@ tags:
     - Association Mapping
     - ManyToOne
 testedWith: {}
-book: ""
 series: ""
 heroImage: "/og-image.svg"
 draft: false

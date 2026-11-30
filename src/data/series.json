@@ -1,49 +1,17 @@
 [
   {
-    "id": "board-프로젝트-개선-기록",
-    "title": "Board 프로젝트 개선 기록",
-    "description": "Board 프로젝트의 도메인 정책, 서비스 책임, 구현 구조를 정리하는 시리즈입니다.",
+    "id": "spring-security-basics",
+    "title": "Spring Security 기초",
+    "description": "인증과 인가의 개념에서 출발해 쿠키·세션 기반 인증, Spring Security가 맡는 역할까지 순서대로 정리합니다.",
     "order": 10,
-    "status": "planned",
-    "featured": false
-  },
-  {
-    "id": "board-프로젝트-성능-개선",
-    "title": "Board 프로젝트 성능 개선",
-    "description": "측정, 모니터링, 쿼리 확인을 바탕으로 Board 프로젝트 성능을 개선하는 기록입니다.",
-    "order": 20,
-    "status": "planned",
-    "featured": false
-  },
-  {
-    "id": "thymeleaf-게시판을-react로-전환",
-    "title": "Thymeleaf 게시판을 React로 전환",
-    "description": "서버 렌더링 중심 게시판 화면을 React 기반 프론트엔드로 옮기는 과정을 기록합니다.",
-    "order": 30,
-    "status": "planned",
-    "featured": false
+    "status": "ongoing",
+    "featured": true
   },
   {
     "id": "pawcycle-commerce-운영-트러블슈팅",
     "title": "PawCycle Commerce 운영·트러블슈팅",
     "description": "PawCycle Commerce를 배포하고 운영하면서 내린 선택, 장애 원인, 해결 과정과 검증 결과를 기록합니다.",
-    "order": 40,
-    "status": "ongoing",
-    "featured": false
-  },
-  {
-    "id": "data-structure",
-    "title": "Data Structure",
-    "description": "Java 컬렉션과 자료구조 학습 내용을 구현 관점에서 정리합니다.",
-    "order": 60,
-    "status": "ongoing",
-    "featured": false
-  },
-  {
-    "id": "아주-쉬운-세가지-이야기",
-    "title": "아주 쉬운 세가지 이야기",
-    "description": "운영체제와 컴퓨터 구조 학습 내용을 이어서 정리합니다.",
-    "order": 70,
+    "order": 20,
     "status": "ongoing",
     "featured": false
   }

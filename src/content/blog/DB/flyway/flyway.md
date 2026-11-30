@@ -12,7 +12,6 @@ tags:
     - Spring Boot
     - Flyway
     - Database Migration
-book: ""
 chapter: 1
 heroImage: "/og-image.svg"
 draft: false

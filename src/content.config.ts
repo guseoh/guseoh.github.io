@@ -1,12 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-import booksData from "./data/books.json";
 import seriesData from "./data/series.json";
-
-const configuredBookIds = new Set(
-  (booksData as Array<{ id: string }>).map((book) => book.id)
-);
 
 const configuredSeriesIds = new Set(
   (seriesData as Array<{ id: string }>).map((series) => series.id)
@@ -23,12 +18,6 @@ const blogSchema = z.object({
   slug: z.string().trim().min(1),
   aliases: z.array(z.string().trim().min(1)).default([]),
   commentKey: z.string().trim().min(1).optional(),
-  book: z.string().trim().optional().refine(
-    (bookId) => !bookId || configuredBookIds.has(bookId),
-    {
-      message: "등록되지 않은 Book id입니다. src/data/books.json에 Book을 추가하거나 올바른 id를 사용해 주세요."
-    }
-  ),
   series: z.string().trim().optional().refine(
     (seriesId) => !seriesId || configuredSeriesIds.has(seriesId),
     {

@@ -4,13 +4,11 @@ import { SITE_TITLE } from "../../utils/posts";
 
 interface Props {
   currentPath?: string;
-  hasPublishedBooks?: boolean;
   hasPublishedSeries?: boolean;
 }
 
 const {
   currentPath = "/",
-  hasPublishedBooks = false,
   hasPublishedSeries = false
 } = Astro.props as Props;
 
@@ -20,7 +18,6 @@ const navItems = [
   { href: "/blog/", label: "글" },
   { href: "/categories/", label: "카테고리" },
   { href: "/tags/", label: "태그" },
-  ...(hasPublishedBooks ? [{ href: "/books/", label: "책" }] : []),
   ...(hasPublishedSeries ? [{ href: "/series/", label: "연재" }] : []),
   { href: "/about/", label: "소개" },
   { href: "/search/", label: "검색" }

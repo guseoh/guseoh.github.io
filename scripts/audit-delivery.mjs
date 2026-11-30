@@ -14,7 +14,7 @@ console.log("[delivery:audit] Search index: " + index.length + " posts; "
 
 // Measure actual CSS referenced by generated HTML rather than estimating from
 // source file sizes. Vite may merge or re-order authored @imports.
-const routes = ["/", "/blog/", "/search/", "/books/", "/series/", index[0]?.url].filter(Boolean);
+const routes = ["/", "/blog/", "/search/", "/series/", index[0]?.url].filter(Boolean);
 for (const route of routes) {
   const htmlFile = path.join(output, route.slice(1), "index.html");
   const html = await readFile(htmlFile, "utf8");

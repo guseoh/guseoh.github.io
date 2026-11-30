@@ -55,8 +55,7 @@ const posts = await getPublishedPosts();
 // The home layout does not render Sidebar. Avoid taxonomy aggregation there.
 const sidebarNavigation = minimalHome ? [] : buildCategoryHierarchy(posts);
 const tagSummary = minimalHome ? [] : buildArchiveTagSummary(posts).slice(0, SIDEBAR_TAG_LIMIT);
-// The header only needs to know whether published Book/Series content exists.
-const hasPublishedBooks = posts.some((post) => Boolean(post.data.book?.trim()));
+// The header only needs to know whether published series exist.
 const hasPublishedSeries = posts.some((post) => Boolean(post.data.series?.trim()));
 const siteUrl = Astro.site ?? new URL(SITE_URL);
 const canonicalUrl = canonicalUrlOverride
@@ -154,7 +153,6 @@ const currentTag = currentPath.startsWith("/tags/") ? currentPath.split("/")[2] 
     <div class:list={["site-shell", wideContent && "site-shell--wide"]}>
       <Header
         currentPath={currentPath}
-        hasPublishedBooks={hasPublishedBooks}
         hasPublishedSeries={hasPublishedSeries}
       />
 

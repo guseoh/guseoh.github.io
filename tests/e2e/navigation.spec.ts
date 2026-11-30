@@ -49,3 +49,23 @@ test("없는 주소는 404 안내와 홈 링크를 보여준다", async ({ page 
   await expect(page.locator("main h1")).toBeVisible();
   await expect(page.locator('main a[href="/"]')).toBeVisible();
 });
+
+test("정리된 옛 주소는 대체 페이지로 이동한다", async ({ page }) => {
+  for (const [from, to] of [["/books/", "/series/"]] as const) {
+    await page.goto(from);
+    await expect(page, from).toHaveURL(new RegExp(`${to}$`));
+  }
+});
+
+test("시리즈 글은 시리즈 페이지에서 순서대로 보인다", async ({ page }) => {
+  await page.goto("/series/");
+  await page.getByRole("link", { name: "Spring Security 기초" }).first().click();
+  await expect(page).toHaveURL(/\/series\/spring-security-basics\/$/);
+  const hrefs = await page.locator("main ol a[href^='/blog/']").evaluateAll((links) =>
+    links.map((link) => link.getAttribute("href")));
+  expect(hrefs.slice(0, 3)).toEqual([
+    "/blog/security/basic1/",
+    "/blog/security/basic2/",
+    "/blog/security/basic3/"
+  ]);
+});

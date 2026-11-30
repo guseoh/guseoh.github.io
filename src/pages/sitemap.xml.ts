@@ -1,4 +1,3 @@
-import { buildBookSummaries } from "../utils/books";
 import { buildCategorySummary, filterPostsByCategory } from "../utils/categories";
 import { getPublishedPostsSorted } from "../utils/content/posts";
 import { buildSeriesSummary } from "../utils/series";
@@ -34,7 +33,6 @@ function latestPostDate(posts: { data: { date: Date; lastVerified?: Date; update
 export async function GET() {
   const posts = await getPublishedPostsSorted();
   const categories = buildCategorySummary(posts);
-  const books = buildBookSummaries(posts);
   const series = buildSeriesSummary(posts);
   const tags = buildArchiveTagSummary(posts);
   const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
@@ -49,7 +47,6 @@ export async function GET() {
   addUrl("/", latestPostDate(posts));
   addUrl("/about/");
   addUrl("/blog/", latestPostDate(posts.slice(0, POSTS_PER_PAGE)));
-  addUrl("/books/", latestPostDate(posts.filter((post) => post.data.book?.trim())));
   addUrl("/categories/", latestPostDate(posts));
   addUrl("/tags/", latestPostDate(posts));
   addUrl("/series/", latestPostDate(posts.filter((post) => post.data.series?.trim())));
@@ -68,10 +65,6 @@ export async function GET() {
 
   for (const category of categories) {
     addUrl(`/categories/${category.slug}/`, latestPostDate(filterPostsByCategory(posts, category.slug)));
-  }
-
-  for (const book of books) {
-    addUrl(`/books/${book.id}/`, book.latestDate);
   }
 
   for (const tag of tags) {
