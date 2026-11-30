@@ -22,12 +22,10 @@ export default defineConfig({
   },
   projects: [
     {
+      // Desktop is the design target. layout.spec.ts still checks a 390px
+      // viewport for horizontal overflow so narrow screens never break.
       name: "desktop-chromium",
-      use: { ...devices["Desktop Chrome"] }
-    },
-    {
-      name: "mobile-chromium",
-      use: { ...devices["Pixel 7"] }
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } }
     }
   ]
 });
