@@ -8,6 +8,24 @@ export const SITE = {
   repositoryName: "guseoh/guseoh.github.io",
   defaultOgImage: "/og-image.png",
   commentRepository: "guseoh/guseoh.github.io",
+  comments: {
+    // Fill categoryId to switch comments from Utterances to giscus. Values come
+    // from https://giscus.app after enabling Discussions and installing the app.
+    giscus: {
+      repoId: "R_kgDORfWGxw",
+      category: "Comments",
+      categoryId: ""
+    }
+  },
+  // Cookie-less page view counts (https://www.goatcounter.com). Empty = off.
+  analytics: {
+    goatcounterCode: ""
+  },
+  // Ownership verification for search consoles. Empty = no meta tag.
+  verification: {
+    google: "",
+    naver: ""
+  },
   locale: "ko_KR",
   language: "ko"
 } as const;

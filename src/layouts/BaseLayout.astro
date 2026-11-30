@@ -104,6 +104,16 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
     <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:image:alt" content={ogAltText} />
     <title>{title}</title>
+    {SITE.verification.google && <meta name="google-site-verification" content={SITE.verification.google} />}
+    {SITE.verification.naver && <meta name="naver-site-verification" content={SITE.verification.naver} />}
+    {SITE.analytics.goatcounterCode && (
+      <script
+        is:inline
+        async
+        data-goatcounter={`https://${SITE.analytics.goatcounterCode}.goatcounter.com/count`}
+        src="https://gc.zgo.at/count.js"
+      ></script>
+    )}
     <script is:inline>
       // Runs before first paint so the page never flashes the wrong theme.
       (() => {
