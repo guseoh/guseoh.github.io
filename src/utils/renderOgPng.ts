@@ -9,7 +9,7 @@ const FONT_DIR = path.resolve("node_modules/pretendard/dist/public/static");
 const FONT_FILES = ["Regular", "Medium", "SemiBold", "Bold", "ExtraBold", "Black"]
   .map((weight) => path.join(FONT_DIR, `Pretendard-${weight}.otf`));
 
-export async function renderOgPng(svg: string): Promise<Uint8Array> {
+export async function renderOgPng(svg: string): Promise<Uint8Array<ArrayBuffer>> {
   const rendered = new Resvg(svg, {
     font: { fontFiles: FONT_FILES, loadSystemFonts: false, defaultFontFamily: "Pretendard" }
   }).render().asPng();
