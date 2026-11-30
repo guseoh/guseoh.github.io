@@ -739,45 +739,6 @@
   line-height: 1.5;
 }
 
-.view-switch {
-  display: inline-flex;
-  gap: 0.35rem;
-}
-
-.view-switch__button {
-  width: 2.25rem;
-  height: 2.25rem;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--control-border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--muted-readable);
-  cursor: pointer;
-}
-
-.view-switch__button svg {
-  width: 1rem;
-  height: 1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.view-switch__button rect {
-  fill: currentColor;
-  stroke: none;
-}
-
-.view-switch__button:hover,
-.view-switch__button:focus-visible,
-.view-switch__button.is-active {
-  border-color: color-mix(in srgb, var(--accent) 58%, var(--border));
-  color: var(--link-hover);
-}
-
 .post-list--switch {
   width: 100%;
   max-width: 920px;

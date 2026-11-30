@@ -1,7 +1,6 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import PostCard from "../PostCard.astro";
-import PostViewSwitch from "../PostViewSwitch.astro";
 import { HOME_POST_LIMIT } from "../../utils/posts";
 
 interface Props {
@@ -19,18 +18,13 @@ const visiblePosts = posts.slice(0, limit);
     <div class="home-section__actions">
       <a class="home-section__link" href="/blog/">전체 글</a>
       <a class="home-section__link" href="/rss.xml" aria-label="새 글 RSS 구독">RSS 구독</a>
-      <PostViewSwitch
-        listId="home-latest-post-list"
-        storageKey="guseo:home-list-view"
-        ariaLabel="최근 글 보기 방식"
-      />
     </div>
   </div>
 
   {visiblePosts.length === 0 ? (
     <p class="section-empty">아직 공개된 글이 없습니다.</p>
   ) : (
-    <ul id="home-latest-post-list" class="post-list post-list--switch home-post-list" data-post-list>
+    <ul id="home-latest-post-list" class="post-list post-list--switch home-post-list" data-view="grid" data-post-list>
       {visiblePosts.map((post, index) => (
         <li>
           <PostCard post={post} variant="latest" featured={index === 0} />

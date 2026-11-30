@@ -16,9 +16,4 @@
 .archive-entry a { color: var(--link); }
 .archive-entry time { display: inline-block; min-width: 6.5rem; margin-right: 0.55rem; color: var(--muted-readable); font-size: 0.76rem; }
 .blog-archive-link { display: inline-block; margin: 0.35rem 0 1rem; color: var(--link); font-size: 0.82rem; }
-.home-learning-paths { border: 1px solid var(--border); border-radius: 8px; padding: 0.85rem 1rem; background: var(--card-bg); }
-.home-learning-paths__list { display: grid; gap: 0.6rem; list-style: none; margin: 0.6rem 0 0; padding: 0; }
-.home-learning-paths__list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; border-top: 1px solid var(--border); padding-top: 0.5rem; }
-.home-learning-paths__list a { color: var(--link); font-weight: 720; }
-.home-learning-paths__list span { color: var(--muted-readable); font-size: 0.76rem; }
 @media (max-width: 480px) { .archive-entry time { display: block; } .post-breadcrumb ol { row-gap: 0.45rem; } }

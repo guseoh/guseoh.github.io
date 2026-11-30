@@ -1,4 +1,4 @@
-/* Editorial personality: neutral highlights on home and article content; Sunset Orange stays in the blog grass. */
+/* Editorial personality: neutral highlights on home and article content. */
 .page-home-simple {
   background:
     radial-gradient(ellipse 43rem 26rem at 45% -4rem, var(--home-glow), transparent 80%),
@@ -112,16 +112,6 @@
 .home-post-list .post-card:focus-within {
   transform: translateY(-2px);
   box-shadow: 0 12px 32px -26px var(--shadow);
-}
-.activity-section {
-  border-radius: 12px;
-}
-.activity-overview-stats__item dd {
-  font-size: clamp(1.12rem, 1rem + 0.3vw, 1.34rem);
-  font-variant-numeric: tabular-nums;
-}
-.blog-grass .grass-cell {
-  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, #fff 8%, transparent);
 }
 
 /* Reading typography: distinct headings and calm Korean prose. */

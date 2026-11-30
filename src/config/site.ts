@@ -9,8 +9,7 @@ export const SITE = {
   defaultOgImage: "/og-image.png",
   commentRepository: "guseoh/guseoh.github.io",
   locale: "ko_KR",
-  language: "ko",
-  githubActivityUsername: "guseoh"
+  language: "ko"
 } as const;
 
 export const BLOG_LIMITS = {

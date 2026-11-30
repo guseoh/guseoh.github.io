@@ -37,17 +37,6 @@
   --page-glow: rgba(10, 113, 133, 0.08);
   --home-glow: rgba(10, 113, 133, 0.12);
   --home-hero-surface-mix: 57%;
-  --activity-cell-border: rgba(47, 78, 95, 0.2);
-  --blog-grass-0: #ecebed;
-  --blog-grass-1: #ffdab0;
-  --blog-grass-2: #ffaf52;
-  --blog-grass-3: #ff7c13;
-  --blog-grass-4: #c65004;
-  --github-grass-0: #e1e9e3;
-  --github-grass-1: #9fd8ad;
-  --github-grass-2: #57b96e;
-  --github-grass-3: #278a46;
-  --github-grass-4: #116329;
   --link: #0a7185;
   --link-hover: #064e60;
   --post-link: #0a7185;
@@ -86,7 +75,7 @@
   --alert-text: #1e2632;
 }
 
-/* Neutral deep-black dark mode; Sunset Orange is reserved for blog activity grass. */
+/* Neutral deep-black dark mode. */
 html[data-theme="dark"] {
   color-scheme: dark;
   --bg: #101010;
@@ -110,17 +99,6 @@ html[data-theme="dark"] {
   --page-glow: transparent;
   --home-glow: rgba(255, 255, 255, 0.035);
   --home-hero-surface-mix: 35%;
-  --activity-cell-border: rgba(160, 160, 160, 0.2);
-  --blog-grass-0: #252525;
-  --blog-grass-1: #604028;
-  --blog-grass-2: #a45b24;
-  --blog-grass-3: #e47718;
-  --blog-grass-4: #ffa64b;
-  --github-grass-0: #1b2830;
-  --github-grass-1: #204b3a;
-  --github-grass-2: #2b7253;
-  --github-grass-3: #3aa273;
-  --github-grass-4: #78d9a5;
   --link: #c4c4c4;
   --link-hover: #f0f0f0;
   --post-link: #cecece;
