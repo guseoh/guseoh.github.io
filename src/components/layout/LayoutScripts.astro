@@ -17,16 +17,13 @@
 
       if (isEditable) return;
 
-      event.preventDefault();
+      // Elsewhere SearchDialog.astro opens the quick search instead.
       const searchInput = document.getElementById("search-page-input");
+      if (!(searchInput instanceof HTMLInputElement)) return;
 
-      if (searchInput instanceof HTMLInputElement) {
-        searchInput.focus();
-        searchInput.select();
-        return;
-      }
-
-      window.location.href = "/search/?focus=1";
+      event.preventDefault();
+      searchInput.focus();
+      searchInput.select();
     });
 
     const headerMenuButton = document.getElementById("header-menu-toggle");

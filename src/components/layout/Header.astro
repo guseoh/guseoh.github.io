@@ -64,6 +64,7 @@ function isActive(href: string) {
       <a
         class:list={["header-search", isActive("/search/") && "is-active"]}
         href="/search/"
+        data-search-dialog-open
         aria-label="검색 (Ctrl+K)"
         aria-current={isActive("/search/") ? "page" : undefined}
       >
