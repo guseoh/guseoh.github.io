@@ -61,3 +61,23 @@ conceptual substitutes and are not altered versions of either brand logo.
 The general Database, Network, OS, Board, and Repository icons are simple SVG
 line icons authored within this project. No general-purpose third-party icon
 library is used for them.
+
+## Fonts
+
+Both fonts are self-hosted from npm packages and bundled at build time.
+
+### Pretendard
+
+- Package: `pretendard` 1.3.9 (variable dynamic subset)
+- Repository: https://github.com/orioncactus/pretendard
+- License: SIL Open Font License 1.1
+- Copyright: Copyright (c) 2021 Kil Hyung-jin, with Reserved Font Name Pretendard.
+- Usage: body, heading and UI text; also the Hangul fallback inside code blocks
+
+### JetBrains Mono
+
+- Package: `@fontsource-variable/jetbrains-mono` 5.3.0
+- Repository: https://github.com/JetBrains/JetBrainsMono
+- License: SIL Open Font License 1.1
+- Copyright: Copyright 2020 The JetBrains Mono Project Authors
+- Usage: code blocks and inline code
