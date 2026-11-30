@@ -1,14 +1,12 @@
 ---
-// Book/Series presentation is loaded only on library routes.
+// Series presentation is loaded only on series routes.
 import "../../styles/library.css";
 import type { CollectionEntry } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getCategoryName } from "../../utils/categories";
 import { getPublishedPostsSorted } from "../../utils/content/posts";
-import { getNavigationItemsByType } from "../../utils/navigation";
 import {
   buildSeriesSummary,
-  getSeriesMetadata,
   type SeriesStatus
 } from "../../utils/series";
 import { formatPostDate, getPostDescription, getPostPath, SITE_DESCRIPTION } from "../../utils/posts";
@@ -27,20 +25,7 @@ export async function getStaticPaths() {
   const posts = await getPublishedPostsSorted();
   const summary = new Map<string, SeriesPageEntry>();
 
-  for (const item of getNavigationItemsByType("series")) {
-    if (!item.slug) continue;
-    const metadata = getSeriesMetadata(item.slug);
-
-    summary.set(item.slug, {
-      id: item.slug,
-      title: metadata?.title ?? item.title,
-      description: metadata?.description ?? item.description ?? `${item.title} 시리즈 글을 모아둔 목록입니다.`,
-      status: metadata?.status ?? "planned",
-      category: "",
-      posts: []
-    });
-  }
-
+  // Only series with published posts get a page.
   for (const entry of buildSeriesSummary(posts)) {
     summary.set(entry.id, {
       id: entry.id,

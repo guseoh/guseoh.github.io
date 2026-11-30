@@ -5,7 +5,6 @@ date: 2026-08-20
 lastVerified: 2026-08-20
 category: "JPA"
 tags:
-    - JPA
     - Hibernate
     - Association Mapping
     - ManyToOne

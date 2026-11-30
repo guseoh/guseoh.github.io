@@ -6,8 +6,6 @@ updated: 2026-08-06
 lastVerified: 2026-08-06
 category: "Spring Security"
 tags:
-    - Spring Security
-    - Security
     - Authentication
     - Authorization
 series: "spring-security-basics"

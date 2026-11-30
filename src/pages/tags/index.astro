@@ -1,44 +1,29 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { buildArchiveTagSummary } from "../../utils/tags";
+import { buildTagSummary } from "../../utils/tags";
 import { getPublishedPosts } from "../../utils/content/posts";
 import { SITE_DESCRIPTION } from "../../utils/posts";
 
 const posts = await getPublishedPosts();
-const tagSummary = buildArchiveTagSummary(posts);
-const tagGroups = [
-  { type: "tech", title: "기술 태그", description: "Java, Spring, JPA처럼 여러 글을 연결하는 핵심 기술입니다." },
-  { type: "topic", title: "주제 태그", description: "Performance, Monitoring처럼 반복해서 다루는 개선 주제입니다." },
-  { type: "project", title: "프로젝트 태그", description: "특정 프로젝트의 개발 기록을 모아봅니다." },
-  { type: "post", title: "글 성격 태그", description: "Project, Troubleshooting처럼 글의 성격을 기준으로 찾습니다." }
-].map((group) => ({
-  ...group,
-  tags: tagSummary.filter((tag) => tag.type === group.type)
-}));
+const tagSummary = buildTagSummary(posts);
 ---
 
 <BaseLayout title="devjune.dev | 태그" description={SITE_DESCRIPTION}>
   <section class="hero">
     <h1>태그</h1>
-    <p>여러 글에 걸쳐 쓰인 주요 기술 태그입니다. <a href="/search/">다른 키워드로 검색하기</a></p>
+    <p>글에 쓰인 모든 태그 {tagSummary.length}개입니다. 많이 쓰인 순서로 보여줍니다.</p>
   </section>
 
-  <div class="tag-type-grid">
-    {tagGroups.filter((group) => group.tags.length > 0).map((group) => (
-      <section class="card tag-type-card" aria-labelledby={`tag-type-${group.type}`}>
-        <h2 id={`tag-type-${group.type}`}>{group.title}</h2>
-        <p>{group.description}</p>
-        <ul class="archive-pill-list">
-          {group.tags.map(({ tag, name, count }) => (
-            <li class="category-card-row">
-              <a class="badge badge--topic badge--topic-tag" href={`/tags/${tag}/`}>
-                <span>#{name}</span>
-                <strong>{count}</strong>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
-  </div>
+  <section class="card tag-type-card" aria-label="전체 태그">
+    <ul class="archive-pill-list">
+      {tagSummary.map(({ tag, name, count }) => (
+        <li class="category-card-row">
+          <a class="badge badge--topic badge--topic-tag" href={`/tags/${tag}/`}>
+            <span>#{name}</span>
+            <strong>{count}</strong>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 </BaseLayout>

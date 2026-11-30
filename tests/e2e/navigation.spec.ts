@@ -14,9 +14,22 @@ test("글 목록 → 상세 글 → 카테고리 → 태그로 이동할 수 있
   await expect(page.locator("main a[href^='/blog/']").first()).toBeVisible();
 
   await page.goto(ARTICLE);
-  await page.locator('main a[href="/tags/jpa/"]').first().click();
-  await expect(page).toHaveURL(/\/tags\/jpa\/$/);
-  await expect(page.locator("main h1")).toContainText("JPA");
+  await page.locator('main a[href="/tags/hibernate/"]').first().click();
+  await expect(page).toHaveURL(/\/tags\/hibernate\/$/);
+  await expect(page.locator("main h1")).toContainText("Hibernate");
+});
+
+test("글에 쓰인 모든 태그는 태그 페이지를 가진다", async ({ page, request }) => {
+  await page.goto("/tags/");
+  const hrefs = await page.locator("main a[href^='/tags/']").evaluateAll((links) =>
+    links.map((link) => link.getAttribute("href") ?? ""));
+  expect(hrefs.length).toBeGreaterThan(5);
+  for (const href of hrefs) {
+    expect((await request.get(href)).status(), href).toBe(200);
+  }
+  // Category names are not repeated as tags, and empty taxonomy pages are not built.
+  expect(hrefs).not.toContain("/tags/jpa/");
+  expect((await request.get("/categories/os/")).status()).toBe(404);
 });
 
 test("헤더 내비게이션의 모든 링크가 열린다", async ({ page, request }) => {

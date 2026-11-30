@@ -2,11 +2,7 @@
 import type { CollectionEntry } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PostCard from "../../components/PostCard.astro";
-import {
-  buildArchiveTagSummary,
-  getArchiveTagMetadata,
-  resolveTagSlug
-} from "../../utils/tags";
+import { buildTagSummary, getTagAliases, resolveTagSlug } from "../../utils/tags";
 import { getPublishedPosts } from "../../utils/content/posts";
 import { SITE_DESCRIPTION, sortPostsByDate } from "../../utils/posts";
 
@@ -18,51 +14,29 @@ type TagPageProps = {
   isAlias: boolean;
 };
 
-type TagStaticPath = {
-  params: { tag: string };
-  props: TagPageProps;
-};
-
+// One page per tag that a published post uses; aliases redirect to it.
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
-  const paths: TagStaticPath[] = getArchiveTagMetadata().map((metadata) => {
-    const filtered = posts.filter((post) =>
-      post.data.tags.some((entryTag) => resolveTagSlug(entryTag) === metadata.slug)
-    );
 
-    return {
-      params: { tag: metadata.slug },
-      props: {
-        tag: metadata.slug,
-        tagName: metadata.name,
-        posts: sortPostsByDate(filtered),
-        canonicalPath: `/tags/${metadata.slug}/`,
-        isAlias: false
-      }
-    };
-  });
+  return buildTagSummary(posts).flatMap(({ tag, name }) => {
+    const canonicalPath = `/tags/${tag}/`;
+    const tagged = sortPostsByDate(posts.filter((post) =>
+      post.data.tags.some((entryTag) => resolveTagSlug(entryTag) === tag)
+    ));
 
-  for (const metadata of getArchiveTagMetadata()) {
-    for (const alias of metadata.aliases ?? []) {
-      paths.push({
+    return [
+      { params: { tag }, props: { tag, tagName: name, posts: tagged, canonicalPath, isAlias: false } },
+      ...getTagAliases(tag).map((alias) => ({
         params: { tag: alias },
-        props: {
-          tag: metadata.slug,
-          tagName: metadata.name,
-          posts: [],
-          canonicalPath: `/tags/${metadata.slug}/`,
-          isAlias: true
-        }
-      });
-    }
-  }
-
-  return paths;
+        props: { tag, tagName: name, posts: [], canonicalPath, isAlias: true }
+      }))
+    ];
+  });
 }
 
 const { tag, tagName, posts, canonicalPath, isAlias } = Astro.props as TagPageProps;
 const allPosts = await getPublishedPosts();
-const tagSummary = buildArchiveTagSummary(allPosts);
+const tagSummary = buildTagSummary(allPosts);
 ---
 
 {isAlias ? (
@@ -84,11 +58,10 @@ const tagSummary = buildArchiveTagSummary(allPosts);
   <BaseLayout
     title={`devjune.dev | #${tagName}`}
     description={`#${tagName} 태그 글 목록 - ${SITE_DESCRIPTION}`}
-    robots={posts.length === 0 ? "noindex,follow" : undefined}
   >
     <section class="hero">
       <h1>#{tagName}</h1>
-      <p>{posts.length > 0 ? `${posts.length}개의 게시글이 이 핵심 태그에 연결되어 있습니다.` : "이 태그에는 아직 공개된 글이 없습니다."}</p>
+      <p>{posts.length}개의 글</p>
     </section>
 
     <nav class="archive-filter-list" aria-label="태그 선택">
@@ -100,16 +73,12 @@ const tagSummary = buildArchiveTagSummary(allPosts);
       ))}
     </nav>
 
-    {posts.length > 0 ? (
-      <ul class="post-list" style="margin-top: 1rem;">
+    <ul class="post-list" style="margin-top: 1rem;">
         {posts.map((post) => (
           <li>
             <PostCard post={post} variant="default" />
           </li>
         ))}
       </ul>
-    ) : (
-      <p class="section-empty archive-empty">아직 등록된 게시글이 없습니다. <a href="/tags/">다른 태그 보기</a></p>
-    )}
   </BaseLayout>
 )}

@@ -8,8 +8,6 @@ aliases:
     - "/blog/spring-security/"
 category: "Spring Security"
 tags:
-    - Spring Security
-    - Security
     - Authentication
     - Authorization
 series: "spring-security-basics"

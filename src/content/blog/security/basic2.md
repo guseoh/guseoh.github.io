@@ -5,8 +5,6 @@ date: 2026-08-05
 lastVerified: 2026-08-05
 category: "Spring Security"
 tags:
-    - Spring Security
-    - Security
     - Cookie
     - Session
 series: "spring-security-basics"

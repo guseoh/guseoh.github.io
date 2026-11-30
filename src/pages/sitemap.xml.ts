@@ -1,7 +1,7 @@
 import { buildCategorySummary, filterPostsByCategory } from "../utils/categories";
 import { getPublishedPostsSorted } from "../utils/content/posts";
 import { buildSeriesSummary } from "../utils/series";
-import { buildArchiveTagSummary, resolveTagSlug } from "../utils/tags";
+import { buildTagSummary, resolveTagSlug } from "../utils/tags";
 import { getPostActivityDate, getPostPath, POSTS_PER_PAGE, SITE_URL } from "../utils/posts";
 
 function escapeXml(value: string) {
@@ -34,7 +34,7 @@ export async function GET() {
   const posts = await getPublishedPostsSorted();
   const categories = buildCategorySummary(posts);
   const series = buildSeriesSummary(posts);
-  const tags = buildArchiveTagSummary(posts);
+  const tags = buildTagSummary(posts);
   const totalPages = Math.ceil(posts.length / POSTS_PER_PAGE);
 
   const urlsByPath = new Map<string, string | undefined>();
