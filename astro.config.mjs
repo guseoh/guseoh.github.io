@@ -56,8 +56,8 @@ export default defineConfig({
     },
     shikiConfig: {
       themes: {
-        light: "github-light",
-        dark: "github-dark-dimmed"
+        light: "github-light-high-contrast",
+        dark: "github-dark-default"
       },
       defaultColor: false,
       transformers: [codeMetaShikiTransformer()]

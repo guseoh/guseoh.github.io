@@ -248,7 +248,7 @@
   margin-top: 0.7449rem;
   margin-bottom: 0.7449rem;
   border: 1px solid color-mix(in srgb, var(--alert-color) 18%, var(--alert-border-base));
-  border-left: 2px solid color-mix(in srgb, var(--alert-color) 55%, var(--alert-border-base));
+  border-left: 3px solid var(--alert-color);
   border-radius: 6px;
   background: color-mix(in srgb, var(--alert-background) 56%, var(--post-bg));
   box-shadow: none;

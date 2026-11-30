@@ -2274,7 +2274,7 @@ html.post-lightbox-open {
  * with dark strokes gain a readable canvas in dark mode.
  */
 html[data-theme="dark"] .post img:not(.link-mention__favicon):not(.link-mention__preview) {
-  background-color: #fff;
+  background-color: var(--image-canvas);
 }
 
 /*
@@ -2287,13 +2287,13 @@ html[data-theme="dark"] .post img[data-theme-safe="true"]:not(.light-bg) {
 }
 
 .post img.light-bg {
-  background: #fff;
+  background: var(--image-canvas);
   padding: clamp(0.3343rem, 1.2vw, 0.7162rem);
 }
 
 html[data-theme="dark"] .post img.light-bg {
   border-color: rgba(255, 255, 255, 0.18);
-  background: #fff;
+  background: var(--image-canvas);
   filter: none;
 }
 
@@ -2302,13 +2302,13 @@ html[data-theme="dark"] .post img.light-bg {
  * need their own canvas there too. Opaque screenshots are unaffected.
  */
 .post-lightbox__frame img {
-  background-color: #fff;
+  background-color: var(--image-canvas);
 }
 
 /* Explicit light canvases are preserved when a diagram opens in the lightbox. */
 .post-lightbox[data-light-background="true"] .post-lightbox__frame,
 .post-lightbox[data-light-background="true"] .post-lightbox__frame img {
-  background-color: #fff;
+  background-color: var(--image-canvas);
 }
 .post-lightbox[data-light-background="true"] .post-lightbox__frame img {
   filter: none;
@@ -2635,7 +2635,7 @@ html .post-view > .post-column {
 }
 
 .code-block__language {
-  color: color-mix(in srgb, var(--code-language-text) 78%, transparent);
+  color: var(--code-language-text);
   font-size: 0.75rem;
   font-weight: 400;
   letter-spacing: 0.01em;
