@@ -150,8 +150,17 @@ function matchingExcerpt(source: string, query: string) {
   const index = normalizeSearchText(source).indexOf(query);
   if (index < 0) return truncateText(source, MAX_EXCERPT_LENGTH);
 
-  const start = Math.max(0, index - 60);
-  const end = Math.min(source.length, index + query.length + 100);
+  let start = Math.max(0, index - 60);
+  let end = Math.min(source.length, index + query.length + 100);
+  // Start and end on a word boundary so the excerpt never opens mid-word.
+  if (start > 0) {
+    const space = source.indexOf(" ", start);
+    if (space !== -1 && space < index) start = space + 1;
+  }
+  if (end < source.length) {
+    const space = source.lastIndexOf(" ", end);
+    if (space > index + query.length) end = space;
+  }
   const excerpt = source.slice(start, end).trim();
   return (start > 0 ? "…" : "") + excerpt + (end < source.length ? "…" : "");
 }

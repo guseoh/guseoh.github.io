@@ -514,9 +514,14 @@
 }
 
 .search-dialog__results a:hover,
-.search-dialog__results a:focus-visible,
-.search-dialog__results a[aria-selected="true"] {
+.search-dialog__results a:focus-visible {
   background: var(--surface-hover);
+}
+
+/* Keyboard selection (↑/↓): accent bar so it is visible without a mouse. */
+.search-dialog__results a[aria-selected="true"] {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .search-dialog__results strong {

@@ -2,6 +2,7 @@ import { getSearchSnippet, getSearchTargetUrl, normalizeSearchText, scoreSearchI
 import { normalizeCategory } from "../utils/categories";
 import { formatTagName, getTagHref, resolveTagSlug } from "../utils/tags";
 import { formatPostDate } from "../utils/posts";
+import { appendHighlightedText } from "./highlight";
 
 type NavigationItem = {
   planned?: boolean;
@@ -279,34 +280,6 @@ function renderPost(post: SearchIndexItem, reasons: string[], query: string) {
   article.append(body);
   item.append(article);
   return item;
-}
-
-function appendHighlightedText(parent: HTMLElement, text: string, query: string) {
-  const normalizedQuery = normalizeSearchText(query);
-  if (!normalizedQuery) {
-    parent.append(document.createTextNode(text));
-    return;
-  }
-
-  const lowerText = text.toLowerCase();
-  let position = 0;
-
-  while (position < text.length) {
-    const index = lowerText.indexOf(normalizedQuery, position);
-    if (index === -1) {
-      parent.append(document.createTextNode(text.slice(position)));
-      break;
-    }
-
-    if (index > position) {
-      parent.append(document.createTextNode(text.slice(position, index)));
-    }
-
-    const mark = document.createElement("mark");
-    mark.textContent = text.slice(index, index + normalizedQuery.length);
-    parent.append(mark);
-    position = index + normalizedQuery.length;
-  }
 }
 
 function textSpan(value: string) {

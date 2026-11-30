@@ -73,6 +73,14 @@ svg {
   outline-offset: -2px;
 }
 
+/* Search matches: a tinted background that works in both themes. */
+mark {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: inherit;
+  padding: 0 0.1em;
+}
+
 ::selection {
   background: color-mix(in srgb, var(--accent) 22%, transparent);
 }
