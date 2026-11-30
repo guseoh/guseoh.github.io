@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ARTICLE } from "./helpers";
+import { ARTICLE, useTheme } from "./helpers";
 
 test("목차 링크는 해당 소제목으로 이동한다", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -37,6 +37,22 @@ test("본문 이미지 확대 보기는 Escape로 닫히고 포커스가 돌아�
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
+});
+
+test("다크 모드에서도 투명 도식은 본문과 확대 보기 모두 밝은 캔버스 위에 보인다", async ({ page }) => {
+  await useTheme(page, "dark");
+  await page.goto("/blog/security/basic2/");
+  const isOpaque = (color: string) => color !== "rgba(0, 0, 0, 0)" && color !== "transparent";
+  const images = page.locator(".post__content img");
+  for (const image of await images.all()) {
+    expect(isOpaque(await image.evaluate((node) => getComputedStyle(node).backgroundColor))).toBe(true);
+  }
+  const opener = page.locator(".post__content img.post-lightbox-trigger").first();
+  await opener.scrollIntoViewIfNeeded();
+  await opener.click();
+  const zoomed = page.getByRole("dialog").locator("img");
+  await expect(zoomed).toBeVisible();
+  expect(isOpaque(await zoomed.evaluate((node) => getComputedStyle(node).backgroundColor))).toBe(true);
 });
 
 test("본문 이미지는 지연 로딩과 대체 텍스트를 가진다", async ({ page }) => {

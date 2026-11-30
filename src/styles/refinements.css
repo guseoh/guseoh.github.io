@@ -114,7 +114,11 @@ html[data-theme="dark"] .post img:not(.link-mention__favicon):not(.link-mention_
   background-color: #fff;
 }
 
-html[data-theme="dark"] .post img.no-dark-filter:not(.light-bg),
+/*
+ * `no-dark-filter` only opts out of the brightness filter. It must keep the
+ * canvas, otherwise transparent diagrams lose their dark text in dark mode.
+ * Only images explicitly drawn for dark backgrounds drop the canvas.
+ */
 html[data-theme="dark"] .post img[data-theme-safe="true"]:not(.light-bg) {
   background-color: transparent;
 }
@@ -128,6 +132,14 @@ html[data-theme="dark"] .post img.light-bg {
   border-color: rgba(255, 255, 255, 0.18);
   background: #fff;
   filter: none;
+}
+
+/*
+ * The lightbox frame is always dark, so transparent diagrams with dark text
+ * need their own canvas there too. Opaque screenshots are unaffected.
+ */
+.post-lightbox__frame img {
+  background-color: #fff;
 }
 
 /* Explicit light canvases are preserved when a diagram opens in the lightbox. */
