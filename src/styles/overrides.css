@@ -490,7 +490,6 @@ html[data-theme="dark"] .post {
   .post-toc__item.depth-3 a { font-size: 0.8125rem; }
   .archive-hero--simple { padding-block: 1.2893rem; }
   .tag-type-card .archive-pill-list { grid-template-columns: repeat(auto-fit, minmax(11.46rem, 1fr)); }
-  .search-results, .site-main > .post-list { max-width: 66.85rem; }
 }
 .blog-sort :is(a, span) { padding: 0.2865rem 0.6208rem; border: 1px solid var(--border); border-radius: 0.4298rem; font-size: 0.8125rem; }
 .category-menu__children-label { color: var(--muted-readable); font-size: 0.75rem; margin: 0.2388rem 0.6208rem; }

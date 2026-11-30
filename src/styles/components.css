@@ -482,9 +482,8 @@
 }
 
 .blog-list-page {
-  width: min(100%, 1120px);
-  margin-inline: auto;
-  padding: clamp(2.6262rem, 5vw, 3.247rem) clamp(0.955rem, 2vw, 1.4325rem) 0;
+  width: 100%;
+  padding: clamp(2.6262rem, 5vw, 3.247rem) 0 0;
 }
 
 .blog-list-head__title {
@@ -842,7 +841,7 @@
 
 .page-home-simple .site-layout--minimal {
   display: block;
-  width: min(1180px, calc(100vw - 2.865rem));
+  width: min(var(--container), calc(100vw - 1.91rem));
   padding-top: 1.337rem;
 }
 
@@ -936,7 +935,7 @@
 
 @media (max-width: 680px) {
   .page-home-simple .site-layout--minimal {
-    width: min(100% - 1.9756rem, 1120px);
+    width: min(100% - 1.9756rem, var(--container));
     padding-top: 0.9878rem;
   }
 
