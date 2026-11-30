@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("댓글 외부 스크립트가 차단되면 GitHub 대체 경로를 안내한다", async ({ page }) => {
-  await page.route("https://utteranc.es/client.js", (route) => route.abort());
+  await page.route("https://giscus.app/client.js", (route) => route.abort());
   await page.goto("/blog/security/basic1/");
   const comments = page.locator(".comments-wrap");
   await expect(comments.getByRole("heading", { name: "댓글" })).toBeVisible();
@@ -14,10 +14,10 @@ test("댓글 외부 스크립트가 차단되면 GitHub 대체 경로를 안내�
 
 
 test("댓글 iframe이 도착하지 않으면 10초 뒤 로딩 표시를 GitHub 대체 경로로 바꾼다", async ({ page }) => {
-  await page.route("https://utteranc.es/client.js", (route) =>
+  await page.route("https://giscus.app/client.js", (route) =>
     route.fulfill({ status: 200, contentType: "application/javascript", body: "/* iframe intentionally omitted */" })
   );
-  const clientRequest = page.waitForRequest("https://utteranc.es/client.js");
+  const clientRequest = page.waitForRequest("https://giscus.app/client.js");
   await page.goto("/blog/security/basic1/");
   const comments = page.locator(".comments-wrap");
   await comments.scrollIntoViewIfNeeded();
@@ -37,7 +37,7 @@ test("댓글 iframe이 도착하지 않으면 10초 뒤 로딩 표시를 GitHub 
 // A retry should make another request rather than leaving the page permanently stuck.
 test("댓글 서비스가 차단된 뒤 수동 재시도로 로딩을 복구할 수 있다", async ({ page }) => {
   let attempts = 0;
-  await page.route("https://utteranc.es/client.js", (route) => {
+  await page.route("https://giscus.app/client.js", (route) => {
     attempts += 1;
     if (attempts === 1) return route.abort();
     return route.fulfill({

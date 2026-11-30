@@ -9,12 +9,12 @@ export const SITE = {
   defaultOgImage: "/og-image.png",
   commentRepository: "guseoh/guseoh.github.io",
   comments: {
-    // Fill categoryId to switch comments from Utterances to giscus. Values come
+    // giscus (GitHub Discussions). Clearing categoryId falls back to Utterances. Values come
     // from https://giscus.app after enabling Discussions and installing the app.
     giscus: {
       repoId: "R_kgDORfWGxw",
-      category: "Comments",
-      categoryId: ""
+      category: "Announcements",
+      categoryId: "DIC_kwDORfWGx84DMSx_"
     }
   },
   // Cookie-less page view counts (https://www.goatcounter.com). Empty = off.

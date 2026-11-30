@@ -59,7 +59,7 @@ JPA, Spring Security, HTTP·Network, Database, Infra 등으로 학습 범위를 
 Astro가 콘텐츠를 정적 페이지로 생성하며,  
 GitHub Actions에서 검증과 빌드를 수행한 뒤 **GitHub Pages**에 배포합니다.
 
-댓글은 **giscus**(GitHub Discussions)로 연결합니다. `src/config/site.ts`의 categoryId가 비어 있는 동안에는 **Utterances**(GitHub Issues)를 사용합니다.
+댓글은 **giscus**로 이 저장소의 GitHub Discussions(Announcements 카테고리)와 연결합니다.
 
 <br />
 
@@ -84,7 +84,7 @@ GitHub Actions에서 검증과 빌드를 수행한 뒤 **GitHub Pages**에 배�
 
 ### Integration
 
-![Utterances](https://img.shields.io/badge/Utterances-181717?style=flat&logo=github&logoColor=white)
+![giscus](https://img.shields.io/badge/giscus-181717?style=flat&logo=github&logoColor=white)
 ![RSS](https://img.shields.io/badge/RSS-F26522?style=flat&logo=rss&logoColor=white)
 
 <br />
