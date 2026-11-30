@@ -30,7 +30,8 @@ commentsIssueUrl.searchParams.set("q", commentKey);
     </div>
   </div>
 
-  <script is:inline>
+  <script>
+    // @ts-nocheck -- DOM enhancement kept as plain JavaScript.
     (() => {
       const target = document.getElementById("utterances-comments");
       if (!target) return;

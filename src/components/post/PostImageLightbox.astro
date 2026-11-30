@@ -9,7 +9,8 @@
   <p id="post-lightbox-caption" class="post-lightbox__caption"></p>
 </dialog>
 
-<script is:inline>
+<script>
+  // @ts-nocheck -- DOM enhancement kept as plain JavaScript.
   (() => {
     const postContent = document.querySelector(".post__content");
     const dialog = document.getElementById("post-image-lightbox");

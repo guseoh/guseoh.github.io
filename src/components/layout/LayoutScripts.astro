@@ -1,7 +1,8 @@
 ---
 ---
 
-<script is:inline>
+<script>
+  // @ts-nocheck -- DOM enhancement kept as plain JavaScript.
   (() => {
     window.addEventListener("keydown", (event) => {
       if (!(event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey)) || event.altKey) {

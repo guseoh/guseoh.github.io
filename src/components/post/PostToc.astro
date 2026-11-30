@@ -54,7 +54,8 @@ const desktopHeadings = headings.map((heading) => {
         </ul>
       </aside>
 
-      <script is:inline>
+      <script>
+        // @ts-nocheck -- DOM enhancement kept as plain JavaScript.
         (() => {
           const initializeToc = () => {
             const tocRoot = document.querySelector(".post-view");

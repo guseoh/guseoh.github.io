@@ -2,7 +2,8 @@
 // Adds one "#" anchor after each article heading. It stays hidden until the
 // heading is hovered or the anchor is focused, so headings read cleanly.
 ---
-<script is:inline>
+<script>
+  // @ts-nocheck -- DOM enhancement kept as plain JavaScript.
   (() => {
     const content = document.querySelector(".post__content");
     if (!(content instanceof HTMLElement)) return;

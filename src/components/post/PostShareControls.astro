@@ -6,7 +6,7 @@ interface Props {
 const { postUrl, title } = Astro.props as Props;
 ---
 
-<nav class="post-quick-actions" aria-label="글 공유">
+<nav class="post-quick-actions" aria-label="글 공유" data-post-url={postUrl} data-post-title={title}>
   <button type="button" data-post-native-share hidden aria-label="이 글 공유하기">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M12 16V3m0 0L7 8m5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>
@@ -20,10 +20,13 @@ const { postUrl, title } = Astro.props as Props;
 </nav>
 <span class="sr-only" data-post-action-status aria-live="polite" aria-atomic="true"></span>
 
-<script is:inline define:vars={{ postUrl, title }}>
+<script>
+  // @ts-nocheck -- DOM enhancement kept as plain JavaScript.
   (() => {
     const controls = document.querySelector(".post-quick-actions");
     if (!(controls instanceof HTMLElement)) return;
+    const postUrl = controls.dataset.postUrl ?? window.location.href;
+    const title = controls.dataset.postTitle ?? document.title;
     const nativeShare = controls.querySelector("[data-post-native-share]");
     const copyButton = controls.querySelector("[data-post-copy-url]");
     const status = document.querySelector("[data-post-action-status]");
