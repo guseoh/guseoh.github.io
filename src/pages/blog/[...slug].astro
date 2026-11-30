@@ -8,25 +8,20 @@ import CategoryIcon from "../../components/CategoryIcon.astro";
 import PostComments from "../../components/PostComments.astro";
 import PostCodeEnhancer from "../../components/post/PostCodeEnhancer.astro";
 import PostHeadingEnhancer from "../../components/post/PostHeadingEnhancer.astro";
-import PostLearningEnhancer from "../../components/post/PostLearningEnhancer.astro";
 import PostShareControls from "../../components/post/PostShareControls.astro";
 import PostImageLightbox from "../../components/post/PostImageLightbox.astro";
 import PostLinkCardEnhancer from "../../components/post/PostLinkCardEnhancer.astro";
 import PostReadingProgress from "../../components/post/PostReadingProgress.astro";
 import PostRelatedPosts from "../../components/post/PostRelatedPosts.astro";
-import PostKnowledgeConnections from "../../components/post/PostKnowledgeConnections.astro";
-import PostKnowledgePreview from "../../components/post/PostKnowledgePreview.astro";
 import PostSearchJump from "../../components/post/PostSearchJump.astro";
 import PostTableEnhancer from "../../components/post/PostTableEnhancer.astro";
 import PostToc from "../../components/post/PostToc.astro";
-import SecurityExample from "../../components/post/SecurityExample.astro";
 import { SITE } from "../../config/site";
 import { normalizeCategory } from "../../utils/categories";
 import { getPublishedPostsSorted, getRenderablePosts, isUiFixture } from "../../utils/content/posts";
 import { getAdjacentPosts, getLearningPathPosts } from "../../utils/postNavigation";
 import { buildPostTocHeadings } from "../../utils/postToc";
 import { getRelatedPosts } from "../../utils/relatedPosts";
-import { buildPostRelationIndex, buildPostPreviewCatalog, getPostRelations } from "../../utils/postRelations";
 import { getSeriesContinuationMessage, getSeriesMetadata } from "../../utils/series";
 import { formatTagName, getTagHref } from "../../utils/tags";
 import {
@@ -120,9 +115,6 @@ const { newerPost, olderPost } = getAdjacentPosts(allPosts, post.id);
 const learningPathPostIds = new Set(learningPathPosts.map((entry) => entry.id));
 const relatedCandidates = allPosts.filter((entry) => !learningPathPostIds.has(entry.id));
 const relatedPosts = getRelatedPosts(post, relatedCandidates, { limit: 3 });
-const relationIndex = buildPostRelationIndex(allPosts);
-const postConnections = getPostRelations(relationIndex, post);
-const postPreviews = buildPostPreviewCatalog(relationIndex);
 const siteUrl = Astro.site ?? new URL(SITE.siteUrl);
 const postUrl = getPostUrl(post, siteUrl);
 const postImagePath = getPostOgImagePath(post);
@@ -309,8 +301,6 @@ const breadcrumbStructuredData = {
         <Content />
       </div>
 
-      {getPostSlug(post) === "security/basic1" && <SecurityExample />}
-
       <footer class="post-footer">
         {showLearningPath ? (
           <section class="post-series post-learning-path" aria-label="Learning path">
@@ -361,7 +351,6 @@ const breadcrumbStructuredData = {
           </section>
         ) : null}
 
-        <PostKnowledgeConnections current={post} incoming={postConnections.incoming} connections={postConnections.connections} />
         <PostRelatedPosts relatedPosts={relatedPosts} />
 
         <p class="post-adjacent-context">전체 글 탐색 · 최근 수정일 순서</p>
@@ -385,19 +374,13 @@ const breadcrumbStructuredData = {
           )}
         </nav>
 
-        <section class="post-feedback" aria-labelledby="post-feedback-title">
-          <h2 id="post-feedback-title">이 글 개선하기</h2>
-          <div class="post-feedback__actions">
-            {showEditLink && editUrl && (
-              <a href={editUrl} target="_blank" rel="noopener noreferrer" aria-label={`${postTitle} Markdown 파일을 GitHub에서 수정하기`}>
-                GitHub에서 이 글 수정하기
-              </a>
-            )}
-            <a href={issueUrl.toString()} target="_blank" rel="noopener noreferrer" aria-label={`${postTitle} 내용 오류를 GitHub Issue로 신고하기`}>
-              내용 오류 신고하기
-            </a>
-          </div>
-        </section>
+        <p class="post-feedback">
+          내용에 오류가 있나요?
+          <a href={issueUrl.toString()} target="_blank" rel="noopener noreferrer">GitHub Issue로 알려주세요</a>
+          {showEditLink && editUrl && (
+            <> · <a href={editUrl} target="_blank" rel="noopener noreferrer">원본 Markdown 수정</a></>
+          )}
+        </p>
       </footer>
     </article>
     <PostComments commentKey={commentKey} postUrl={postUrl} />
@@ -406,11 +389,9 @@ const breadcrumbStructuredData = {
 
   <PostImageLightbox />
   <PostLinkCardEnhancer />
-  <PostKnowledgePreview entries={postPreviews} />
   <PostHeadingEnhancer />
   <PostSearchJump />
   <PostTableEnhancer />
   <PostCodeEnhancer />
-  <PostLearningEnhancer />
 </BaseLayout>
 )}

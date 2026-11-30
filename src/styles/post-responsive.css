@@ -146,10 +146,6 @@
     padding-inline: 0;
   }
 
-  .post-heading-actions {
-    opacity: 0.75;
-  }
-
   .post-meta-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.55rem;
@@ -290,12 +286,6 @@
   padding: clamp(0.5rem, 1.2vw, 1rem);
 }
 
-@media print {
-  .post-heading-actions {
-    display: none;
-  }
-}
-
 @media (min-width: 761px) and (max-width: 1080px) {
   .post-related__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -303,7 +293,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .post-heading-actions,
   .post-reading-progress__bar,
   .post-back-to-top {
     transition: none;

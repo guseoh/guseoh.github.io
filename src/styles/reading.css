@@ -484,26 +484,4 @@ html.left-sidebar-collapsed .post-toc,
   outline-offset: 2px;
 }
 /* Keep the user's sidebar storage unchanged; only the current view changes. */
-body.reading-focus-mode .site-layout--wide:not(.site-layout--minimal) {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-}
-body.reading-focus-mode .site-layout--wide > .site-content {
-  grid-column: 1;
-  min-width: 0;
-}
-body.reading-focus-mode #site-sidebar,
-body.reading-focus-mode #sidebar-open,
-body.reading-focus-mode #sidebar-backdrop,
-body.reading-focus-mode .post-view > .post-toc,
-body.reading-focus-mode .post-view > .post-toc-mobile {
-  display: none !important;
-}
-body.reading-focus-mode .site-layout--wide .post-view > .post-column {
-  position: static;
-  left: auto;
-  width: min(100%, var(--post-reading-width));
-  max-width: var(--post-reading-width);
-  margin-inline: auto;
-}
 @media print { .post-quick-actions { display: none; } }
