@@ -37,6 +37,8 @@ export default defineConfig({
   },
   markdown: {
     processor: unified({
+      // Korean labels for GFM footnotes ([^1]).
+      remarkRehype: { footnoteLabel: "각주", footnoteBackLabel: "본문으로 돌아가기" },
       remarkPlugins: [
         remarkDemoteContentH1,
         remarkTableCaptions,
