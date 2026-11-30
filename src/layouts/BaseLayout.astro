@@ -1,15 +1,15 @@
 ---
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+import "@fontsource-variable/jetbrains-mono";
 import "../styles/global.css";
 import Header from "../components/layout/Header.astro";
-import Sidebar from "../components/layout/Sidebar.astro";
+import Footer from "../components/layout/Footer.astro";
+import SearchDialog from "../components/layout/SearchDialog.astro";
 import LayoutScripts from "../components/layout/LayoutScripts.astro";
 import { SITE } from "../config/site";
 import { serializeInlineJson } from "../utils/serializeInlineJson";
 import { getPublishedPosts } from "../utils/content/posts";
-import { normalizeCategory, buildCategoryHierarchy } from "../utils/categories";
-import { buildArchiveTagSummary } from "../utils/tags";
 import {
-  SIDEBAR_TAG_LIMIT,
   SITE_AUTHOR,
   SITE_DESCRIPTION,
   SITE_OG_IMAGE,
@@ -27,7 +27,6 @@ interface Props {
   updatedTime?: string;
   type?: "website" | "article";
   structuredData?: unknown;
-  currentCategory?: string;
   canonicalUrl?: string;
   refreshUrl?: string;
   robots?: string;
@@ -43,18 +42,13 @@ const {
   updatedTime,
   type = "website",
   structuredData,
-  currentCategory: currentCategoryName,
   canonicalUrl: canonicalUrlOverride,
   refreshUrl,
   robots
 } = Astro.props;
 
 const posts = await getPublishedPosts();
-// The home layout does not render Sidebar. Avoid taxonomy aggregation there.
-const sidebarNavigation = minimalHome ? [] : buildCategoryHierarchy(posts);
-const tagSummary = minimalHome ? [] : buildArchiveTagSummary(posts).slice(0, SIDEBAR_TAG_LIMIT);
-// The header only needs to know whether published Book/Series content exists.
-const hasPublishedBooks = posts.some((post) => Boolean(post.data.book?.trim()));
+// The header only needs to know whether published series exist.
 const hasPublishedSeries = posts.some((post) => Boolean(post.data.series?.trim()));
 const siteUrl = Astro.site ?? new URL(SITE_URL);
 const canonicalUrl = canonicalUrlOverride
@@ -72,11 +66,6 @@ const isStandardOgImage = image === SITE_OG_IMAGE || /^\/og\/.+\.png$/.test(imag
 const ogAltText = type === "article" ? `${title} 공유 이미지` : `${SITE_TITLE} 대표 이미지`;
 
 const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
-const routeCategory = currentPath.startsWith("/categories/") ? currentPath.split("/")[2] ?? "" : "";
-const currentCategory = currentCategoryName?.trim()
-  ? normalizeCategory(currentCategoryName)
-  : routeCategory;
-const currentTag = currentPath.startsWith("/tags/") ? currentPath.split("/")[2] ?? "" : "";
 
 
 ---
@@ -115,41 +104,30 @@ const currentTag = currentPath.startsWith("/tags/") ? currentPath.split("/")[2] 
     <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:image:alt" content={ogAltText} />
     <title>{title}</title>
+    {SITE.verification.google && <meta name="google-site-verification" content={SITE.verification.google} />}
+    {SITE.verification.naver && <meta name="naver-site-verification" content={SITE.verification.naver} />}
+    {SITE.analytics.goatcounterCode && (
+      <script
+        is:inline
+        async
+        data-goatcounter={`https://${SITE.analytics.goatcounterCode}.goatcounter.com/count`}
+        src="https://gc.zgo.at/count.js"
+      ></script>
+    )}
     <script is:inline>
+      // Runs before first paint so the page never flashes the wrong theme.
       (() => {
-        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const themeModes = ["light", "dark", "system", "planner"];
         let stored = null;
-
         try {
           stored = localStorage.getItem("theme");
         } catch {
         }
-
-        const mode = themeModes.includes(stored) ? stored : "system";
-        const theme = mode === "planner"
-          ? "dark"
-          : mode === "system"
-            ? (systemDark ? "dark" : "light")
-            : mode;
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = stored === "light" || stored === "dark"
+          ? stored
+          : stored === "planner" || systemDark ? "dark" : "light";
         document.documentElement.setAttribute("data-theme", theme);
-        document.documentElement.setAttribute("data-theme-mode", mode);
         document.documentElement.style.colorScheme = theme;
-      })();
-    </script>
-    <script is:inline>
-      (() => {
-        try {
-          const desktop = window.matchMedia("(min-width: 981px)").matches;
-          const stored = localStorage.getItem("blog-left-sidebar-collapsed");
-          const collapsed = stored === null ? true : stored === "true";
-
-          if (desktop && collapsed) {
-            document.documentElement.classList.add("left-sidebar-collapsed");
-          }
-        } catch {
-          document.documentElement.classList.remove("left-sidebar-collapsed");
-        }
       })();
     </script>
   </head>
@@ -158,31 +136,19 @@ const currentTag = currentPath.startsWith("/tags/") ? currentPath.split("/")[2] 
     <div class:list={["site-shell", wideContent && "site-shell--wide"]}>
       <Header
         currentPath={currentPath}
-        hasPublishedBooks={hasPublishedBooks}
         hasPublishedSeries={hasPublishedSeries}
       />
 
       <div class:list={["site-layout", minimalHome && "site-layout--minimal", wideContent && "site-layout--wide"]}>
-        {
-          !minimalHome && (
-            <Sidebar
-              categoryHierarchy={sidebarNavigation}
-              tagSummary={tagSummary}
-              totalPostCount={posts.length}
-              currentCategory={currentCategory}
-              currentTag={currentTag}
-              currentPath={currentPath}
-            />
-          )
-        }
-
         <div class="site-content">
           <main id="main-content" class="site-main" tabindex="-1">
             <slot />
           </main>
         </div>
       </div>
+      <Footer />
     </div>
+    <SearchDialog />
 
     <LayoutScripts />
   </body>

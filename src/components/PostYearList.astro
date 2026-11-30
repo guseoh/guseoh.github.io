@@ -1,0 +1,30 @@
+---
+// Post list grouped by publication year, newest first (input is already sorted).
+import type { CollectionEntry } from "astro:content";
+import PostCard from "./PostCard.astro";
+
+interface Props {
+  posts: CollectionEntry<"blog">[];
+  id: string;
+}
+
+const { posts, id } = Astro.props as Props;
+const years: { year: number; posts: CollectionEntry<"blog">[] }[] = [];
+for (const post of posts) {
+  const year = post.data.date.getUTCFullYear();
+  const group = years.at(-1);
+  if (group?.year === year) group.posts.push(post);
+  else years.push({ year, posts: [post] });
+}
+---
+
+<div id={id} class="post-years" data-post-list>
+  {years.map(({ year, posts: yearPosts }) => (
+    <section class="post-year" aria-labelledby={`${id}-${year}`}>
+      <h2 id={`${id}-${year}`} class="post-year__title">{year}<span>{yearPosts.length}편</span></h2>
+      <ul class="post-list">
+        {yearPosts.map((post) => <li><PostCard post={post} headingLevel={3} /></li>)}
+      </ul>
+    </section>
+  ))}
+</div>

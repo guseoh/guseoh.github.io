@@ -6,8 +6,6 @@ import { rehypeTableScroll } from "./src/plugins/rehype-table-scroll.mjs";
 import { remarkCallout } from "./src/plugins/remark-callout.mjs";
 import { codeMetaShikiTransformer, remarkCodeMeta } from "./src/plugins/remark-code-meta.mjs";
 import { remarkLinkMention } from "./src/plugins/remark-link-mention.mjs";
-import { remarkLearningBlocks } from "./src/plugins/remark-learning-blocks.mjs";
-import { rehypeLearningBlocks } from "./src/plugins/rehype-learning-blocks.mjs";
 import { remarkTableCaptions } from "./src/plugins/remark-table-captions.mjs";
 import { SITE } from "./src/config/site.ts";
 
@@ -31,6 +29,12 @@ function remarkDemoteContentH1() {
 
 export default defineConfig({
   site: SITE.siteUrl,
+  // Removed pages keep working links by redirecting to their closest successor.
+  redirects: {
+    "/books": "/series/",
+    "/blog/archive": "/blog/",
+    "/blog/published": "/blog/"
+  },
   markdown: {
     processor: unified({
       remarkPlugins: [
@@ -38,24 +42,22 @@ export default defineConfig({
         remarkTableCaptions,
         remarkCallout,
         remarkCodeMeta,
-        remarkLearningBlocks,
         [remarkLinkMention, { site: SITE.siteUrl }]
       ],
       rehypePlugins: [
         [rehypeExternalLinks, { site: SITE.siteUrl }],
         rehypeTableScroll,
-        rehypeImageFlags,
-        rehypeLearningBlocks
+        rehypeImageFlags
       ]
     }),
     syntaxHighlight: {
       type: "shiki",
-      excludeLangs: ["math", "diagram", "mermaid", "learn-tabs", "learn-tree", "learn-steps", "learn-run"]
+      excludeLangs: ["diagram"]
     },
     shikiConfig: {
       themes: {
-        light: "github-light",
-        dark: "github-dark-dimmed"
+        light: "github-light-high-contrast",
+        dark: "github-dark-default"
       },
       defaultColor: false,
       transformers: [codeMetaShikiTransformer()]

@@ -2,31 +2,27 @@
 import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 // Article-only Markdown presentation is not needed by non-post routes.
-import "../../styles/obsidian-article.css";
+import "../../styles/article-prose.css";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import CategoryIcon from "../../components/CategoryIcon.astro";
 import PostComments from "../../components/PostComments.astro";
+import PostAuthor from "../../components/post/PostAuthor.astro";
 import PostCodeEnhancer from "../../components/post/PostCodeEnhancer.astro";
 import PostHeadingEnhancer from "../../components/post/PostHeadingEnhancer.astro";
-import PostLearningEnhancer from "../../components/post/PostLearningEnhancer.astro";
 import PostShareControls from "../../components/post/PostShareControls.astro";
 import PostImageLightbox from "../../components/post/PostImageLightbox.astro";
 import PostLinkCardEnhancer from "../../components/post/PostLinkCardEnhancer.astro";
 import PostReadingProgress from "../../components/post/PostReadingProgress.astro";
 import PostRelatedPosts from "../../components/post/PostRelatedPosts.astro";
-import PostKnowledgeConnections from "../../components/post/PostKnowledgeConnections.astro";
-import PostKnowledgePreview from "../../components/post/PostKnowledgePreview.astro";
 import PostSearchJump from "../../components/post/PostSearchJump.astro";
 import PostTableEnhancer from "../../components/post/PostTableEnhancer.astro";
 import PostToc from "../../components/post/PostToc.astro";
-import SecurityExample from "../../components/post/SecurityExample.astro";
 import { SITE } from "../../config/site";
 import { normalizeCategory } from "../../utils/categories";
-import { getPublishedPostsSorted, getRenderablePosts } from "../../utils/content/posts";
+import { getPublishedPostsSorted, getRenderablePosts, isUiFixture } from "../../utils/content/posts";
 import { getAdjacentPosts, getLearningPathPosts } from "../../utils/postNavigation";
 import { buildPostTocHeadings } from "../../utils/postToc";
 import { getRelatedPosts } from "../../utils/relatedPosts";
-import { buildPostRelationIndex, buildPostPreviewCatalog, getPostRelations } from "../../utils/postRelations";
 import { getSeriesContinuationMessage, getSeriesMetadata } from "../../utils/series";
 import { formatTagName, getTagHref } from "../../utils/tags";
 import {
@@ -104,7 +100,7 @@ const seriesMetadata = seriesName ? getSeriesMetadata(seriesName) : undefined;
 const seriesTitle = seriesMetadata?.title ?? seriesName;
 const seriesContinuationMessage = seriesName ? getSeriesContinuationMessage(seriesName) : "";
 // Look up the canonical collection entry when the current post is delivered
-// through getStaticPaths props. This keeps Learning Path chapter metadata in
+// through getStaticPaths props. This keeps series order metadata in
 // sync with the published collection used by the category page.
 const canonicalLearningPost = allPosts.find((entry) => getPostSlug(entry) === getPostSlug(post)) ?? post;
 const learningPathPosts = getLearningPathPosts(allPosts, canonicalLearningPost);
@@ -120,9 +116,6 @@ const { newerPost, olderPost } = getAdjacentPosts(allPosts, post.id);
 const learningPathPostIds = new Set(learningPathPosts.map((entry) => entry.id));
 const relatedCandidates = allPosts.filter((entry) => !learningPathPostIds.has(entry.id));
 const relatedPosts = getRelatedPosts(post, relatedCandidates, { limit: 3 });
-const relationIndex = buildPostRelationIndex(allPosts);
-const postConnections = getPostRelations(relationIndex, post);
-const postPreviews = buildPostPreviewCatalog(relationIndex);
 const siteUrl = Astro.site ?? new URL(SITE.siteUrl);
 const postUrl = getPostUrl(post, siteUrl);
 const postImagePath = getPostOgImagePath(post);
@@ -200,7 +193,6 @@ const breadcrumbStructuredData = {
     type="article"
     canonicalUrl={canonicalPath}
     refreshUrl={canonicalPath}
-    currentCategory={post.data.category}
     robots="noindex,follow"
   >
     <section class="hero post-alias-notice" aria-labelledby="alias-title">
@@ -215,7 +207,7 @@ const breadcrumbStructuredData = {
   </BaseLayout>
 ) : (
 <BaseLayout
-  robots={getPostSlug(post).startsWith("ui-preview/") ? "noindex,follow" : undefined}
+  robots={post.data.draft || isUiFixture(post) ? "noindex,follow" : undefined}
   title={`${post.data.title} | devjune.dev`}
   description={description || SITE_DESCRIPTION}
   image={postImagePath}
@@ -224,7 +216,6 @@ const breadcrumbStructuredData = {
   type="article"
   wideContent={true}
   structuredData={[postStructuredData, breadcrumbStructuredData]}
-  currentCategory={post.data.category}
   canonicalUrl={canonicalPath}
 >
   <PostReadingProgress />
@@ -289,19 +280,31 @@ const breadcrumbStructuredData = {
             {visibleTags.map((tag) => (
               <a class="tag" href={getTagHref(tag)}>#{formatTagName(tag)}</a>
             ))}
-            {hiddenTagCount > 0 && <span class="tag tag--muted">+{hiddenTagCount} tags</span>}
+            {hiddenTagCount > 0 && <span class="tag tag--muted">+{hiddenTagCount}개</span>}
           </div>
         )}
         <PostShareControls postUrl={postUrl} title={postTitle} />
       </header>
 
-      <aside class="post-reading-resume" data-reading-resume hidden aria-label="이어 읽기">
-        <p><strong>이어서 읽기</strong> <span data-reading-resume-label></span><small>이 브라우저에만 기록됩니다.</small></p>
-        <div class="post-reading-resume__actions">
-          <button type="button" data-reading-resume-action>저장한 위치로</button>
-          <button type="button" data-reading-resume-clear>기록 삭제</button>
-        </div>
-      </aside>
+      {seriesMetadata && learningPathIndex >= 0 && learningPathPosts.length > 1 && (
+        <details class="post-series-banner">
+          <summary>
+            <span class="post-series-banner__label">시리즈</span>
+            <strong>{seriesTitle}</strong>
+            <span class="post-series-banner__count">{learningPathIndex + 1} / {learningPathPosts.length}</span>
+          </summary>
+          <ol>
+            {learningPathPosts.map((entry) => (
+              <li class:list={[entry.id === post.id && "is-current"]}>
+                {entry.id === post.id
+                  ? <span aria-current="page">{entry.data.title}</span>
+                  : <a href={getPostPath(entry)}>{entry.data.title}</a>}
+              </li>
+            ))}
+          </ol>
+          <a class="post-series-banner__all" href={`/series/${seriesMetadata.id}/`}>시리즈 전체 보기 →</a>
+        </details>
+      )}
 
       {isStalePost && (
         <aside class="post-freshness-note" aria-label="게시글 검증 안내">
@@ -317,14 +320,12 @@ const breadcrumbStructuredData = {
         <Content />
       </div>
 
-      {getPostSlug(post) === "security/basic1" && <SecurityExample />}
-
       <footer class="post-footer">
         {showLearningPath ? (
-          <section class="post-series post-learning-path" aria-label="Learning path">
+          <section class="post-series post-learning-path" aria-label="시리즈">
             <div class="post-learning-path__head">
               <div>
-                <p class="post-series__label">Learning Path</p>
+                <p class="post-series__label">시리즈</p>
                 <h2>
                   {seriesMetadata ? <a href={`/series/${seriesMetadata.id}/`}>{learningPathTitle}</a> : learningPathTitle}
                 </h2>
@@ -369,43 +370,37 @@ const breadcrumbStructuredData = {
           </section>
         ) : null}
 
-        <PostKnowledgeConnections current={post} incoming={postConnections.incoming} connections={postConnections.connections} />
-        <PostRelatedPosts relatedPosts={relatedPosts} />
-
-        <p class="post-adjacent-context">전체 글 탐색 · 최근 수정일 순서</p>
-        <nav class="post-adjacent" aria-label="전체 게시글의 이전 글과 다음 글">
+        <nav class="post-adjacent" aria-label="이전 글과 다음 글">
           {olderPost ? (
             <a class="post-adjacent__card" href={getPostPath(olderPost)}>
-              <span>전체 글 · 이전</span>
+              <span>← 이전 글</span>
               <strong>{olderPost.data.title}</strong>
             </a>
           ) : (
-            <span class="post-adjacent__card post-adjacent__card--empty">이전 글이 없습니다.</span>
+            <span class="post-adjacent__card post-adjacent__card--empty">첫 글입니다.</span>
           )}
 
           {newerPost ? (
             <a class="post-adjacent__card post-adjacent__card--next" href={getPostPath(newerPost)}>
-              <span>전체 글 · 다음</span>
+              <span>다음 글 →</span>
               <strong>{newerPost.data.title}</strong>
             </a>
           ) : (
-            <span class="post-adjacent__card post-adjacent__card--empty post-adjacent__card--next">다음 글이 없습니다.</span>
+            <span class="post-adjacent__card post-adjacent__card--empty post-adjacent__card--next">가장 최근 글입니다.</span>
           )}
         </nav>
 
-        <section class="post-feedback" aria-labelledby="post-feedback-title">
-          <h2 id="post-feedback-title">이 글 개선하기</h2>
-          <div class="post-feedback__actions">
-            {showEditLink && editUrl && (
-              <a href={editUrl} target="_blank" rel="noopener noreferrer" aria-label={`${postTitle} Markdown 파일을 GitHub에서 수정하기`}>
-                GitHub에서 이 글 수정하기
-              </a>
-            )}
-            <a href={issueUrl.toString()} target="_blank" rel="noopener noreferrer" aria-label={`${postTitle} 내용 오류를 GitHub Issue로 신고하기`}>
-              내용 오류 신고하기
-            </a>
-          </div>
-        </section>
+        <PostRelatedPosts relatedPosts={relatedPosts} />
+
+        <PostAuthor />
+
+        <p class="post-feedback">
+          내용에 오류가 있나요?
+          <a href={issueUrl.toString()} target="_blank" rel="noopener noreferrer">GitHub Issue로 알려주세요</a>
+          {showEditLink && editUrl && (
+            <> · <a href={editUrl} target="_blank" rel="noopener noreferrer">원본 Markdown 수정</a></>
+          )}
+        </p>
       </footer>
     </article>
     <PostComments commentKey={commentKey} postUrl={postUrl} />
@@ -414,11 +409,9 @@ const breadcrumbStructuredData = {
 
   <PostImageLightbox />
   <PostLinkCardEnhancer />
-  <PostKnowledgePreview entries={postPreviews} />
   <PostHeadingEnhancer />
   <PostSearchJump />
   <PostTableEnhancer />
   <PostCodeEnhancer />
-  <PostLearningEnhancer />
 </BaseLayout>
 )}

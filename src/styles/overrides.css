@@ -1,0 +1,297 @@
+/* Late overrides kept in cascade order. Fold these into their components when a component is rewritten. */
+
+/*
+ * UI/UX polish for the compact (browser ~90%) design.
+ * Keep type scale and responsive layout geometry in their original files.
+ * These rules only improve visual hierarchy, navigation and touch usability.
+ */
+
+/* Reading: reduce over-bold dark emphasis, retain readable Korean prose. */
+html[data-theme="dark"] .post {
+  --article-strong-weight: 680;
+  --article-strong-color: var(--heading);
+}
+
+.post__header h1 {
+  letter-spacing: -0.014em;
+  text-wrap: balance;
+}
+
+.post__header > .post__description {
+  max-width: 100%;
+  margin-inline: 0;
+  justify-self: start;
+  text-align: left;
+  text-wrap: pretty;
+}
+
+.post__content > :where(p, ul, ol, blockquote) {
+  letter-spacing: -0.005em;
+}
+
+.post__content p + p {
+  margin-top: 1.0696rem;
+}
+
+.post__content :where(h2, h3, h4) {
+  text-wrap: pretty;
+  scroll-margin-top: 5.539rem;
+}
+
+/* Sidebar: parent group indicates hierarchy, only the current item is prominent. */
+
+/* Group ancestry must not look identical to the selected child. */
+
+/* The TOC favors Korean word boundaries, clear depth, and a quiet active rail. */
+.post-toc {
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted-readable) 30%, transparent) transparent;
+}
+
+.post-toc__title {
+  padding-bottom: 0.4011rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.post-toc__list {
+  margin-top: 0.4775rem;
+  gap: 0.1146rem;
+}
+
+.post-toc__item a,
+.post-toc-mobile__item a {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.post-toc__item a {
+  padding-top: 0.3438rem;
+  padding-bottom: 0.3438rem;
+  line-height: 1.55;
+}
+
+.post-toc__item.depth-2 a {
+  font-weight: 650;
+}
+
+.post-toc__item.depth-3 {
+  position: relative;
+  margin-left: 0.4966rem;
+  padding-left: 0.573rem;
+}
+
+.post-toc__item.depth-3::before {
+  position: absolute;
+  top: 0.2865rem;
+  bottom: 0.2865rem;
+  left: 0.2674rem;
+  width: 1px;
+  background: color-mix(in srgb, var(--border) 78%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.post-toc__item.depth-3 a {
+  color: var(--muted-readable);
+  font-size: 0.75rem;
+  font-weight: 560;
+  line-height: 1.55;
+}
+
+.post-toc__item a.is-active,
+.post-toc-mobile__item a.is-active {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 32%, transparent);
+  color: var(--heading);
+  font-weight: 740;
+}
+
+.post-toc__item a:focus-visible,
+.post-toc-mobile__item a:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Home: a clear primary reading action and a visibly featured newest post. */
+
+/* All Posts: grid cards stay compact, list cards get a scan-friendly meta rail. */
+
+.search-results .post-card {
+  border-radius: 10px;
+}
+
+.post-card__header a {
+  text-wrap: pretty;
+}
+
+/* Search and category pages: better grouping and visible selected filters. */
+.search-page-form {
+  align-items: stretch;
+  gap: 0.5921rem;
+}
+
+.search-page-form :is(input, select):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.search-results-meta {
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  padding-bottom: 0.5539rem;
+}
+
+.search-match-reasons {
+  margin-top: 0.4584rem;
+}
+
+.search-empty,
+.archive-empty {
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  padding: 0.955rem 1.146rem;
+}
+
+.category-menu--page .category-menu__all.is-active,
+.category-menu--page .category-menu__child.is-active {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 75%, var(--surface));
+}
+
+/* Keep the homepage's four recent posts balanced while archive grids use three columns. */
+
+@media (max-width: 760px) {
+
+  .post-toc-mobile__toggle,
+  .category-menu__toggle {
+    min-height: 2.9634rem;
+  }
+
+  .post-toc-mobile__item a,
+  .top-nav__link {
+    min-height: 2.7165rem;
+  }
+
+  .post-toc-mobile__item a {
+    padding-block: 0.5433rem;
+  }
+
+  .search-page-form {
+    gap: 0.4939rem;
+  }
+
+  .search-page-form :is(input, select, button),
+  .search-reset-link {
+    min-height: 2.8647rem;
+  }
+}
+
+/* Search hits and discovery */
+
+/* Breadcrumb mirrors existing BreadcrumbList schema without becoming another hero. */
+.post-breadcrumb { margin: 0.0478rem 0 0.764rem; font-size: 0.75rem; color: var(--muted-readable); }
+.post-breadcrumb ol { display: flex; flex-wrap: wrap; gap: 0.2865rem 0.4298rem; list-style: none; margin: 0; padding: 0; }
+.post-breadcrumb li { min-width: 0; }
+.post-breadcrumb li + li::before { content: "/"; color: var(--muted); margin-right: 0.4298rem; }
+.post-breadcrumb a { color: var(--link); text-decoration: none; }
+.post-breadcrumb a:is(:hover, :focus-visible) { text-decoration: underline; }
+.post-breadcrumb [aria-current="page"] { font-weight: 700; overflow-wrap: anywhere; }
+.post-search-hit { scroll-margin-top: 5.73rem; outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 3px; }
+.search-result__jump { display: inline-block; margin-top: 0.2865rem; color: var(--link); font-size: 0.75rem; }
+@media (max-width: 480px) { .post-breadcrumb ol { row-gap: 0.4445rem; } }
+
+/* Editorial accents */
+
+/* Editorial personality: neutral highlights on home and article content. */
+.page-home-simple {
+  background:
+    radial-gradient(ellipse 41.065rem 24.83rem at 45% -3.82rem, var(--home-glow), transparent 80%),
+    linear-gradient(180deg, var(--bg), var(--bg-deep));
+}
+
+/* A little visual rhythm without adding image downloads or animated backgrounds. */
+
+/* Reading typography: distinct headings and calm Korean prose. */
+.post .post__content :is(h2, h3) {
+  letter-spacing: -0.018em;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+.post .post__content h2 {
+  padding-bottom: 0.3056rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 58%, transparent);
+}
+.post .post__content > blockquote:not(.markdown-alert),
+.post .post__content blockquote:not(.markdown-alert) {
+  border-left-width: 3px;
+  border-left-color: color-mix(in srgb, var(--accent) 80%, var(--border));
+  background: color-mix(in srgb, var(--surface-2) 54%, transparent);
+}
+.post .post__content .table-scroll thead th {
+  font-size: 0.9em;
+  letter-spacing: -0.012em;
+  font-weight: 700;
+}
+.post .post__content .table-scroll tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--surface-2) 24%, transparent);
+}
+
+/* Copy: one quiet icon and a Korean tooltip/announcement in every code language. */
+.post .post__content .code-copy-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.91rem;
+  min-width: 1.91rem;
+  min-height: 1.719rem;
+  padding: 0.191rem;
+}
+.post .post__content .code-copy-button svg {
+  flex: none;
+  width: 1.0028rem;
+  height: 1.0028rem;
+}
+.post .post__content .code-copy-button[data-copy-state="copied"] {
+  color: var(--alert-tip);
+}
+.post .post__content .code-copy-button:is(:hover, :focus-visible)::after {
+  position: absolute;
+  content: attr(data-tooltip);
+  inset: auto 0 calc(100% + 0.3056rem) auto;
+  z-index: 5;
+  width: max-content;
+  max-width: 12.415rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.2674rem 0.4298rem;
+  background: var(--surface-2);
+  color: var(--heading);
+  font-size: 0.75rem;
+  line-height: 1.25;
+  font-weight: 500;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px -10px var(--shadow);
+}
+
+/* Audit fixes */
+
+/* Desktop reading and discovery refinements. */
+@media (min-width: 981px) {
+  .post .post__content > :is(p, ul, ol, blockquote) { font-size: 1.0625rem; line-height: 1.7; }
+  .post__header h1 { font-size: 2rem; line-height: 1.3; }
+  .post .post__content h2 { font-size: 1.5rem; }
+  .post .post__content h3 { font-size: 1.25rem; }
+  .post-card__header h2 { font-size: 1.0625rem; }
+  .post-card__description { font-size: 0.9375rem; }
+  .post-toc__item.depth-3 a { font-size: 0.8125rem; }
+  .tag-type-card .archive-pill-list { grid-template-columns: repeat(auto-fit, minmax(11.46rem, 1fr)); }
+}
+.blog-sort :is(a, span) { padding: 0.2865rem 0.6208rem; border: 1px solid var(--border); border-radius: 0.4298rem; font-size: 0.8125rem; }
+.category-menu__children-label { color: var(--muted-readable); font-size: 0.75rem; margin: 0.2388rem 0.6208rem; }
+.table-scroll-hint { color: var(--muted-readable); font-size: 0.8125rem; margin-bottom: 0.2388rem; }
+.table-scroll-hint[hidden] { display: none; }
+.post-toc__expand { border: 0; background: transparent; color: var(--link); padding: 0.2388rem 0.2865rem; cursor: pointer; font-size: 0.75rem; }
+.post-toc__expand[hidden], .post-toc__item[hidden] { display: none; }
+.post-toc__expand:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

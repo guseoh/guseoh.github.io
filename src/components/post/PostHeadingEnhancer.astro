@@ -1,132 +1,21 @@
 ---
+// Adds one "#" anchor after each article heading. It stays hidden until the
+// heading is hovered or the anchor is focused, so headings read cleanly.
 ---
-
-<div id="heading-copy-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-
-<script is:inline>
+<script>
+  // @ts-nocheck -- DOM enhancement kept as plain JavaScript.
   (() => {
-    const post = document.querySelector(".post");
-    const status = document.getElementById("heading-copy-status");
-    if (!(post instanceof HTMLElement) || !(status instanceof HTMLElement)) return;
-    if (post.dataset.headingAnchorsReady === "true") return;
-    post.dataset.headingAnchorsReady = "true";
-
-    const createIcon = (type) => {
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      for (const [key, value] of Object.entries({
-        viewBox: "0 0 24 24", "aria-hidden": "true", focusable: "false",
-        fill: "none", stroke: "currentColor", "stroke-width": "1.8",
-        "stroke-linecap": "round", "stroke-linejoin": "round"
-      })) svg.setAttribute(key, value);
-      const shapes = type === "link"
-        ? ["M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.7 1.7", "M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.7-1.7"]
-        : ["M8 4h11a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z", "M4 8H3a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1"];
-      for (const shape of shapes) {
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", shape);
-        svg.append(path);
-      }
-      return svg;
-    };
-
-    const ensureHeadingActions = () => {
-      const headings = Array.from(post.querySelectorAll(".post__content h2[id], .post__content h3[id], .post__content h4[id]"));
-
-      for (const heading of headings) {
-        if (!(heading instanceof HTMLElement)) continue;
-
-        const id = heading.id;
-        if (!id || heading.querySelector(".post-heading-actions")) continue;
-
-        const label = heading.textContent?.trim() || "제목";
-        const actions = document.createElement("span");
-        actions.className = "post-heading-actions";
-
-        const anchor = document.createElement("a");
-        anchor.className = "post-heading-anchor";
-        anchor.href = `#${id}`;
-        anchor.setAttribute("aria-label", `제목 링크로 이동: ${label}`);
-        anchor.title = "제목 링크";
-        anchor.append(createIcon("link"));
-
-        const button = document.createElement("button");
-        button.className = "post-heading-copy";
-        button.type = "button";
-        button.dataset.headingId = id;
-        button.setAttribute("aria-label", `제목 URL 복사: ${label}`);
-        button.title = "제목 URL 복사";
-        button.append(createIcon("copy"));
-
-        actions.append(anchor, button);
-        heading.classList.add("post-heading");
-        heading.append(actions);
-      }
-    };
-
-    ensureHeadingActions();
-
-    const buttons = Array.from(post.querySelectorAll(".post-heading-copy"));
-    if (buttons.length === 0) return;
-
-    const copyText = async (text) => {
-      if (window.navigator?.clipboard && window.isSecureContext) {
-        await window.navigator.clipboard.writeText(text);
-        return "copied";
-      }
-
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      textarea.setAttribute("readonly", "true");
-      textarea.style.position = "fixed";
-      textarea.style.top = "-1000px";
-      textarea.style.left = "-1000px";
-      document.body.append(textarea);
-      textarea.select();
-
-      const execCopy = document["exec" + "Command"];
-      const copied = typeof execCopy === "function" && execCopy.call(document, "copy");
-      textarea.remove();
-
-      return copied ? "copied" : "selected";
-    };
-
-    const announce = (message) => {
-      if (status.textContent === message) {
-        status.textContent = "";
-        window.setTimeout(() => {
-          status.textContent = message;
-        }, 20);
-        return;
-      }
-
-      status.textContent = message;
-    };
-
-    for (const button of buttons) {
-      if (!(button instanceof HTMLButtonElement)) continue;
-
-      button.addEventListener("click", async () => {
-        const id = button.dataset.headingId;
-        if (!id) return;
-
-        const url = new URL(window.location.href);
-        url.hash = id;
-
-        try {
-          const result = await copyText(url.toString());
-          button.dataset.copyState = result;
-          button.title = result === "copied" ? "복사 완료" : "URL 선택됨";
-          announce(result === "copied"
-            ? "제목 URL이 복사되었습니다."
-            : "제목 URL을 선택했습니다. 직접 복사해 주세요.");
-          window.setTimeout(() => {
-            delete button.dataset.copyState;
-            button.title = "제목 URL 복사";
-          }, 1400);
-        } catch {
-          announce("제목 URL을 복사하지 못했습니다.");
-        }
-      });
+    const content = document.querySelector(".post__content");
+    if (!(content instanceof HTMLElement)) return;
+    for (const heading of content.querySelectorAll("h2[id], h3[id], h4[id]")) {
+      if (!(heading instanceof HTMLElement) || heading.querySelector(".post-heading-anchor")) continue;
+      const anchor = document.createElement("a");
+      anchor.className = "post-heading-anchor";
+      anchor.href = `#${heading.id}`;
+      anchor.setAttribute("aria-label", `이 제목으로 바로가기: ${heading.textContent?.trim() || "제목"}`);
+      anchor.textContent = "#";
+      heading.classList.add("post-heading");
+      heading.append(anchor);
     }
   })();
 </script>

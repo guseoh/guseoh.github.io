@@ -2,7 +2,6 @@
 title: "글 제목"
 description: "글이 답할 핵심 질문이나 다루는 범위를 한두 문장으로 작성한다."
 date: YYYY-MM-DD
-slug: "category/example-post"
 category: "Category"
 tags:
     - Topic
@@ -15,15 +14,16 @@ draft: true
 - 실제 코드, 테스트, 설정, 로그와 공식 자료로 내용을 확인한다.
 - 확인하지 않은 버전과 실행 결과는 frontmatter나 본문에 작성하지 않는다.
 - date는 최초 작성일을 YYYY-MM-DD 형식으로 입력한다.
-- slug로 URL과 기본 댓글 식별자가 자동 생성되므로 발행 후 변경하지 않는다.
-- 기존 댓글 연결을 유지해야 하는 특별한 경우에만 commentKey를 명시한다.
+- URL과 댓글 식별자는 파일 경로로 자동 생성된다(예: jpa/persistence-context.md → /blog/jpa/persistence-context/). 발행 후에는 파일을 옮기거나 이름을 바꾸지 않는다.
+- 경로와 다른 URL이 필요할 때만 slug를, 기존 댓글을 이어야 하는 특별한 경우에만 commentKey를 명시한다.
+- 필수 항목은 title, description, date, category, tags다. draft는 발행 전까지만 true로 두고 발행할 때 줄을 지운다.
 - aliases는 이전 공개 URL이 있을 때만 /blog/.../ 형식으로 추가한다.
 - updated는 실제 수정 시, lastVerified는 실제 내용과 링크를 재검증한 경우에만 추가한다.
-- featured·heroImage는 대표 글 지정이나 별도 이미지가 필요할 때만 추가한다.
+- 공유 이미지는 제목으로 자동 생성된다.
 - testedWith는 실제로 확인한 환경만 남기고, 검증 환경이 없으면 필드를 삭제한다.
-- book과 series에는 등록된 id만 작성한다. 해당 묶음에 속하지 않으면 book, series와 chapter를 삭제한다.
-- 서로 다른 공개 글을 연결할 때는 실제 게시글의 /blog/.../ 경로로 Markdown 링크를 작성한다. 없는 글/초안 링크로 Backlinks를 만들지 않는다.
-- chapter는 같은 카테고리나 등록된 Series에서 학습 순서를 실제로 정했을 때만 작성한다. 관계 그래프는 이 순서와 실제 본문 링크만 활용한다.
+- series에는 src/data/series.json에 등록된 id만 작성한다. 시리즈에 속하지 않으면 series와 chapter를 삭제한다.
+- 서로 다른 공개 글을 연결할 때는 실제 게시글의 /blog/.../ 경로로 Markdown 링크를 작성한다.
+- chapter는 시리즈 안에서의 읽기 순서(1부터)다. series 없이 쓰지 않는다.
 - 본문 heading은 ## 1. ..., ### 1.1 ...처럼 번호를 사용한다.
 - 코드 펜스에는 java, sql, yaml, json, http, bash, text 같은 언어 이름만 작성한다.
 - 파일명과 코드 설명은 코드 블록 밖의 일반 문단에 작성한다.
@@ -32,16 +32,9 @@ draft: true
 - 정리 장은 본문에서 확인한 핵심 결론을 3~6개의 완결된 글머리 문장으로 요약한다.
 - 정리 장에는 본문에서 설명하지 않은 새로운 내용을 추가하지 않는다.
 - 참고 자료 링크는 [제목](URL) 형식으로 작성한다. 참고 자료 절의 링크 아이콘과 출처 유형은 화면에서 자동으로 표시된다.
-- V2 선택형 학습 컴포넌트: 일반 코드/Markdown 글은 기존 문법을 유지한다.
+- 코드 탭(선택):
 - - 인접 코드 블록에 같은 tabGroup="setup"과 서로 다른 tabTitle="Java" 등을 추가하면 코드 탭이 된다.
 - - 코드 변경 전후는 tabGroup="change"와 diffState="before" 또는 diffState="after"를 조합한다.
-- - 본문 탭: learn-tabs 코드 펜스에 title/text 필드를 가진 JSON 객체 배열(2~10개)을 작성한다.
-- - 파일 트리: learn-tree 코드 펜스에 두 칸씩 들여쓰고 폴더 이름은 /로 끝낸다.
-- - 단계 가이드: learn-steps 코드 펜스에 문자열 JSON 배열(2~10개)을 작성한다.
-- - Mermaid: mermaid 코드 펜스에 flowchart/graph/sequenceDiagram/classDiagram을 작성한다. click/href는 금지.
-- - 수식: math 코드 펜스 또는 인라인 코드의 math: 접두사를 사용한다.
-- - 제한 실행: learn-run 코드 펜스에 1 + 2 * (3 - 1) 같은 숫자 산술식만 작성한다.
-- - Mermaid/LaTeX는 로드되지 않으면 텍스트 원본을 유지한다. 임의 JavaScript/Java/Spring 코드는 실행하지 않는다.
 - 투명 배경 다이어그램은 대체 텍스트 또는 title에 {light-bg}를 추가할 수 있다.
 - 넓은 다이어그램은 {full-width}, 다크 모드 전용 원본이 있으면 {dark-src=파일경로}를 사용한다.
 - 원본 색을 그대로 유지할 이미지는 {no-dark-filter}, 라이트박스에서 제외할 이미지는 {no-lightbox}를 사용한다.

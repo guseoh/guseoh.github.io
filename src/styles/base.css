@@ -1,3 +1,5 @@
+/* Element defaults */
+
 *,
 *::before,
 *::after {
@@ -18,7 +20,7 @@ body {
   overflow-x: hidden;
   color: var(--ink);
   background:
-    radial-gradient(circle at top left, var(--page-glow), transparent 28rem),
+    radial-gradient(circle at top left, var(--page-glow), transparent 26.74rem),
     linear-gradient(180deg, var(--bg), var(--bg-deep));
   font-family: var(--font-ui);
   font-size: var(--font-size-body);
@@ -31,10 +33,6 @@ body {
   body {
     overflow-x: clip;
   }
-}
-
-body.has-sidebar-open {
-  overflow: hidden;
 }
 
 a {
@@ -63,8 +61,13 @@ svg {
 }
 
 :focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--accent) 68%, transparent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
+}
+
+/* Scrollable rows clip anything drawn outside their box, so draw the ring inside. */
+:where(.top-nav, .table-scroll) :focus-visible {
+  outline-offset: -2px;
 }
 
 ::selection {

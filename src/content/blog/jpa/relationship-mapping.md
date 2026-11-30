@@ -2,22 +2,12 @@
 title: "JPA 연관관계 매핑: 객체 참조와 외래 키"
 description: "객체 참조와 외래 키로 이해하는 JPA 연관관계 매핑"
 date: 2026-08-20
-updated: 2026-08-20
 lastVerified: 2026-08-20
-slug: "jpa/relationship-mapping"
-aliases: []
-commentKey: "/blog/jpa/relationship-mapping/"
 category: "JPA"
 tags:
-    - JPA
     - Hibernate
     - Association Mapping
     - ManyToOne
-testedWith: {}
-book: ""
-series: ""
-heroImage: "/og-image.svg"
-draft: false
 ---
 
 

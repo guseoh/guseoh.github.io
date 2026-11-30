@@ -1,12 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
-import booksData from "./data/books.json";
 import seriesData from "./data/series.json";
-
-const configuredBookIds = new Set(
-  (booksData as Array<{ id: string }>).map((book) => book.id)
-);
 
 const configuredSeriesIds = new Set(
   (seriesData as Array<{ id: string }>).map((series) => series.id)
@@ -20,15 +15,10 @@ const blogSchema = z.object({
   lastVerified: z.date().optional(),
   category: z.string().trim().min(1),
   tags: z.array(z.string()).default([]),
-  slug: z.string().trim().min(1),
+  // Optional: the URL defaults to the file path (see generateId below).
+  slug: z.string().trim().min(1).optional(),
   aliases: z.array(z.string().trim().min(1)).default([]),
   commentKey: z.string().trim().min(1).optional(),
-  book: z.string().trim().optional().refine(
-    (bookId) => !bookId || configuredBookIds.has(bookId),
-    {
-      message: "등록되지 않은 Book id입니다. src/data/books.json에 Book을 추가하거나 올바른 id를 사용해 주세요."
-    }
-  ),
   series: z.string().trim().optional().refine(
     (seriesId) => !seriesId || configuredSeriesIds.has(seriesId),
     {
@@ -36,11 +26,9 @@ const blogSchema = z.object({
     }
   ),
   chapter: z.number().int().positive().optional(),
-  seriesOrder: z.number().optional(),
-  heroImage: z.string().optional(),
   featured: z.boolean().default(false),
   testedWith: z.record(z.string().trim().min(1), z.string().trim().min(1)).optional(),
-  draft: z.boolean()
+  draft: z.boolean().default(false)
 }).superRefine((data, context) => {
   if (data.updated && data.updated < data.date) {
     context.addIssue({
@@ -71,7 +59,14 @@ const blogSchema = z.object({
 const blog = defineCollection({
   loader: glob({
     pattern: "**/[!_]*.md",
-    base: "./src/content/blog"
+    base: "./src/content/blog",
+    // URL slug = file path, lowercased, spaces to hyphens (e.g. DB/flyway/flyway.md
+    // -> db/flyway/flyway). A frontmatter slug overrides it. Scripts mirror this
+    // rule in legacySlugFor(), so keep them in sync.
+    generateId: ({ entry, data }) =>
+      typeof data.slug === "string" && data.slug.trim()
+        ? data.slug.trim()
+        : entry.replace(/\.md$/i, "").split("/").map((part) => part.toLowerCase().replace(/\s+/g, "-")).join("/")
   }),
   schema: blogSchema,
 });

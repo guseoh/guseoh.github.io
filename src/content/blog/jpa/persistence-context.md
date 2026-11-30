@@ -2,23 +2,13 @@
 title: "JPA 영속성 컨텍스트: 엔티티는 어떻게 관리될까?"
 description: "엔티티 상태와 1차 캐시, 변경 감지, 플러시의 동작 원리"
 date: 2026-08-20
-updated: 2026-08-20
 lastVerified: 2026-08-20
-slug: "jpa/persistence-context"
-aliases: []
-commentKey: "/blog/jpa/persistence-context/"
 category: "JPA"
 tags:
-    - JPA
     - Persistence Context
     - EntityManager
     - Hibernate
-testedWith: {}
-book: ""
-series: ""
-heroImage: "/og-image.svg"
 featured: true
-draft: false
 ---
 
 ## 1. 영속성 컨텍스트가 엔티티를 관리한다는 것

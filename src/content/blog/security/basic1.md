@@ -4,23 +4,15 @@ description: "인증은 사용자의 신원을 확인하는 과정이고, 인가
 date: 2026-08-04
 updated: 2026-10-27
 lastVerified: 2026-10-17
-slug: "security/basic1"
 aliases:
     - "/blog/spring-security/"
-commentKey: "/blog/security/basic1/"
 category: "Spring Security"
 tags:
-    - Spring Security
-    - Security
     - Authentication
     - Authorization
-
-book: ""
-series: ""
+series: "spring-security-basics"
 chapter: 1
-heroImage: "/og-image.svg"
 featured: true
-draft: false
 ---
 
 ## 1. 들어가기 전

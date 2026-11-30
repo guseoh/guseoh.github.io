@@ -124,6 +124,8 @@ function readStringList(lines, keyLine) {
 
   const values = [];
   for (let index = keyLine; index < lines.length; index += 1) {
+    // The closing "---" of the frontmatter also starts with "-".
+    if (/^---\s*$/.test(lines[index])) break;
     const itemMatch = lines[index].match(/^\s*-\s*(.+?)\s*$/);
     if (!itemMatch) break;
     values.push(cleanScalar(itemMatch[1]));
@@ -187,7 +189,7 @@ function checkDates(relativePath, frontmatter) {
 }
 
 function checkRequiredFrontmatter(relativePath, lines, frontmatter) {
-  for (const key of ["title", "description", "date", "category", "slug", "draft"]) {
+  for (const key of ["title", "description", "date", "category"]) {
     const entry = frontmatter.get(key);
     if (!entry || String(entry.value ?? "").trim().length === 0) {
       fail(relativePath, 1, `frontmatter에 \`${key}\`가 필요합니다.`);
@@ -222,10 +224,15 @@ function checkTags(relativePath, lines, frontmatter) {
 }
 
 function collectSlugAndAliases(relativePath, lines, frontmatter) {
+  // Same rule as generateId in src/content.config.ts.
   const slug = frontmatter.get("slug");
-  if (slug?.value) {
-    addLocation(slugLocations, normalizeBlogPath(slug.value), relativePath, slug.line);
-  }
+  const slugValue = slug?.value || relativePath
+    .replace(/^src\/content\/blog\//, "")
+    .replace(/\.md$/i, "")
+    .split("/")
+    .map((part) => part.toLowerCase().replace(/\s+/g, "-"))
+    .join("/");
+  addLocation(slugLocations, normalizeBlogPath(slugValue), relativePath, slug?.line ?? 1);
 
   const aliases = frontmatter.get("aliases");
   if (!aliases) return;

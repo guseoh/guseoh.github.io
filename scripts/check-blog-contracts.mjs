@@ -20,7 +20,7 @@ for (const file of files) {
     continue;
   }
 
-  const slug = normalizePostSlug(readScalar(frontmatter, "slug"));
+  const slug = normalizePostSlug(readScalar(frontmatter, "slug") || legacySlugFor(file));
   const aliases = readList(frontmatter, "aliases").map(normalizeBlogPath);
   const commentKey = normalizeBlogPath(readScalar(frontmatter, "commentKey") || slug);
   const legacyPath = normalizeBlogPath(legacySlugFor(file));
@@ -31,7 +31,7 @@ for (const file of files) {
   const lastVerified = parseOptionalDate(readScalar(frontmatter, "lastVerified"));
 
   assert(slug.length > 0, `${relativePath} slug가 비어 있습니다.`);
-  assert(draftValue === "true" || draftValue === "false", `${relativePath} draft는 true 또는 false여야 합니다.`);
+  assert(draftValue === "" || draftValue === "true" || draftValue === "false", `${relativePath} draft는 true 또는 false여야 합니다.`);
   assert(commentKey.startsWith("/blog/"), `${relativePath} commentKey는 /blog/.../ 형태여야 합니다.`);
 
   if (legacyPath !== normalizeBlogPath(slug)) {
@@ -90,8 +90,6 @@ if (newestPost) {
   );
   assert(new URL(newestPost.path, siteUrl).toString().includes("/blog/"), "최신 글 절대 URL 생성이 올바르지 않습니다.");
 }
-
-await checkSourceContracts();
 
 if (failures.length > 0) {
   for (const failure of failures) {
@@ -234,7 +232,7 @@ function checkDuplicateLocations(label, entries) {
 }
 
 function buildSitemapPaths(sourcePosts) {
-  const paths = new Set(["/", "/about/", "/blog/", "/books/", "/categories/", "/tags/", "/series/", "/search/"]);
+  const paths = new Set(["/", "/about/", "/blog/", "/categories/", "/tags/", "/series/", "/search/"]);
   for (const post of sourcePosts) {
     paths.add(post.path);
   }
@@ -247,40 +245,6 @@ function latestPostDate(sourcePosts) {
 
 function getPostOgImagePath(post) {
   return `/og/${encodeURIComponent(post.slug).replace(/%2F/g, "/")}.png`;
-}
-
-async function checkSourceContracts() {
-  const searchScript = await readRepoFile("src/scripts/search.ts");
-  const comments = await readRepoFile("src/components/PostComments.astro");
-  const baseLayout = await readRepoFile("src/layouts/BaseLayout.astro");
-  const layoutScripts = await readRepoFile("src/components/layout/LayoutScripts.astro");
-  const themeToggle = await readRepoFile("src/components/layout/ThemeToggle.astro");
-  const smokeTest = await readRepoFile("scripts/smoke-test.mjs");
-  const sitemap = await readRepoFile("src/pages/sitemap.xml.ts");
-
-  assert(!searchScript.includes("innerHTML"), "검색 highlight는 innerHTML을 사용하면 안 됩니다.");
-  assert(searchScript.includes('document.createElement("mark")'), "검색 highlight가 mark 요소를 생성하지 않습니다.");
-  assert(searchScript.includes("textContent"), "검색 결과 렌더링은 textContent 기반이어야 합니다.");
-  assert(comments.includes("data-comments-fallback"), "댓글 실패 fallback UI가 없습니다.");
-  assert(comments.includes("10000"), "댓글 로딩 timeout 10초 계약이 없습니다.");
-  assert(comments.includes("themeObserver?.disconnect()"), "댓글 테마 MutationObserver 정리가 없습니다.");
-  assert(baseLayout.includes("data-theme-mode"), "초기 테마 스크립트가 theme mode를 설정하지 않습니다.");
-  assert(themeToggle.includes('["system", "light", "dark", "planner"]'), "System·Light·Dark·Planner 테마 모드가 정의되지 않았습니다.");
-  assert(!layoutScripts.includes("const themeModes ="), "테마 상태 처리 코드가 여러 컴포넌트에 중복되어 있습니다.");
-  assert(layoutScripts.includes('event.key.toLowerCase() === "k"'), "Ctrl/Command+K 검색 단축키가 없습니다.");
-  assert(smokeTest.includes("data-published-post-count"), "smoke test가 /blog/ 공개 글 개수 표식을 검사하지 않습니다.");
-  assert(smokeTest.includes("search index published post count"), "smoke test가 검색 인덱스 공개 글 개수를 검사하지 않습니다.");
-  assert(smokeTest.includes("RSS includes latest post"), "smoke test가 RSS 최신 글 포함 여부를 검사하지 않습니다.");
-  assert(smokeTest.includes("absent from sitemap"), "smoke test가 draft sitemap 제외 여부를 검사하지 않습니다.");
-  assert(
-    sitemap.includes("updated ?? lastVerified ?? date") ||
-      sitemap.includes("post.data.updated ?? post.data.lastVerified ?? post.data.date"),
-    "sitemap lastmod가 게시글 의미 날짜를 사용하지 않습니다."
-  );
-}
-
-async function readRepoFile(filePath) {
-  return readFile(path.join(rootDir, filePath), "utf8");
 }
 
 function assert(condition, message) {

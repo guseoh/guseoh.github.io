@@ -1,11 +1,12 @@
-<script is:inline>
+<script>
+  // @ts-nocheck -- DOM enhancement kept as plain JavaScript.
   (() => {
     const query = new URLSearchParams(location.search).get("find")?.trim();
     if (!query || query.length > 120) return;
     const content = document.querySelector(".post__content");
     if (!(content instanceof HTMLElement)) return;
     const matches = Array.from(content.querySelectorAll("h2, h3, h4, p, li, pre"))
-      .filter((node) => !node.closest(".post-heading-actions, .post-preview"));
+      .filter((node) => !node.closest(".post-heading-anchor"));
     const target = matches.find((node) =>
       node.textContent?.toLocaleLowerCase().includes(query.toLocaleLowerCase())
     );

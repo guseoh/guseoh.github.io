@@ -116,7 +116,8 @@ const isChildActive = (child: CategoryTreeGroup["children"][number]) =>
   })}
 </nav>
 
-<script is:inline>
+<script>
+  // @ts-nocheck -- DOM enhancement kept as plain JavaScript.
   (() => {
     const menus = document.querySelectorAll("[data-category-menu]:not([data-category-menu-ready])");
 

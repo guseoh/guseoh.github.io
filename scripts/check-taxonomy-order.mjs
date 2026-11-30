@@ -14,22 +14,22 @@ for (const [input, expected] of slugCases) {
   assert.equal(normalizeTaxonomySlug(input), expected, `Taxonomy slug: ${input}`);
 }
 
-function mockPost(date, chapter, seriesOrder) {
-  return { data: { date: new Date(date), chapter, seriesOrder } };
+function mockPost(date, chapter) {
+  return { data: { date: new Date(date), chapter } };
 }
 
 const firstChapter = mockPost("2024-01-01", 1);
 const secondChapter = mockPost("2025-01-01", 2);
-const legacyChapter = mockPost("2024-01-01", undefined, 3);
+const thirdChapter = mockPost("2024-01-01", 3);
 const noChapter = mockPost("2025-01-01");
 
 assert.ok(compareLearningOrder(firstChapter, secondChapter) < 0, "chapter wins over date");
-assert.ok(compareLearningOrder(secondChapter, legacyChapter) < 0, "legacy seriesOrder follows chapter");
-assert.ok(compareLearningOrder(legacyChapter, noChapter) < 0, "missing chapter sorts last");
+assert.ok(compareLearningOrder(secondChapter, thirdChapter) < 0, "lower chapter first");
+assert.ok(compareLearningOrder(thirdChapter, noChapter) < 0, "missing chapter sorts last");
 assert.ok(compareLearningOrder(mockPost("2024-02-01", 1), firstChapter) < 0, "newer date wins same chapter");
 
-const originals = [secondChapter, noChapter, firstChapter, legacyChapter];
-assert.deepEqual([...originals].sort(compareLearningOrder), [firstChapter, secondChapter, legacyChapter, noChapter]);
-assert.deepEqual(originals, [secondChapter, noChapter, firstChapter, legacyChapter], "inputs unchanged");
+const originals = [secondChapter, noChapter, firstChapter, thirdChapter];
+assert.deepEqual([...originals].sort(compareLearningOrder), [firstChapter, secondChapter, thirdChapter, noChapter]);
+assert.deepEqual(originals, [secondChapter, noChapter, firstChapter, thirdChapter], "inputs unchanged");
 
 console.log("Taxonomy slug and reading-order contracts passed.");

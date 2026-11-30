@@ -2,23 +2,13 @@
 title: "쿠키와 세션 기반 인증은 어떻게 동작할까?"
 description: "HTTP 요청 사이에서 로그인 상태를 유지하기 위해 쿠키와 세션이 어떤 역할을 나누어 맡는지 알아본다."
 date: 2026-08-05
-updated: 2026-08-05
 lastVerified: 2026-08-05
-slug: "security/basic2"
-aliases: []
-commentKey: "/blog/security/basic2/"
 category: "Spring Security"
 tags:
-    - Spring Security
-    - Security
     - Cookie
     - Session
-
-book: ""
-series: ""
+series: "spring-security-basics"
 chapter: 2
-heroImage: "/og-image.svg"
-draft: false
 ---
 
 ## 1. 들어가기 전

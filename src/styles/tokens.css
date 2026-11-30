@@ -1,0 +1,156 @@
+/* Design tokens: colour, type, spacing for light and dark themes */
+
+:root {
+  /* Type scale (16px root). Text never goes below 12px. */
+  --text-xs: 0.75rem;     /* 12px: labels, counts */
+  --text-sm: 0.8125rem;   /* 13px: meta, captions */
+  --text-ui: 0.875rem;    /* 14px: navigation, buttons */
+  --text-base: 1rem;      /* 16px: UI body */
+  --text-prose: 1.0625rem; /* 17px: article body */
+  --text-lg: 1.25rem;     /* 20px: h3 */
+  --text-xl: 1.5rem;      /* 24px: h2 */
+  --text-2xl: 1.875rem;   /* 30px: page titles */
+  --text-3xl: 2.625rem;   /* 42px: home headline */
+  /* Two content widths: lists and pages use --container, article text uses --measure. */
+  --container: 1240px;
+  --measure: 46rem;
+  color-scheme: light;
+  --font-ui: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-heading: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-prose: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-size-body: 0.955rem;
+  --line-height-ui: 1.68;
+  --line-height-prose: 1.8;
+  --line-height-heading: 1.22;
+  --space-1: 0.2388rem;
+  --space-2: 0.4775rem;
+  --space-3: 0.7162rem;
+  --space-4: 0.955rem;
+  --space-6: 1.4325rem;
+  --radius-control: 0.5253rem;
+  --radius-surface: 0.7162rem;
+  /* Hangul is missing from the code fonts; let it fall back to Pretendard instead of a full-width system font. */
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Pretendard Variable", Pretendard, monospace;
+  --bg: #f7f9fc;
+  --bg-deep: #eef3f8;
+  --surface: #ffffff;
+  --surface-2: #f0f4f8;
+  --surface-hover: #eef8f7;
+  --ink: #1e2632;
+  --heading: #111923;
+  --strong-text: #0f172a;
+  --strong-bg: transparent;
+  --strong-outline: transparent;
+  --article-strong-color: var(--strong-text);
+  --article-strong-weight: 700;
+  --muted: #667085;
+  --muted-readable: #4e5969;
+  --accent: #0a7185;
+  --accent-strong: #075766;
+  --accent-soft: rgba(10, 113, 133, 0.12);
+  --focus-ring: #0a7185;
+  --image-canvas: #ffffff;
+  --page-glow: rgba(10, 113, 133, 0.08);
+  --home-glow: rgba(10, 113, 133, 0.12);
+  --home-hero-surface-mix: 57%;
+  --link: #0a7185;
+  --link-hover: #064e60;
+  --post-link: #0a7185;
+  --post-link-hover: #064e60;
+  --post-link-focus: #0a7185;
+  --border: #d8e1ea;
+  --control-border: #8796a5;
+  --shadow: rgba(20, 34, 55, 0.14);
+  --header-bg: rgba(247, 249, 252, 0.9);
+  --card-bg: #ffffff;
+  --post-bg: #ffffff;
+  --tag-bg: #edf8f7;
+  --tag-border: #b9d9d5;
+  --tag-text: #245b58;
+  --code-inline-bg: #f1f3f5;
+  --code-inline-border: #d7dde4;
+  --code-inline-text: #2f3744;
+  --code-card-header-bg: #eef1f4;
+  --code-block-bg: #f6f8fa;
+  --code-block-border: #d4dde8;
+  --code-language-text: #4e5969;
+  --code-copy-text: #0a7185;
+  --table-head-bg: #eef3f8;
+  --alert-note: #0f6cbf;
+  --alert-tip: #15803d;
+  --alert-important: #7c3aed;
+  --alert-warning: #8a530b;
+  --alert-caution: #b91c1c;
+  --alert-note-bg: #ecf3fa;
+  --alert-tip-bg: #ecf5ef;
+  --alert-important-bg: #f5effe;
+  --alert-warning-bg: #f6f1eb;
+  --alert-caution-bg: #f9eded;
+  --alert-surface: #ffffff;
+  --alert-border-base: #d8e1ea;
+  --alert-text: #1e2632;
+}
+
+/* Neutral deep-black dark mode. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101010;
+  --bg-deep: #0d0d0d;
+  --surface: #161616;
+  --surface-2: #202020;
+  --surface-hover: #2a2a2a;
+  --ink: #dedede;
+  --heading: #f2f2f2;
+  --strong-text: #f2f2f2;
+  --strong-bg: transparent;
+  --strong-outline: transparent;
+  --article-strong-color: #f2f2f2;
+  --article-strong-weight: 700;
+  --muted: #989898;
+  --muted-readable: #b3b3b3;
+  --accent: #5fbfcc;
+  --accent-strong: #7ccdd8;
+  --accent-soft: rgba(95, 191, 204, 0.12);
+  --focus-ring: #5fbfcc;
+  /* Transparent diagrams sit on a dimmed canvas to avoid glare on dark pages. */
+  --image-canvas: #e6e6e6;
+  --page-glow: transparent;
+  --home-glow: rgba(255, 255, 255, 0.035);
+  --home-hero-surface-mix: 35%;
+  --link: #5fbfcc;
+  --link-hover: #8ad3dd;
+  --post-link: #5fbfcc;
+  --post-link-hover: #8ad3dd;
+  --post-link-focus: #5fbfcc;
+  --border: #343434;
+  --control-border: #737373;
+  --shadow: rgba(0, 0, 0, 0.55);
+  --header-bg: rgba(15, 15, 15, 0.96);
+  --card-bg: #1a1a1a;
+  --post-bg: #101010;
+  --tag-bg: #242424;
+  --tag-border: #494949;
+  --tag-text: #e2e2e2;
+  --code-inline-bg: #252525;
+  --code-inline-border: #343434;
+  --code-inline-text: #dedede;
+  --code-card-header-bg: #1c1c1c;
+  --code-block-bg: #181818;
+  --code-block-border: #373737;
+  --code-language-text: #b5b5b5;
+  --code-copy-text: #cfcfcf;
+  --table-head-bg: #222222;
+  --alert-note: #b7c9dc;
+  --alert-tip: #abd6b4;
+  --alert-important: #d2bfeb;
+  --alert-warning: #e2c99c;
+  --alert-caution: #e2a9a9;
+  --alert-note-bg: #24272b;
+  --alert-tip-bg: #222923;
+  --alert-important-bg: #29252e;
+  --alert-warning-bg: #2b2823;
+  --alert-caution-bg: #2b2323;
+  --alert-surface: #191919;
+  --alert-border-base: #464646;
+  --alert-text: #dedede;
+}

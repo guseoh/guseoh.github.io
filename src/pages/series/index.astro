@@ -1,58 +1,26 @@
 ---
-// Book/Series presentation is loaded only on library routes.
-import "../../styles/library.css";
+// Series presentation is loaded only on series routes.
+import "../../styles/series.css";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { buildSeriesSummary } from "../../utils/series";
 import { getPublishedPostsSorted } from "../../utils/content/posts";
-import { buildCategorySummary, normalizeCategory } from "../../utils/categories";
-import { getLearningPathPosts } from "../../utils/postNavigation";
 import { SITE_DESCRIPTION, formatPostDate, getPostPath } from "../../utils/posts";
 
 const posts = await getPublishedPostsSorted();
 const seriesSummary = buildSeriesSummary(posts);
-// Do not synthesize Series IDs: chapter-based category learning paths live here
-// as discovery links to the existing category pages.
-const chapterPaths = buildCategorySummary(posts).flatMap(({ name, slug }) => {
-  const available = posts.filter((post) => normalizeCategory(post.data.category) === slug
-    && !post.data.series && typeof post.data.chapter === "number");
-  const ordered = available[0] ? getLearningPathPosts(available, available[0]) : [];
-  return ordered.length > 1 ? [{ name, slug, posts: ordered }] : [];
-});
+const statusLabel = { planned: "예정", ongoing: "연재 중", completed: "완결" } as const;
 ---
 
 <BaseLayout title="devjune.dev | Series" description={`시리즈별 글 목록 - ${SITE_DESCRIPTION}`}>
   <div class="library-page">
     <section class="hero library-hero">
-      <p class="library-hero__eyebrow">Library</p>
-      <h1>학습 경로</h1>
-      <p>관련 글을 순서대로 읽으며 개념과 프로젝트 개선 과정을 살펴봅니다.</p>
+            <h1>시리즈</h1>
+      <p>한 주제를 여러 편에 걸쳐 순서대로 정리한 글 묶음입니다.</p>
     </section>
 
-    {chapterPaths.length > 0 && (
-      <section class="chapter-section" aria-labelledby="chapter-learning-title">
-        <div class="chapter-section__head">
-          <div>
-            <p class="library-hero__eyebrow">Learning paths</p>
-            <h2 id="chapter-learning-title">순서가 있는 공개 학습 글</h2>
-          </div>
-          <span>{chapterPaths.length}개의 경로</span>
-        </div>
-        <p class="library-path-intro">기존 게시글의 chapter 순서를 그대로 활용합니다. 별도 Series나 읽기 목록은 생성하지 않습니다.</p>
-        <ul class="library-paths">
-          {chapterPaths.map((path) => (
-            <li>
-              <strong>{path.name}</strong>
-              <span>{path.posts.length}개 글</span>
-              <a href={"/categories/" + path.slug + "/"}>전체 순서 보기</a>
-              <a href={getPostPath(path.posts[0])}>첫 글 읽기</a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
     {
       seriesSummary.length === 0 ? (
-        <p class="section-empty library-empty">아직 공개된 별도 시리즈가 없습니다. 위의 학습 경로에서 순서대로 읽을 수 있습니다.</p>
+        <p class="section-empty library-empty">아직 공개된 시리즈가 없습니다.</p>
       ) : (
         <ul class="library-series-grid">
           {seriesSummary.map((series) => {
@@ -67,12 +35,11 @@ const chapterPaths = buildCategorySummary(posts).flatMap(({ name, slug }) => {
                   </div>
 
                   <div class="library-series-card__body">
-                    <p class="library-hero__eyebrow">Series</p>
-                    <h2><a href={`/series/${series.id}/`}>{series.title}</a></h2>
+                                        <h2><a href={`/series/${series.id}/`}>{series.title}</a></h2>
                     <p class="library-series-card__description">{series.description}</p>
                     <div class="library-series-card__stats">
-                      <span>{series.count} posts</span>
-                      <span>Updated {formatPostDate(series.latestDate)}</span>
+                      <span>{series.count}편</span>
+                      <span>최근 업데이트 {formatPostDate(series.latestDate)}</span>
                     </div>
 
                     <ol class="library-series-card__posts">
@@ -82,7 +49,7 @@ const chapterPaths = buildCategorySummary(posts).flatMap(({ name, slug }) => {
                     </ol>
 
                     <div class="library-series-card__footer">
-                      <span>{series.status}</span>
+                      <span>{statusLabel[series.status]}</span>
                       <a href={`/series/${series.id}/`}>시리즈 전체 보기</a>
                     </div>
                   </div>

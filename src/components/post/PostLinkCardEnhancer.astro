@@ -1,37 +1,7 @@
----
-import * as simpleIcons from "simple-icons";
-import type { SimpleIcon } from "simple-icons";
+<script>
+  // @ts-nocheck -- DOM enhancement kept as plain JavaScript.
+  import { referenceIconMap } from "../../scripts/referenceIcons";
 
-const iconRegistry = simpleIcons as unknown as Record<string, SimpleIcon>;
-const requestedIcons = {
-  spring: "siSpring",
-  springSecurity: "siSpringsecurity",
-  mdn: "siMdnwebdocs",
-  github: "siGithub",
-  velog: "siVelog",
-  tistory: "siTistory",
-  medium: "siMedium",
-  oracle: "siOracle",
-  openjdk: "siOpenjdk",
-  docker: "siDocker",
-  aws: "siAmazonwebservices",
-  astro: "siAstro",
-  typescript: "siTypescript",
-  node: "siNodedotjs",
-  npm: "siNpm",
-  gradle: "siGradle",
-  stackoverflow: "siStackoverflow"
-} as const;
-
-const referenceIconMap = Object.fromEntries(
-  Object.entries(requestedIcons).flatMap(([key, exportName]) => {
-    const icon = iconRegistry[exportName];
-    return icon ? [[key, { path: icon.path, hex: icon.hex, slug: icon.slug }]] : [];
-  })
-);
----
-
-<script is:inline define:vars={{ referenceIconMap }}>
   (() => {
     const content = document.querySelector(".post__content");
     if (!(content instanceof HTMLElement) || content.dataset.linkCardsReady === "true") return;

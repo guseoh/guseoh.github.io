@@ -24,27 +24,10 @@ export function getSeriesPosts(posts: CollectionEntry<"blog">[], seriesName?: st
     .sort(compareLearningOrder);
 }
 
+// Reading order comes only from an explicit series; categories do not form paths.
 export function getLearningPathPosts(
   posts: CollectionEntry<"blog">[],
   currentPost: CollectionEntry<"blog">
 ) {
-  const seriesName = currentPost.data.series?.trim();
-  if (seriesName) return getSeriesPosts(posts, seriesName);
-  if (typeof currentPost.data.chapter !== "number") return [];
-
-  const categoryName = currentPost.data.category?.trim().toLocaleLowerCase("ko-KR");
-  if (!categoryName) return [];
-
-  const categoryPosts = posts.filter((entry) => {
-    const entryCategory = entry.data.category?.trim().toLocaleLowerCase("ko-KR");
-    return entryCategory === categoryName && typeof entry.data.chapter === "number";
-  });
-
-  // Without an explicit series, duplicate chapter numbers are ambiguous.
-  // Do not invent a reading order from publication dates in that case.
-  const chapters = categoryPosts.map((entry) => entry.data.chapter);
-  if (new Set(chapters).size !== chapters.length) return [];
-
-  return categoryPosts.sort(compareLearningOrder);
+  return getSeriesPosts(posts, currentPost.data.series);
 }
-

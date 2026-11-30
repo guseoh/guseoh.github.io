@@ -11,7 +11,6 @@ export const REPOSITORY_URL = SITE.repositoryUrl;
 export const COMMENT_REPOSITORY = SITE.commentRepository;
 export const HOME_POST_LIMIT = BLOG_LIMITS.homePostLimit;
 export const POSTS_PER_PAGE = BLOG_LIMITS.postsPerPage;
-export const SIDEBAR_TAG_LIMIT = BLOG_LIMITS.sidebarTagLimit;
 export const DETAIL_TAG_LIMIT = BLOG_LIMITS.detailTagLimit;
 export const POST_STALE_MONTHS = BLOG_LIMITS.postStaleMonths;
 
@@ -78,22 +77,16 @@ export function getPostActivityDate(post: CollectionEntry<"blog">) {
   return post.data.updated ?? post.data.lastVerified ?? post.data.date;
 }
 
+// Every post gets a generated 1200x630 card (src/pages/og/[...slug].png.ts).
 export function getPostOgImagePath(post: CollectionEntry<"blog">) {
-  // Existing Markdown uses /og-image.svg as a legacy default.
-  // Preserve genuinely custom hero images without redirecting old metadata.
-  if (post.data.heroImage
-    && post.data.heroImage !== SITE_OG_IMAGE
-    && post.data.heroImage !== "/og-image.svg") {
-    return post.data.heroImage;
-  }
-
   return `/og/${encodeURIComponent(getPostSlug(post)).replace(/%2F/g, "/")}.png`;
 }
 
+// Newest publication first. Edits do not move a post up the list.
 export function sortPostsByDate(posts: CollectionEntry<"blog">[]) {
   return [...posts].sort((a, b) => {
-    const aDate = (a.data.updated ?? a.data.date).valueOf();
-    const bDate = (b.data.updated ?? b.data.date).valueOf();
+    const aDate = a.data.date.valueOf();
+    const bDate = b.data.date.valueOf();
     const dateDifference = bDate - aDate;
 
     if (dateDifference !== 0) return dateDifference;

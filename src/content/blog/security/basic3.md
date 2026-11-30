@@ -4,21 +4,12 @@ description: "웹 애플리케이션에서 인증과 인가를 직접 처리할 
 date: 2026-08-05
 updated: 2026-08-06
 lastVerified: 2026-08-06
-slug: "security/basic3"
-aliases: []
-commentKey: "/blog/security/basic3/"
 category: "Spring Security"
 tags:
-    - Spring Security
-    - Security
     - Authentication
     - Authorization
-
-book: ""
-series: ""
+series: "spring-security-basics"
 chapter: 3
-heroImage: "/og-image.svg"
-draft: false
 ---
 
 ## 1. 들어가기 전

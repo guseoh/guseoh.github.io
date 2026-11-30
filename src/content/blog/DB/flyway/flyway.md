@@ -4,18 +4,11 @@ description: "Flyway의 마이그레이션 실행 방식, 파일 규칙, 체크�
 date: 2026-06-17
 updated: 2026-07-23
 lastVerified: 2026-07-23
-slug: "db/flyway/flyway"
-aliases: []
-commentKey: "/blog/db/flyway/flyway/"
 category: "DB"
 tags:
     - Spring Boot
     - Flyway
     - Database Migration
-book: ""
-chapter: 1
-heroImage: "/og-image.svg"
-draft: false
 ---
 
 ## 1. 데이터베이스 변경도 이력이 필요하다
