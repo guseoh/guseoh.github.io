@@ -13,7 +13,7 @@ export const SITE = {
 } as const;
 
 export const BLOG_LIMITS = {
-  homePostLimit: 8,
+  homePostLimit: 5,
   postsPerPage: 12,
   detailTagLimit: 8,
   postStaleMonths: 12

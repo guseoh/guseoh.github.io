@@ -1,26 +1,17 @@
 ---
+// Home: a short introduction, the latest posts, then series and topics.
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { BLOG_LIMITS, SITE } from "../config/site";
+import PostCard from "../components/PostCard.astro";
+import { SITE } from "../config/site";
 import { getPublishedPostsSorted } from "../utils/content/posts";
-import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL, getPostPath } from "../utils/posts";
-import ArchiveHero from "../components/home/ArchiveHero.astro";
+import { HOME_POST_LIMIT, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "../utils/posts";
 import { buildCategorySummary } from "../utils/categories";
-import LatestPosts from "../components/home/LatestPosts.astro";
-import FeaturedPosts from "../components/home/FeaturedPosts.astro";
-import RecentlyUpdatedPosts from "../components/home/RecentlyUpdatedPosts.astro";
+import { buildSeriesSummary } from "../utils/series";
 
 const posts = await getPublishedPostsSorted();
-// "최근 글"은 수정일이 아닌 최초 발행일로 정렬합니다.
-// 별도의 최근 수정 글 영역에 같은 글이 반복되지 않게 합니다.
-// Keep the featured section curated without crowding out chronological reading.
-const featuredPosts = posts.filter((post) => post.data.featured).slice(0, 2);
-const featuredIds = new Set(featuredPosts.map((post) => post.id));
-const latestPosts = [...posts].filter((post) => !featuredIds.has(post.id)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-    || getPostPath(a).localeCompare(getPostPath(b))
-);
-const latestPostIds = new Set([...featuredIds, ...latestPosts.slice(0, BLOG_LIMITS.homePostLimit).map((post) => post.id)]);
-const topics = buildCategorySummary(posts).slice(0, 3);
+const latestPosts = posts.slice(0, HOME_POST_LIMIT);
+const series = buildSeriesSummary(posts);
+const topics = buildCategorySummary(posts);
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -36,14 +27,58 @@ const structuredData = {
 };
 ---
 
-<BaseLayout
-  title={SITE_TITLE}
-  description={SITE_DESCRIPTION}
-  minimalHome={true}
-  structuredData={structuredData}
->
-  <ArchiveHero topics={topics} posts={posts} />
-  <FeaturedPosts posts={featuredPosts} />
-  <LatestPosts posts={latestPosts} />
-  <RecentlyUpdatedPosts posts={posts} excludePostIds={latestPostIds} />
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} minimalHome={true} structuredData={structuredData}>
+  <section class="home-intro" aria-labelledby="home-intro-title">
+    <h1 id="home-intro-title">원리를 이해하고, 직접 검증하며, 더 나은 설계를 기록합니다.</h1>
+    <p>Java·Spring을 중심으로 백엔드 시스템의 동작과 설계 과정을 꾸준히 기록합니다.</p>
+    <nav class="home-intro__links" aria-label="소개 링크">
+      <a href="/about/">소개</a>
+      <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="/rss.xml">RSS 구독</a>
+    </nav>
+  </section>
+
+  <section class="home-block" aria-labelledby="home-latest-title">
+    <div class="home-block__head">
+      <h2 id="home-latest-title">최근 글</h2>
+      <a href="/blog/">전체 글 {posts.length}편 보기 <span aria-hidden="true">→</span></a>
+    </div>
+    <ul id="home-latest-post-list" class="post-list" data-post-list>
+      {latestPosts.map((post) => <li><PostCard post={post} headingLevel={3} /></li>)}
+    </ul>
+  </section>
+
+  <div class="home-columns">
+    {series.length > 0 && (
+      <section class="home-block" aria-labelledby="home-series-title">
+        <div class="home-block__head">
+          <h2 id="home-series-title">시리즈</h2>
+          <a href="/series/">전체 보기 <span aria-hidden="true">→</span></a>
+        </div>
+        <ul class="home-index">
+          {series.map((entry) => (
+            <li>
+              <a href={`/series/${entry.id}/`}>{entry.title}</a>
+              <span>{entry.count}편</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section class="home-block" aria-labelledby="home-topics-title">
+      <div class="home-block__head">
+        <h2 id="home-topics-title">주제</h2>
+        <a href="/categories/">전체 보기 <span aria-hidden="true">→</span></a>
+      </div>
+      <ul class="home-index">
+        {topics.map(({ slug, name, count }) => (
+          <li>
+            <a href={`/categories/${slug}/`}>{name}</a>
+            <span>{count}편</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
 </BaseLayout>
