@@ -59,7 +59,7 @@
 }
 
 .post .post__content :is(h2, h3) {
-  scroll-margin-top: 5.8rem;
+  scroll-margin-top: 5.539rem;
 }
 
 .post .post__content h2 {
@@ -90,8 +90,8 @@
  * Preserve actual syntax colors, line numbers, highlights, titles and Copy. */
 .post .post__content > :is(.code-block, pre) {
   border-radius: 6px;
-  margin-top: 1.25rem;
-  margin-bottom: 0.2rem;
+  margin-top: 1.1937rem;
+  margin-bottom: 0.191rem;
 }
 
 .post .post__content .code-block {
@@ -102,20 +102,20 @@
  * The Copy target remains keyboard operable and above WCAG's 24px minimum. */
 .post .post__content .code-block__header {
   border-bottom-color: color-mix(in srgb, var(--code-block-border) 80%, transparent);
-  gap: 0.5rem;
-  padding: 0.16rem 0.55rem;
+  gap: 0.4775rem;
+  padding: 0.1528rem 0.5253rem;
 }
 
 .post .post__content .code-copy-button {
-  min-width: 2.75rem;
-  min-height: max(1.8rem, 24px);
+  min-width: 2.6262rem;
+  min-height: max(1.719rem, 24px);
   border-radius: 6px;
-  padding: 0.18rem 0.42rem;
+  padding: 0.1719rem 0.4011rem;
 }
 
 .post .post__content :is(.code-block, pre) pre {
   line-height: 1.55;
-  padding-block: 0.72rem 0.8rem;
+  padding-block: 0.6876rem 0.764rem;
 }
 
 .post .post__content .code-block pre > code {
@@ -131,12 +131,12 @@
  * after a code object. Only the immediate code-explanation relationship wins. */
 .post .post__content > .code-block + p,
 .post .post__content > pre + p {
-  margin-top: 0.18rem !important;
+  margin-top: 0.1719rem !important;
 }
 
 .post .post__content > .code-block + :is(ul, ol),
 .post .post__content > pre + :is(ul, ol) {
-  margin-top: 0.25rem !important;
+  margin-top: 0.2388rem !important;
 }
 
 /* Native HTML tables are wrapped by rehypeTableScroll.
@@ -144,8 +144,8 @@
 .post .post__content > .table-scroll {
   width: 100%;
   max-width: 100%;
-  margin-top: 0.8rem;
-  margin-bottom: 0.8rem;
+  margin-top: 0.764rem;
+  margin-bottom: 0.764rem;
   border-radius: 8px;
   overflow-x: auto;
   background: var(--post-bg);
@@ -220,12 +220,12 @@
 /* Images retain intrinsic proportions, the existing full-width opt-in,
  * dark-filter opt-outs and lightbox keyboard/click controls. */
 .post .post__content > figure {
-  margin-top: 1.1rem;
-  margin-bottom: 1.2rem;
+  margin-top: 1.0505rem;
+  margin-bottom: 1.146rem;
 }
 
 .post .post__content > figure.post-figure--captioned figcaption {
-  margin-top: 0.42rem;
+  margin-top: 0.4011rem;
   color: var(--muted-readable);
   font-size: 0.82em;
   font-weight: 400;
@@ -239,31 +239,31 @@
 
 .post .post__content > p:has(> img:only-child),
 .post .post__content > p:has(> a:only-child > img:only-child) {
-  margin-top: 1.1rem;
-  margin-bottom: 1.1rem;
+  margin-top: 1.0505rem;
+  margin-bottom: 1.0505rem;
 }
 
 /* Obsidian's low-contrast callouts without losing Note/Tip/Warning semantics. */
 .post .post__content > .markdown-alert {
-  margin-top: 0.78rem;
-  margin-bottom: 0.78rem;
+  margin-top: 0.7449rem;
+  margin-bottom: 0.7449rem;
   border: 1px solid color-mix(in srgb, var(--alert-color) 18%, var(--alert-border-base));
   border-left: 2px solid color-mix(in srgb, var(--alert-color) 55%, var(--alert-border-base));
   border-radius: 6px;
   background: color-mix(in srgb, var(--alert-background) 56%, var(--post-bg));
   box-shadow: none;
-  padding: 0.59rem 0.71rem;
+  padding: 0.5634rem 0.678rem;
 }
 
 .post .post__content .markdown-alert-title {
-  gap: 0.44rem;
+  gap: 0.4202rem;
   line-height: 1.5;
   font-size: 0.93em;
   font-weight: 650;
 }
 
 .post .post__content .markdown-alert p:not(.markdown-alert-title) {
-  margin-top: 0.3rem;
+  margin-top: 0.2865rem;
   line-height: var(--article-paragraph-leading);
 }
 
@@ -278,8 +278,8 @@
 
 @media (max-width: 760px) {
   .post .post__content > :is(.code-block, pre) {
-    margin-top: 1.15rem;
-    margin-bottom: 0.18rem;
+    margin-top: 1.136rem;
+    margin-bottom: 0.1778rem;
   }
 
   .post .post__content .table-scroll :is(th, td) {

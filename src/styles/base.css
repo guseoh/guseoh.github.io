@@ -20,7 +20,7 @@ body {
   overflow-x: hidden;
   color: var(--ink);
   background:
-    radial-gradient(circle at top left, var(--page-glow), transparent 28rem),
+    radial-gradient(circle at top left, var(--page-glow), transparent 26.74rem),
     linear-gradient(180deg, var(--bg), var(--bg-deep));
   font-family: var(--font-ui);
   font-size: var(--font-size-body);
