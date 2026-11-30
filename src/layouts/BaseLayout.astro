@@ -132,6 +132,13 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
           : stored === "planner" || systemDark ? "dark" : "light";
         document.documentElement.setAttribute("data-theme", theme);
         document.documentElement.style.colorScheme = theme;
+        // List or card view chosen with PostViewToggle, applied before paint.
+        let view = null;
+        try {
+          view = localStorage.getItem("post-view");
+        } catch {
+        }
+        if (view === "list" || view === "card") document.documentElement.dataset.postView = view;
       })();
     </script>
   </head>

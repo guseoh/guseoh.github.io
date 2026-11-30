@@ -1,9 +1,13 @@
 ---
-// One list item used by every post list: home, /blog, categories, tags.
-// Title, one-line summary, then date · reading time · category, then up to
-// three tags. The category is not repeated as a tag.
+// One post item used by every post list: home, /blog, categories, tags.
+// The same markup renders as a list row (thumbnail on the right) or a card
+// (thumbnail on top); see .post-collection in components.css.
+// The category is not repeated as a tag.
 import type { CollectionEntry } from "astro:content";
+import { Image } from "astro:assets";
+import CategoryIcon from "./CategoryIcon.astro";
 import { getCategoryName, getCategorySlug } from "../utils/categories";
+import { getPostCover } from "../utils/postCover";
 import { formatPostDate, getPostDescription, getPostPath, getPostSlug, getReadingTime } from "../utils/posts";
 import { formatTagName, getTagHref, resolveTagSlug } from "../utils/tags";
 
@@ -15,24 +19,41 @@ interface Props {
 const { post, headingLevel = 2 } = Astro.props as Props;
 const Heading = headingLevel === 3 ? "h3" : "h2";
 const categorySlug = getCategorySlug(post);
+const categoryName = getCategoryName(post);
+const cover = getPostCover(post);
 const tags = post.data.tags
   .filter((tag) => resolveTagSlug(tag) !== categorySlug)
   .slice(0, 3);
 ---
 
-<article class="post-item" data-post-slug={getPostSlug(post)}>
-  <Heading class="post-item__title"><a href={getPostPath(post)}>{post.data.title}</a></Heading>
-  <p class="post-item__description">{getPostDescription(post)}</p>
-  <p class="post-item__meta">
-    <time datetime={post.data.date.toISOString()}>{formatPostDate(post.data.date)}</time>
-    <span aria-hidden="true">·</span>
-    <span>{getReadingTime(post)}</span>
-    <span aria-hidden="true">·</span>
-    <a href={`/categories/${categorySlug}/`}>{getCategoryName(post)}</a>
-  </p>
-  {tags.length > 0 && (
-    <ul class="post-item__tags" aria-label="태그">
-      {tags.map((tag) => <li><a href={getTagHref(tag)}>#{formatTagName(tag)}</a></li>)}
-    </ul>
-  )}
+<article class="post-item" data-post-slug={getPostSlug(post)} data-topic={categorySlug}>
+  <a
+    class:list={["post-item__cover", !cover && "post-item__cover--fallback"]}
+    href={getPostPath(post)}
+    tabindex="-1"
+    aria-hidden="true"
+    data-topic={categorySlug}
+  >
+    {cover ? (
+      <Image src={cover} alt="" width={480} quality={70} loading="lazy" decoding="async" />
+    ) : (
+      <span class="post-item__cover-mark"><CategoryIcon category={categoryName} /><span>{categoryName}</span></span>
+    )}
+  </a>
+  <div class="post-item__body">
+    <Heading class="post-item__title"><a href={getPostPath(post)}>{post.data.title}</a></Heading>
+    <p class="post-item__description">{getPostDescription(post)}</p>
+    <p class="post-item__meta">
+      <time datetime={post.data.date.toISOString()}>{formatPostDate(post.data.date)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{getReadingTime(post)}</span>
+      <span aria-hidden="true">·</span>
+      <a href={`/categories/${categorySlug}/`}>{categoryName}</a>
+    </p>
+    {tags.length > 0 && (
+      <ul class="post-item__tags" aria-label="태그">
+        {tags.map((tag) => <li><a href={getTagHref(tag)}>#{formatTagName(tag)}</a></li>)}
+      </ul>
+    )}
+  </div>
 </article>

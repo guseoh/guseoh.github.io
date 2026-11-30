@@ -73,7 +73,7 @@ const tagSummary = buildTagSummary(allPosts);
       ))}
     </nav>
 
-    <ul class="post-list" style="margin-top: 1rem;">
+    <ul class="post-list post-collection" data-default-view="list" style="margin-top: 1rem;">
         {posts.map((post) => (
           <li>
             <PostCard post={post} />

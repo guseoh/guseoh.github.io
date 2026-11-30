@@ -2,16 +2,23 @@
 // Home: a short introduction, the latest posts, then series and topics.
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PostCard from "../components/PostCard.astro";
+import PostViewToggle from "../components/PostViewToggle.astro";
 import { SITE } from "../config/site";
 import { getPublishedPostsSorted } from "../utils/content/posts";
 import { HOME_POST_LIMIT, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "../utils/posts";
-import { buildCategorySummary } from "../utils/categories";
+import { buildCategorySummary, getCategorySlug } from "../utils/categories";
 import { buildSeriesSummary } from "../utils/series";
 
 const posts = await getPublishedPostsSorted();
-const latestPosts = posts.slice(0, HOME_POST_LIMIT);
 const series = buildSeriesSummary(posts);
-const topics = buildCategorySummary(posts);
+const topics = buildCategorySummary(posts).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ko"));
+// Topic chips filter the list without leaving the page. Render the latest
+// posts overall plus the latest posts of each topic (deduplicated), so the
+// page stays bounded by HOME_POST_LIMIT x (topics + 1) however many posts exist.
+const latestIds = new Set(posts.slice(0, HOME_POST_LIMIT).map((post) => post.id));
+const homePosts = posts.filter((post, _, all) =>
+  latestIds.has(post.id)
+  || all.filter((entry) => getCategorySlug(entry) === getCategorySlug(post)).indexOf(post) < HOME_POST_LIMIT);
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -41,10 +48,23 @@ const structuredData = {
   <section class="home-block" aria-labelledby="home-latest-title">
     <div class="home-block__head">
       <h2 id="home-latest-title">최근 글</h2>
-      <a href="/blog/">전체 글 {posts.length}편 보기 <span aria-hidden="true">→</span></a>
+      <div class="home-block__tools">
+        <a href="/blog/" data-home-all-link>전체 글 {posts.length}편 보기 <span aria-hidden="true">→</span></a>
+        <PostViewToggle />
+      </div>
     </div>
-    <ul id="home-latest-post-list" class="post-list" data-post-list>
-      {latestPosts.map((post) => <li><PostCard post={post} headingLevel={3} /></li>)}
+    <div class="topic-chips" role="group" aria-label="주제로 거르기" data-topic-chips hidden>
+      <button type="button" aria-pressed="true" data-topic-filter="" data-count={posts.length}>전체</button>
+      {topics.map(({ slug, name, count }) => (
+        <button type="button" aria-pressed="false" data-topic-filter={slug} data-name={name} data-count={count}>{name}<span>{count}</span></button>
+      ))}
+    </div>
+    <ul id="home-latest-post-list" class="post-list post-collection" data-default-view="card" data-post-list data-limit={HOME_POST_LIMIT}>
+      {homePosts.map((post) => (
+        <li data-topic={getCategorySlug(post)} hidden={!latestIds.has(post.id)}>
+          <PostCard post={post} headingLevel={3} />
+        </li>
+      ))}
     </ul>
   </section>
 
@@ -82,3 +102,37 @@ const structuredData = {
     </section>
   </div>
 </BaseLayout>
+
+<script>
+  const chips = document.querySelector<HTMLElement>("[data-topic-chips]");
+  const list = document.getElementById("home-latest-post-list");
+  const allLink = document.querySelector<HTMLAnchorElement>("[data-home-all-link]");
+  const limit = Number(list?.dataset.limit ?? 6);
+  const allText = allLink?.textContent ?? "";
+
+  if (chips && list) {
+    chips.hidden = false;
+    chips.addEventListener("click", (event) => {
+      const chip = (event.target as Element).closest<HTMLButtonElement>("[data-topic-filter]");
+      if (!chip) return;
+      const topic = chip.dataset.topicFilter ?? "";
+      chips.querySelectorAll("[data-topic-filter]").forEach((button) =>
+        button.setAttribute("aria-pressed", String(button === chip)));
+      let shown = 0;
+      list.querySelectorAll<HTMLLIElement>(":scope > li").forEach((item) => {
+        const match = !topic || item.dataset.topic === topic;
+        item.hidden = !(match && shown < limit);
+        if (match && shown < limit) shown += 1;
+      });
+      if (allLink) {
+        if (topic) {
+          allLink.href = `/categories/${topic}/`;
+          allLink.textContent = `${chip.dataset.name} 글 ${chip.dataset.count}편 모두 보기 →`;
+        } else {
+          allLink.href = "/blog/";
+          allLink.textContent = allText;
+        }
+      }
+    });
+  }
+</script>

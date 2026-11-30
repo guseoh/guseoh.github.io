@@ -18,7 +18,7 @@ for (const post of posts) {
 }
 ---
 
-<div id={id} class="post-years" data-post-list>
+<div id={id} class="post-years post-collection" data-default-view="list" data-post-list>
   {years.map(({ year, posts: yearPosts }) => (
     <section class="post-year" aria-labelledby={`${id}-${year}`}>
       <h2 id={`${id}-${year}`} class="post-year__title">{year}<span>{yearPosts.length}편</span></h2>

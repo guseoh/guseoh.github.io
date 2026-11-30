@@ -27,6 +27,8 @@ const blogSchema = z.object({
   ),
   chapter: z.number().int().positive().optional(),
   featured: z.boolean().default(false),
+  // Optional thumbnail path relative to the post; defaults to the first body image.
+  cover: z.string().trim().optional(),
   testedWith: z.record(z.string().trim().min(1), z.string().trim().min(1)).optional(),
   draft: z.boolean().default(false)
 }).superRefine((data, context) => {
