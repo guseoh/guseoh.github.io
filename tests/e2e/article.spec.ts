@@ -86,7 +86,7 @@ test("좁은 화면의 시리즈 글은 상단 배너에서 순서와 목록을 
   await expect(banner.getByRole("link", { name: "인증과 인가는 무엇일까?" })).toHaveAttribute("href", "/blog/security/basic1/");
 });
 
-test("넓은 화면에서 본문은 화면 정중앙에 있고 왼쪽 패널과 목차가 양옆에 붙는다", async ({ page }) => {
+test("넓은 화면에서 본문은 화면 정중앙에 있고 왼쪽 패널과 목차가 헤더 양 끝에 맞춰 붙는다", async ({ page }) => {
   for (const width of [1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/blog/security/basic2/");
@@ -94,16 +94,21 @@ test("넓은 화면에서 본문은 화면 정중앙에 있고 왼쪽 패널과 
       const rect = node.getBoundingClientRect();
       return { left: rect.left, right: rect.right };
     });
+    // The header spans the page area (scrollbar track excluded), so its centre
+    // is the page centre on every browser and scrollbar style.
+    const header = await box(".site-header__inner");
     const column = await box(".post-column");
-    expect(Math.abs((column.left + column.right) / 2 - width / 2), `${width}px`).toBeLessThanOrEqual(1);
+    expect(Math.abs((column.left + column.right) / 2 - (header.left + header.right) / 2), `${width}px`).toBeLessThanOrEqual(1);
     await expect(page.locator(".site-panel--docked")).toBeVisible();
     await expect(page.locator("aside.post-toc")).toBeVisible();
+    expect(Math.abs((await box(".site-panel--docked")).left - header.left), `${width}px panel`).toBeLessThanOrEqual(1);
+    expect(Math.abs((await box("aside.post-toc")).right - header.right), `${width}px toc`).toBeLessThanOrEqual(1);
   }
   const panel = page.getByRole("navigation", { name: "블로그 탐색" });
   await expect(panel.locator("a[aria-current='page']").first()).toHaveText("쿠키와 세션 기반 인증은 어떻게 동작할까?");
 });
 
-test("왼쪽 패널은 다른 주제를 펼치고 제목·태그로 글을 걸러 낸다", async ({ page }) => {
+test("왼쪽 패널은 다른 카테고리를 펼치고 제목·태그로 글을 걸러 낸다", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/blog/security/basic2/");
   const panel = page.getByRole("navigation", { name: "블로그 탐색" });

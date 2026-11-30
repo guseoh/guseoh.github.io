@@ -43,7 +43,7 @@ const isChildActive = (child: CategoryTreeGroup["children"][number]) =>
         data-sidebar-current={variant === "sidebar" && isAllPostsActive ? "page" : undefined}
       >
         <span>전체 글</span>
-        <strong>({totalCount})</strong>
+        <strong>{totalCount}</strong>
       </a>
     )
   }
@@ -68,7 +68,7 @@ const isChildActive = (child: CategoryTreeGroup["children"][number]) =>
               <CategoryIcon category={group.name} />
               <span class="category-menu__title">{group.name}</span>
             </span>
-            <span class="category-menu__count">({group.count})</span>
+            <span class="category-menu__count">{group.count}</span>
           </a>
 
           {hasChildren && (
@@ -105,7 +105,7 @@ const isChildActive = (child: CategoryTreeGroup["children"][number]) =>
                     {child.categoryIcon && <CategoryIcon category={child.categoryIcon} />}
                     <span>{child.name}</span>
                   </span>
-                  <strong>({child.count})</strong>
+                  <strong>{child.count}</strong>
                 </a>
               );
             })}

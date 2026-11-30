@@ -35,7 +35,7 @@ const tags = post.data.tags
     data-topic={categorySlug}
   >
     {cover ? (
-      <Image src={cover} alt="" width={480} quality={70} loading="lazy" decoding="async" />
+      <Image src={cover} alt="" widths={[480, 960]} sizes="(min-width: 981px) 32rem, 100vw" quality={70} loading="lazy" decoding="async" />
     ) : (
       <span class="post-item__cover-mark"><CategoryIcon category={categoryName} /><span>{categoryName}</span></span>
     )}

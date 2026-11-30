@@ -31,11 +31,14 @@
   background: var(--image-canvas);
 }
 
+/* Covers are mostly diagrams: show the whole image on its canvas instead of
+ * cropping labels off the edges. */
 .post-item__cover img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center top;
+  object-fit: contain;
+  object-position: center;
+  padding: var(--space-2);
   transition: transform 220ms ease;
 }
 
@@ -59,7 +62,7 @@
     linear-gradient(160deg, var(--surface-2), var(--surface));
   color: var(--accent-strong);
   font-size: var(--text-sm);
-  font-weight: 800;
+  font-weight: var(--weight-bold);
 }
 
 .post-item__cover-mark svg {
@@ -74,7 +77,8 @@
   html:not([data-post-view]) .post-collection[data-default-view="card"] .post-list
 ) {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18.5rem, 1fr));
+  /* At most three cards per row, however wide the container. */
+  grid-template-columns: repeat(auto-fill, minmax(max(21rem, (100% - 2.5rem) / 3), 1fr));
   gap: 1.25rem;
   border-top: 0;
 }
@@ -234,38 +238,7 @@
   margin: 0.4rem 0 1.1rem;
 }
 
-.topic-chips button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted-readable);
-  font: inherit;
-  font-size: var(--text-ui);
-  font-weight: 700;
-  line-height: 1;
-  padding: 0.5rem 0.85rem;
-  cursor: pointer;
-}
-
-.topic-chips button span {
-  color: var(--muted);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.topic-chips button:hover {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-  color: var(--link-hover);
-}
-
-.topic-chips button[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent-strong);
-}
+/* Chip look: see the filter chip rules in components.css. */
 
 @media (max-width: 760px) {
   .post-item__cover {

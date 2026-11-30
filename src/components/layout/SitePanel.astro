@@ -84,7 +84,7 @@ const showCurrentSeries = seriesMeta && seriesPosts.length > 1 && seriesIndex >=
     )}
     <dl class="site-panel__stats">
       <div><dt>글</dt><dd>{posts.length}</dd></div>
-      <div><dt>주제</dt><dd>{topics.length}</dd></div>
+      <div><dt>카테고리</dt><dd>{topics.length}</dd></div>
       <div><dt>시리즈</dt><dd>{series.length}</dd></div>
     </dl>
   </div>
@@ -94,8 +94,8 @@ const showCurrentSeries = seriesMeta && seriesPosts.length > 1 && seriesIndex >=
     <input
       type="search"
       data-site-panel-search
-      aria-label="제목·주제·태그로 글 찾기"
-      placeholder="제목·주제·태그로 찾기"
+      aria-label="제목·카테고리·태그로 글 찾기"
+      placeholder="제목·카테고리·태그로 찾기"
       autocomplete="off"
     />
   </div>
@@ -127,7 +127,7 @@ const showCurrentSeries = seriesMeta && seriesPosts.length > 1 && seriesIndex >=
       )}
 
       <section class="site-panel__section" aria-labelledby="site-panel-topics">
-        <p class="site-panel__label" id="site-panel-topics">주제</p>
+        <p class="site-panel__label" id="site-panel-topics">카테고리</p>
         <a class="site-panel__all" href="/blog/" aria-current={Astro.url.pathname === "/blog/" ? "page" : undefined}>
           <span>전체 글</span><span class="site-panel__count">{posts.length}</span>
         </a>
@@ -313,7 +313,7 @@ const showCurrentSeries = seriesMeta && seriesPosts.length > 1 && seriesIndex >=
     if (normalize(search.value) !== query) return;
     tree.hidden = true;
     results.hidden = false;
-    resultLabel.textContent = matches.length > 0 ? `제목·주제·태그 일치 ${matches.length}편` : "일치하는 글이 없습니다";
+    resultLabel.textContent = matches.length > 0 ? `제목·카테고리·태그 일치 ${matches.length}편` : "일치하는 글이 없습니다";
     resultList.replaceChildren(...matches.slice(0, RESULT_LIMIT).map((post) => {
       const item = document.createElement("li");
       const link = postLink(post);

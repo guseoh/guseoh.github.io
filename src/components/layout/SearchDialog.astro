@@ -30,6 +30,7 @@
 
 <script>
   import { getSearchSnippet, getSearchTargetUrl, sortSearchResults, type SearchIndexItem } from "../../utils/search";
+  import { appendHighlightedText } from "../../scripts/highlight";
 
   const dialog = document.getElementById("search-dialog") as HTMLDialogElement | null;
   const input = document.getElementById("search-dialog-input") as HTMLInputElement | null;
@@ -133,10 +134,10 @@
       link.href = getSearchTargetUrl(post, query);
 
       const title = document.createElement("strong");
-      title.textContent = post.title;
+      appendHighlightedText(title, post.title, query);
       const snippet = document.createElement("span");
       snippet.className = "search-dialog__snippet";
-      snippet.textContent = getSearchSnippet(post, query).text;
+      appendHighlightedText(snippet, getSearchSnippet(post, query).text, query);
       const meta = document.createElement("span");
       meta.className = "search-dialog__meta";
       meta.textContent = `${post.category} · ${post.date.slice(0, 10).replaceAll("-", ".")}`;

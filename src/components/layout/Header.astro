@@ -12,10 +12,11 @@ const {
   hasPublishedSeries = false
 } = Astro.props as Props;
 
-// Reading destinations only. Categories are reached from the home page,
-// article metadata and the footer; search has its own button.
+// Reading destinations; search has its own button. Category and tag detail
+// pages light up their parent item, so every archive page shows where it is.
 const navItems = [
   { href: "/blog/", label: "글" },
+  { href: "/categories/", label: "카테고리" },
   ...(hasPublishedSeries ? [{ href: "/series/", label: "시리즈" }] : []),
   { href: "/tags/", label: "태그" },
   { href: "/about/", label: "소개" }
