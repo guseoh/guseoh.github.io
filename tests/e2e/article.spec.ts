@@ -114,3 +114,26 @@ test("왼쪽 패널은 다른 주제를 펼치고 제목·태그로 글을 걸�
   await panel.getByRole("searchbox").press("Enter");
   await expect(page).toHaveURL(/\/blog\/jpa\//);
 });
+
+test("글 하단에서 이 글의 수정 내역(GitHub 커밋 기록)으로 갈 수 있다", async ({ page }) => {
+  await page.goto(ARTICLE);
+  await expect(page.getByRole("link", { name: "수정 내역 보기" }))
+    .toHaveAttribute("href", "https://github.com/guseoh/guseoh.github.io/commits/main/src/content/blog/jpa/persistence-context.md");
+});
+
+test("각주 번호에 마우스를 올리면 각주 내용이 팝오버로 보인다", async ({ page }) => {
+  await page.route("**/blog/jpa/persistence-context/", async (route) => {
+    const response = await route.fetch();
+    const html = (await response.text()).replace(
+      '<div class="post__content">',
+      '<div class="post__content"><p>본문<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref>1</a></sup></p>' +
+      '<section data-footnotes class="footnotes"><ol><li id="user-content-fn-1"><p>팝오버로 보이는 각주 <a href="#user-content-fnref-1" data-footnote-backref>↩</a></p></li></ol></section>'
+    );
+    await route.fulfill({ response, body: html });
+  });
+  await page.goto(ARTICLE);
+  await page.locator("a[data-footnote-ref]").first().hover();
+  const popover = page.getByRole("tooltip");
+  await expect(popover).toBeVisible();
+  await expect(popover).toHaveText("팝오버로 보이는 각주");
+});

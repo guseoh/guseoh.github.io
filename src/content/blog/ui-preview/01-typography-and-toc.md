@@ -4,6 +4,13 @@ description: "한글 타이포그래피, 긴 제목, 본문 간격, 인라인 �
 date: 2026-10-26
 slug: "ui-preview/typography-and-toc"
 category: "UI Preview"
+summary:
+    - 요약 상자, 각주 팝오버, 검증 환경 카드의 표시를 확인한다.
+    - 긴 제목과 문단의 줄바꿈을 확인한다.
+testedWith:
+    Astro: "7.4"
+    Node: "22.23"
+lastVerified: 2026-11-30
 tags:
     - Learning
 aliases:
@@ -27,7 +34,7 @@ Java와 Spring을 학습할 때는 하나의 문단에 `EntityManager`, `@Transa
 
 ### 1.2 한글과 숫자, 영어를 함께 사용하는 일반 문장
 
-데이터베이스에서 조회한 1,024개의 레코드를 처리하는 상황을 생각해 봅시다. 사용자가 요청한 `GET /api/articles?page=2&size=20` 문자열과 `ArticleService`의 메서드 이름, 일반적인 설명 문장이 섞여 있어도 읽기의 흐름이 갑자기 끊기지 않는지 확인합니다. 이 문단은 문장 길이를 조금 더 늘려 2~4줄 수준의 텍스트가 연속으로 표시되는 모습을 비교합니다.
+데이터베이스에서 조회한 1,024개의 레코드를 처리하는 상황을 생각해 봅시다. 사용자가 요청한 `GET /api/articles?page=2&size=20` 문자열과 `ArticleService`의 메서드 이름[^1], 일반적인 설명 문장이 섞여 있어도 읽기의 흐름이 갑자기 끊기지 않는지 확인합니다. 이 문단은 문장 길이를 조금 더 늘려 2~4줄 수준의 텍스트가 연속으로 표시되는 모습을 비교합니다.
 
 ## 2. 목록과 계층 구조는 어디까지 자연스럽게 보여야 할까?
 
@@ -76,3 +83,5 @@ Java와 Spring을 학습할 때는 하나의 문단에 `EntityManager`, `@Transa
 
 - [기존 JPA 영속성 컨텍스트 게시글](/blog/jpa/persistence-context/)
 - [기존 Spring Security 인증과 인가 게시글](/blog/security/basic1/)
+
+[^1]: 각주 팝오버 확인용 문장입니다. 마우스를 올리거나 키보드로 초점을 옮기면 이 내용이 숫자 근처에 표시됩니다.

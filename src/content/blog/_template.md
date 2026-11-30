@@ -3,6 +3,9 @@ title: "글 제목"
 description: "글이 답할 핵심 질문이나 다루는 범위를 한두 문장으로 작성한다."
 date: YYYY-MM-DD
 category: "Category"
+summary:
+    - 이 글이 답하는 질문이나 핵심 결론을 한 줄로 쓴다.
+    - 2~5줄이면 충분하다. 필요 없으면 summary 항목을 지운다.
 tags:
     - Topic
 draft: true
@@ -19,7 +22,8 @@ draft: true
 - 필수 항목은 title, description, date, category, tags다. draft는 발행 전까지만 true로 두고 발행할 때 줄을 지운다.
 - aliases는 이전 공개 URL이 있을 때만 /blog/.../ 형식으로 추가한다.
 - updated는 실제 수정 시, lastVerified는 실제 내용과 링크를 재검증한 경우에만 추가한다.
-- 공유 이미지는 제목으로 자동 생성된다.
+- 공유 이미지는 제목으로 자동 생성된다. 목록 썸네일은 본문의 첫 이미지를 쓰며, 다른 이미지를 쓰려면 cover에 경로를 적는다.
+- 보충 설명은 각주([^1])로 쓰면 본문에서 마우스를 올렸을 때 내용이 보인다.
 - testedWith는 실제로 확인한 환경만 남기고, 검증 환경이 없으면 필드를 삭제한다.
 - series에는 src/data/series.json에 등록된 id만 작성한다. 시리즈에 속하지 않으면 series와 chapter를 삭제한다.
 - 서로 다른 공개 글을 연결할 때는 실제 게시글의 /blog/.../ 경로로 Markdown 링크를 작성한다.

@@ -3,11 +3,13 @@ import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
 // Article-only Markdown presentation is not needed by non-post routes.
 import "../../styles/article-prose.css";
+import "../../styles/article-extras.css";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import CategoryIcon from "../../components/CategoryIcon.astro";
 import PostComments from "../../components/PostComments.astro";
 import PostAuthor from "../../components/post/PostAuthor.astro";
 import SitePanel from "../../components/layout/SitePanel.astro";
+import PostFootnotes from "../../components/post/PostFootnotes.astro";
 import PostCodeEnhancer from "../../components/post/PostCodeEnhancer.astro";
 import PostHeadingEnhancer from "../../components/post/PostHeadingEnhancer.astro";
 import PostShareControls from "../../components/post/PostShareControls.astro";
@@ -150,6 +152,9 @@ issueUrl.searchParams.set("body", [
   ""
 ].join("\n"));
 const testedWithEntries = Object.entries(post.data.testedWith ?? {});
+const summaryItems = post.data.summary ?? [];
+// Every commit that touched this Markdown file, newest first.
+const historyUrl = `${REPOSITORY_URL}/commits/main/${encodeURI(sourcePath)}`;
 const postStructuredData = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
@@ -271,13 +276,6 @@ const breadcrumbStructuredData = {
           </div>
         </dl>
 
-        {testedWithEntries.length > 0 && (
-          <div class="post-tested-with" aria-label="검증 환경">
-            <strong>검증 환경</strong>
-            <span>{testedWithEntries.map(([name, version]) => `${name} ${version}`).join(" · ")}</span>
-          </div>
-        )}
-
         {post.data.tags.length > 0 && (
           <div class="post-meta-tags" aria-label="Post tags">
             {visibleTags.map((tag) => (
@@ -317,6 +315,32 @@ const breadcrumbStructuredData = {
             <span> 마지막 기준일: <time datetime={verificationDate.toISOString()}>{formatPostDate(verificationDate)}</time></span>
           </p>
         </aside>
+      )}
+
+      {(summaryItems.length > 0 || testedWithEntries.length > 0) && (
+        <div class="post-brief">
+          {summaryItems.length > 0 && (
+            <section class="post-summary" aria-labelledby="post-summary-title">
+              <h2 id="post-summary-title" class="post-brief__title">이 글에서 다루는 것</h2>
+              <ul>{summaryItems.map((item) => <li>{item}</li>)}</ul>
+            </section>
+          )}
+          {testedWithEntries.length > 0 && (
+            <section class="post-verified" aria-labelledby="post-verified-title">
+              <h2 id="post-verified-title" class="post-brief__title">
+                검증 환경
+                {post.data.lastVerified && (
+                  <span><time datetime={post.data.lastVerified.toISOString()}>{formatPostDate(post.data.lastVerified)}</time> 확인</span>
+                )}
+              </h2>
+              <dl>
+                {testedWithEntries.map(([name, version]) => (
+                  <div><dt>{name}</dt><dd>{version}</dd></div>
+                ))}
+              </dl>
+            </section>
+          )}
+        </div>
       )}
 
       <div class="post__content">
@@ -400,6 +424,7 @@ const breadcrumbStructuredData = {
         <p class="post-feedback">
           내용에 오류가 있나요?
           <a href={issueUrl.toString()} target="_blank" rel="noopener noreferrer">GitHub Issue로 알려주세요</a>
+          · <a href={historyUrl} target="_blank" rel="noopener noreferrer">수정 내역 보기</a>
           {showEditLink && editUrl && (
             <> · <a href={editUrl} target="_blank" rel="noopener noreferrer">원본 Markdown 수정</a></>
           )}
@@ -416,5 +441,6 @@ const breadcrumbStructuredData = {
   <PostSearchJump />
   <PostTableEnhancer />
   <PostCodeEnhancer />
+  <PostFootnotes />
 </BaseLayout>
 )}

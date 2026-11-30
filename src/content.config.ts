@@ -29,6 +29,8 @@ const blogSchema = z.object({
   featured: z.boolean().default(false),
   // Optional thumbnail path relative to the post; defaults to the first body image.
   cover: z.string().trim().optional(),
+  // Optional 2-5 line summary shown above the article ("이 글에서 다루는 것").
+  summary: z.array(z.string().trim().min(1)).max(6).optional(),
   testedWith: z.record(z.string().trim().min(1), z.string().trim().min(1)).optional(),
   draft: z.boolean().default(false)
 }).superRefine((data, context) => {

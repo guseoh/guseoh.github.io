@@ -14,6 +14,8 @@ test("댓글 외부 스크립트가 차단되면 GitHub 대체 경로를 안내�
 
 
 test("댓글 iframe이 도착하지 않으면 10초 뒤 로딩 표시를 GitHub 대체 경로로 바꾼다", async ({ page }) => {
+  // A virtual clock makes the 10s timeout deterministic under parallel load.
+  await page.clock.install();
   await page.route("https://giscus.app/client.js", (route) =>
     route.fulfill({ status: 200, contentType: "application/javascript", body: "/* iframe intentionally omitted */" })
   );
@@ -25,9 +27,9 @@ test("댓글 iframe이 도착하지 않으면 10초 뒤 로딩 표시를 GitHub 
   await expect(comments.locator("[data-comments-loading]")).toBeVisible();
   await expect(comments.locator("[data-comments-fallback]")).toBeHidden();
 
-  await page.waitForTimeout(8_000);
+  await page.clock.runFor(8_000);
   await expect(comments.locator("[data-comments-loading]")).toBeVisible();
-  await page.waitForTimeout(3_000);
+  await page.clock.runFor(3_000);
   await expect(comments.locator("[data-comments-fallback]")).toBeVisible();
   await expect(comments.locator("[data-comments-loading]")).toBeHidden();
   await expect(comments.locator("#post-comments")).not.toHaveAttribute("aria-busy", "true");
