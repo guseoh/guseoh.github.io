@@ -97,6 +97,14 @@ npm ci
 npm run dev
 ```
 
+새 글 초안 만들기(URL은 경로로 정해집니다):
+
+```bash
+npm run new -- jpa/fetch-join "페치 조인은 왜 필요할까?"
+```
+
+초안(`draft: true`)과 UI 점검용 글(`ui-preview/`)은 `npm run dev`에서만 보입니다.
+
 프로덕션 빌드:
 
 ```bash

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
+    "new": "node scripts/new-post.mjs",
     "build": "astro build && node scripts/audit-images.mjs && node scripts/audit-document-images.mjs && node scripts/audit-delivery.mjs",
     "deploy:meta": "node scripts/write-deploy-meta.mjs",
     "preview": "astro preview",
