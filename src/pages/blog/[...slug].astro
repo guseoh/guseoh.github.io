@@ -99,7 +99,7 @@ const seriesMetadata = seriesName ? getSeriesMetadata(seriesName) : undefined;
 const seriesTitle = seriesMetadata?.title ?? seriesName;
 const seriesContinuationMessage = seriesName ? getSeriesContinuationMessage(seriesName) : "";
 // Look up the canonical collection entry when the current post is delivered
-// through getStaticPaths props. This keeps Learning Path chapter metadata in
+// through getStaticPaths props. This keeps series order metadata in
 // sync with the published collection used by the category page.
 const canonicalLearningPost = allPosts.find((entry) => getPostSlug(entry) === getPostSlug(post)) ?? post;
 const learningPathPosts = getLearningPathPosts(allPosts, canonicalLearningPost);
@@ -279,7 +279,7 @@ const breadcrumbStructuredData = {
             {visibleTags.map((tag) => (
               <a class="tag" href={getTagHref(tag)}>#{formatTagName(tag)}</a>
             ))}
-            {hiddenTagCount > 0 && <span class="tag tag--muted">+{hiddenTagCount} tags</span>}
+            {hiddenTagCount > 0 && <span class="tag tag--muted">+{hiddenTagCount}개</span>}
           </div>
         )}
         <PostShareControls postUrl={postUrl} title={postTitle} />
@@ -301,10 +301,10 @@ const breadcrumbStructuredData = {
 
       <footer class="post-footer">
         {showLearningPath ? (
-          <section class="post-series post-learning-path" aria-label="Learning path">
+          <section class="post-series post-learning-path" aria-label="시리즈">
             <div class="post-learning-path__head">
               <div>
-                <p class="post-series__label">Learning Path</p>
+                <p class="post-series__label">시리즈</p>
                 <h2>
                   {seriesMetadata ? <a href={`/series/${seriesMetadata.id}/`}>{learningPathTitle}</a> : learningPathTitle}
                 </h2>

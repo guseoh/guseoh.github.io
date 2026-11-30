@@ -352,7 +352,3 @@
 }
 
 /* Series learning hub reuses existing chapters/reading-position storage. */
-.series-study-status a { color: var(--link); font-size: 0.82rem; font-weight: 700; }
-.series-study-status { margin: 1rem 0 1.35rem; padding: 0.8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--card-bg); }
-.series-study-status p { margin: 0 0 0.5rem; color: var(--muted-readable); font-size: 0.8rem; }
-.series-study-status span { margin-left: 0.5rem; color: var(--muted-readable); font-size: 0.72rem; }

@@ -16,8 +16,7 @@ const { relatedPosts } = Astro.props as Props;
   relatedPosts.length > 0 && (
     <section class="post-related" aria-labelledby="post-related-title">
       <div class="post-related__header">
-        <p class="post-related__label">Related</p>
-        <h2 id="post-related-title">함께 읽으면 좋은 글</h2>
+                <h2 id="post-related-title">함께 읽으면 좋은 글</h2>
       </div>
 
       <div class="post-related__grid" data-count={relatedPosts.length}>
