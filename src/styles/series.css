@@ -54,30 +54,6 @@
   padding: 0.06rem 0.24rem;
 }
 
-.library-empty__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem;
-  margin-top: 1rem;
-}
-
-.library-empty__actions a {
-  border: 1px solid color-mix(in srgb, var(--link) 42%, var(--border));
-  border-radius: 8px;
-  color: var(--link);
-  font-size: 0.8rem;
-  font-weight: 800;
-  line-height: 1;
-  padding: 0.58rem 0.72rem;
-  text-decoration: none;
-}
-
-.library-empty__actions a:hover,
-.library-empty__actions a:focus-visible {
-  background: var(--surface-hover);
-  color: var(--link-hover);
-}
-
 .library-series-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));

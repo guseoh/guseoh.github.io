@@ -1,0 +1,503 @@
+/* Late overrides kept in cascade order. Fold these into their components when a component is rewritten. */
+
+/*
+ * UI/UX polish for the compact (browser ~90%) design.
+ * Keep type scale and responsive layout geometry in their original files.
+ * These rules only improve visual hierarchy, navigation and touch usability.
+ */
+
+/* Reading: reduce over-bold dark emphasis, retain readable Korean prose. */
+html[data-theme="dark"] .post {
+  --article-strong-weight: 680;
+  --article-strong-color: var(--heading);
+}
+
+.post__header h1 {
+  letter-spacing: -0.014em;
+  text-wrap: balance;
+}
+
+.post__header > .post__description {
+  max-width: 100%;
+  margin-inline: 0;
+  justify-self: start;
+  text-align: left;
+  text-wrap: pretty;
+}
+
+.post__content > :where(p, ul, ol, blockquote) {
+  letter-spacing: -0.005em;
+}
+
+.post__content p + p {
+  margin-top: 1.12rem;
+}
+
+.post__content :where(h2, h3, h4) {
+  text-wrap: pretty;
+  scroll-margin-top: 5.8rem;
+}
+
+/* Sidebar: parent group indicates hierarchy, only the current item is prominent. */
+
+/* Group ancestry must not look identical to the selected child. */
+
+/* The TOC favors Korean word boundaries, clear depth, and a quiet active rail. */
+.post-toc {
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted-readable) 30%, transparent) transparent;
+}
+
+.post-toc__title {
+  padding-bottom: 0.42rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.post-toc__list {
+  margin-top: 0.5rem;
+  gap: 0.12rem;
+}
+
+.post-toc__item a,
+.post-toc-mobile__item a {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.post-toc__item a {
+  padding-top: 0.36rem;
+  padding-bottom: 0.36rem;
+  line-height: 1.55;
+}
+
+.post-toc__item.depth-2 a {
+  font-weight: 650;
+}
+
+.post-toc__item.depth-3 {
+  position: relative;
+  margin-left: 0.52rem;
+  padding-left: 0.6rem;
+}
+
+.post-toc__item.depth-3::before {
+  position: absolute;
+  top: 0.3rem;
+  bottom: 0.3rem;
+  left: 0.28rem;
+  width: 1px;
+  background: color-mix(in srgb, var(--border) 78%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.post-toc__item.depth-3 a {
+  color: var(--muted-readable);
+  font-size: 0.8rem;
+  font-weight: 560;
+  line-height: 1.55;
+}
+
+.post-toc__item a.is-active,
+.post-toc-mobile__item a.is-active {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 32%, transparent);
+  color: var(--heading);
+  font-weight: 740;
+}
+
+.post-toc__item a:focus-visible,
+.post-toc-mobile__item a:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Home: a clear primary reading action and a visibly featured newest post. */
+.archive-hero--simple {
+  border-radius: 12px;
+  padding: clamp(1.2rem, 2vw, 1.75rem);
+}
+
+.archive-hero--simple h1 {
+  max-width: 38ch;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+.archive-hero__lead {
+  max-width: 56ch;
+}
+
+.archive-hero__actions a:first-child {
+  border-color: var(--link);
+  background: var(--link);
+  color: var(--bg);
+}
+
+.archive-hero__actions a:first-child:hover,
+.archive-hero__actions a:first-child:focus-visible {
+  border-color: var(--link-hover);
+  background: var(--link-hover);
+  color: var(--bg);
+}
+
+.home-section__head {
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  padding-bottom: 0.55rem;
+}
+
+.post-card--featured {
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--border));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent-soft) 48%, var(--card-bg)),
+    var(--card-bg) 66%
+  );
+}
+
+.post-card__eyebrow {
+  display: block;
+  color: var(--link);
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.post-card--featured .post-card__header h2 {
+  font-size: clamp(1.08rem, 1.02rem + 0.32vw, 1.32rem);
+  text-wrap: pretty;
+}
+
+/* All Posts: grid cards stay compact, list cards get a scan-friendly meta rail. */
+
+.post-list--switch[data-view="grid"] .post-card,
+.search-results .post-card {
+  border-radius: 10px;
+}
+
+.post-card__header a {
+  text-wrap: pretty;
+}
+
+/* Search and category pages: better grouping and visible selected filters. */
+.search-page-form {
+  align-items: stretch;
+  gap: 0.62rem;
+}
+
+.search-page-form :is(input, select):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.search-results-meta {
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  padding-bottom: 0.58rem;
+}
+
+.search-match-reasons {
+  margin-top: 0.48rem;
+}
+
+.search-empty,
+.archive-empty {
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  padding: 1rem 1.2rem;
+}
+
+.category-menu--page .category-menu__all.is-active,
+.category-menu--page .category-menu__child.is-active {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 75%, var(--surface));
+}
+
+/* Keep the homepage's four recent posts balanced while archive grids use three columns. */
+@media (min-width: 1200px) {
+  .home-post-list.post-list--switch[data-view="grid"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .post-list--switch:not(.home-post-list)[data-view="grid"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .archive-hero--simple h1 {
+    text-wrap: pretty;
+  }
+
+  .post-toc-mobile__toggle,
+  .category-menu__toggle {
+    min-height: 3rem;
+  }
+
+  .post-toc-mobile__item a,
+  .top-nav__link {
+    min-height: 2.75rem;
+  }
+
+  .post-toc-mobile__item a {
+    padding-block: 0.55rem;
+  }
+
+  .search-page-form {
+    gap: 0.5rem;
+  }
+
+  .search-page-form :is(input, select, button),
+  .search-reset-link {
+    min-height: 2.9rem;
+  }
+}
+
+/* Search hits and discovery */
+
+/* Breadcrumb mirrors existing BreadcrumbList schema without becoming another hero. */
+.post-breadcrumb { margin: 0.05rem 0 0.8rem; font-size: 0.76rem; color: var(--muted-readable); }
+.post-breadcrumb ol { display: flex; flex-wrap: wrap; gap: 0.3rem 0.45rem; list-style: none; margin: 0; padding: 0; }
+.post-breadcrumb li { min-width: 0; }
+.post-breadcrumb li + li::before { content: "/"; color: var(--muted); margin-right: 0.45rem; }
+.post-breadcrumb a { color: var(--link); text-decoration: none; }
+.post-breadcrumb a:is(:hover, :focus-visible) { text-decoration: underline; }
+.post-breadcrumb [aria-current="page"] { font-weight: 700; overflow-wrap: anywhere; }
+.post-search-hit { scroll-margin-top: 6rem; outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 3px; }
+.search-result__jump { display: inline-block; margin-top: 0.3rem; color: var(--link); font-size: 0.76rem; }
+@media (max-width: 480px) { .post-breadcrumb ol { row-gap: 0.45rem; } }
+
+/* Editorial accents */
+
+/* Editorial personality: neutral highlights on home and article content. */
+.page-home-simple {
+  background:
+    radial-gradient(ellipse 43rem 26rem at 45% -4rem, var(--home-glow), transparent 80%),
+    linear-gradient(180deg, var(--bg), var(--bg-deep));
+}
+
+/* A little visual rhythm without adding image downloads or animated backgrounds. */
+.archive-hero--simple {
+  isolation: isolate;
+  border-radius: 14px;
+  padding: clamp(1.45rem, 3vw, 2.8rem);
+}
+.archive-hero--simple::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, transparent 8%, color-mix(in srgb, var(--accent-strong) 56%, transparent) 44%, transparent 85%);
+  opacity: 0.72;
+  pointer-events: none;
+}
+.archive-hero__eyebrow {
+  letter-spacing: 0.1em;
+  opacity: 0.9;
+}
+.archive-hero__intro h1 {
+  max-width: 28ch;
+  font-size: clamp(2rem, 1.6rem + 1.4vw, 2.8rem);
+  line-height: 1.29;
+  letter-spacing: -0.026em;
+}
+.archive-hero__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 1.15rem;
+}
+.archive-hero__stack a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 2.3rem;
+  padding: 0.4rem 0.68rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--surface-2) 44%, transparent);
+  color: var(--heading);
+  font-size: 0.78rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+.archive-hero__stack a span {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--muted-readable);
+}
+.archive-hero__stack a:hover,
+.archive-hero__stack a:focus-visible {
+  border-color: color-mix(in srgb, var(--accent-strong) 54%, var(--border));
+  background: var(--surface-hover);
+  transform: translateY(-1px);
+}
+.archive-hero__topic-link,
+.home-featured-card,
+.home-post-list .post-card {
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+}
+.archive-hero__topic-link:hover,
+.archive-hero__topic-link:focus-visible {
+  transform: translateX(2px);
+}
+.home-featured-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  border-color: color-mix(in srgb, var(--accent) 20%, var(--border));
+  background: linear-gradient(145deg, color-mix(in srgb, var(--surface-2) 34%, var(--card-bg)), var(--card-bg) 70%);
+  padding: 1.3rem 1.4rem;
+}
+.home-featured-card::before {
+  content: "";
+  width: 1.7rem;
+  height: 2px;
+  background: var(--accent-strong);
+  opacity: 0.65;
+}
+.home-featured-card strong {
+  font-size: clamp(1.08rem, 1.04rem + 0.35vw, 1.3rem);
+  line-height: 1.43;
+}
+.home-featured-card:hover,
+.home-featured-card:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -24px var(--shadow);
+}
+.home-post-list .post-card--featured {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: linear-gradient(120deg, color-mix(in srgb, var(--accent-soft) 65%, var(--card-bg)), var(--card-bg) 75%);
+}
+.home-post-list .post-card--featured .post-card__eyebrow {
+  letter-spacing: 0.02em;
+}
+.home-post-list .post-card:not(.post-card--featured) .post-card__description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.home-post-list .post-card:hover,
+.home-post-list .post-card:focus-within {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px -26px var(--shadow);
+}
+
+/* Reading typography: distinct headings and calm Korean prose. */
+.post .post__content :is(h2, h3) {
+  letter-spacing: -0.018em;
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+.post .post__content h2 {
+  padding-bottom: 0.32rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 58%, transparent);
+}
+.post .post__content > blockquote:not(.markdown-alert),
+.post .post__content blockquote:not(.markdown-alert) {
+  border-left-width: 3px;
+  border-left-color: color-mix(in srgb, var(--accent) 80%, var(--border));
+  background: color-mix(in srgb, var(--surface-2) 54%, transparent);
+}
+.post .post__content .table-scroll thead th {
+  font-size: 0.9em;
+  letter-spacing: -0.012em;
+  font-weight: 700;
+}
+.post .post__content .table-scroll tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--surface-2) 24%, transparent);
+}
+
+/* Copy: one quiet icon and a Korean tooltip/announcement in every code language. */
+.post .post__content .code-copy-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  min-width: 2rem;
+  min-height: 1.8rem;
+  padding: 0.2rem;
+}
+.post .post__content .code-copy-button svg {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+}
+.post .post__content .code-copy-button[data-copy-state="copied"] {
+  color: var(--alert-tip);
+}
+.post .post__content .code-copy-button:is(:hover, :focus-visible)::after {
+  position: absolute;
+  content: attr(data-tooltip);
+  inset: auto 0 calc(100% + 0.32rem) auto;
+  z-index: 5;
+  width: max-content;
+  max-width: 13rem;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.28rem 0.45rem;
+  background: var(--surface-2);
+  color: var(--heading);
+  font-size: 0.69rem;
+  line-height: 1.25;
+  font-weight: 500;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px -10px var(--shadow);
+}
+@media (max-width: 760px) {
+  .archive-hero--simple {
+    padding: 1.2rem;
+  }
+  .archive-hero__intro h1 {
+    font-size: clamp(1.6rem, 5.5vw, 2.1rem);
+  }
+  .archive-hero__stack {
+    gap: 0.36rem;
+  }
+  .archive-hero__stack a {
+    min-height: 2.5rem;
+    padding-inline: 0.56rem;
+  }
+  .home-featured-card {
+    padding: 1.1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .archive-hero__stack a,
+  .archive-hero__topic-link,
+  .home-featured-card,
+  .home-post-list .post-card {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+/* Audit fixes */
+
+/* Desktop reading and discovery refinements. */
+@media (min-width: 981px) {
+  .post-view, .post-view--single, html .post-view { --post-reading-width: 50rem; --post-toc-width: 15rem; }
+  .post .post__content > :is(p, ul, ol, blockquote) { font-size: 1.08rem; line-height: 1.7; }
+  .post__header h1 { font-size: clamp(1.9rem, 2.2vw, 2.25rem); line-height: 1.3; }
+  .post .post__content h2 { font-size: 1.55rem; }
+  .post .post__content h3 { font-size: 1.25rem; }
+  .post-card__header h2 { font-size: 1.12rem; }
+  .post-card__description { font-size: .95rem; }
+  .post-toc__item.depth-3 a { font-size: .86rem; }
+  .archive-hero--simple { padding-block: 1.35rem; }
+  .tag-type-card .archive-pill-list { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+  .search-results, .site-main > .post-list { max-width: 70rem; }
+}
+.blog-sort :is(a, span) { padding: .3rem .65rem; border: 1px solid var(--border); border-radius: .45rem; font-size: .86rem; }
+.category-menu__children-label { color: var(--muted-readable); font-size: .8rem; margin: .25rem .65rem; }
+.about-featured { margin-bottom: 1rem; }
+.about-featured ul { margin-bottom: 0; }
+.table-scroll-hint { color: var(--muted-readable); font-size: .85rem; margin-bottom: .25rem; }
+.table-scroll-hint[hidden] { display: none; }
+.post-toc__expand { border: 0; background: transparent; color: var(--link); padding: .25rem .3rem; cursor: pointer; font-size: .8rem; }
+.post-toc__expand[hidden], .post-toc__item[hidden] { display: none; }
+.post-toc__expand:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

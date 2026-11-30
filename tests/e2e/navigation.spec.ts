@@ -74,7 +74,9 @@ test("시리즈 글은 시리즈 페이지에서 순서대로 보인다", async 
   await page.goto("/series/");
   await page.getByRole("link", { name: "Spring Security 기초" }).first().click();
   await expect(page).toHaveURL(/\/series\/spring-security-basics\/$/);
-  const hrefs = await page.locator("main ol a[href^='/blog/']").evaluateAll((links) =>
+  const seriesLinks = page.locator("main ol a[href^='/blog/']");
+  await expect(seriesLinks.first()).toBeVisible();
+  const hrefs = await seriesLinks.evaluateAll((links) =>
     links.map((link) => link.getAttribute("href")));
   expect(hrefs.slice(0, 3)).toEqual([
     "/blog/security/basic1/",

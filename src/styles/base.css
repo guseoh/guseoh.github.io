@@ -1,3 +1,5 @@
+/* Element defaults */
+
 *,
 *::before,
 *::after {
@@ -64,7 +66,7 @@ svg {
 }
 
 /* Scrollable rows clip anything drawn outside their box, so draw the ring inside. */
-:where(.top-nav, .topic-cloud, .table-scroll) :focus-visible {
+:where(.top-nav, .table-scroll) :focus-visible {
   outline-offset: -2px;
 }
 

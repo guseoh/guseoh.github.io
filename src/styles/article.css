@@ -1,3 +1,5 @@
+/* Article page */
+
 .post-view {
   /* Desktop post grid: readable article width + right sticky TOC with a visible gutter. */
   --post-body-max: clamp(780px, 52vw, 900px);
@@ -1408,11 +1410,6 @@ html[data-theme="dark"] .post .markdown-alert :not(pre) > code {
   font-weight: 800;
 }
 
-.post-toc__item.depth-1 a {
-  color: var(--heading);
-  font-weight: 800;
-}
-
 .post-toc__item.depth-2 {
   padding-left: 0;
 }
@@ -1465,15 +1462,6 @@ html[data-theme="dark"] .post .markdown-alert :not(pre) > code {
 .post-related__header {
   display: grid;
   gap: 0.25rem;
-}
-
-.post-related__label {
-  margin: 0;
-  color: var(--muted-readable);
-  font-size: 0.72rem;
-  font-weight: 850;
-  letter-spacing: 0;
-  text-transform: uppercase;
 }
 
 .post-related h2 {
@@ -1582,34 +1570,6 @@ html[data-theme="dark"] .post .markdown-alert :not(pre) > code {
   color: var(--heading);
   font-size: 0.92rem;
   line-height: 1.35;
-}
-
-.post-feedback__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.48rem;
-}
-
-.post-feedback__actions a {
-  min-height: 2.2rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid color-mix(in srgb, var(--link) 40%, var(--border));
-  border-radius: 8px;
-  color: var(--link);
-  font-size: 0.82rem;
-  font-weight: 850;
-  line-height: 1.2;
-  padding: 0.55rem 0.7rem;
-  text-decoration: none;
-}
-
-.post-feedback__actions a:hover,
-.post-feedback__actions a:focus-visible {
-  border-color: color-mix(in srgb, var(--accent) 58%, var(--border));
-  background: var(--surface-hover);
-  color: var(--link-hover);
 }
 
 .post-adjacent {
@@ -1906,3 +1866,1103 @@ html.post-lightbox-open {
   background: color-mix(in srgb, var(--alert-tip) 16%, transparent);
   border-left: 2px solid var(--alert-tip);
 }
+
+/* Article page: responsive */
+
+@media (min-width: 1440px) {
+  html .post-view:not(.post-view--single) {
+    width: min(100%, calc(var(--post-body-expanded-max) + var(--post-toc-width) + var(--post-toc-gap)));
+    grid-template-columns: minmax(0, var(--post-body-expanded-max)) minmax(12rem, var(--post-toc-width));
+    justify-content: center;
+  }
+
+  html .post-view:not(.post-view--single) > .post-column {
+    max-width: none;
+    justify-self: stretch;
+  }
+
+  html .post-view:not(.post-view--single) .post {
+    --post-content-width: var(--post-content-expanded-width);
+    --post-text-width: var(--post-text-expanded-width);
+  }
+}
+
+@media (max-width: 1439px) {
+  /* Hide the right TOC before the desktop columns get cramped. */
+  .post-view,
+  .post-view--single {
+    width: min(100%, var(--post-body-max));
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .post-view:not(.post-view--single) > .post-column {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .post-view > .post-toc-mobile {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .post-toc {
+    display: none;
+  }
+}
+
+@media (max-width: 1280px) {
+  /* Tablet and mobile prioritize the article and avoid horizontal overflow. */
+  .post-view,
+  .post-view--single,
+  html .post-view,
+  html .post-view--single {
+    width: min(100%, var(--post-body-max));
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .post-view:not(.post-view--single) > .post-column,
+  html .post-view:not(.post-view--single) > .post-column {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .post-view > .post-toc-mobile,
+  html .post-view > .post-toc-mobile {
+    display: block;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .post-toc,
+  html .post-toc {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .post {
+    padding: 1rem;
+  }
+
+  .post img {
+    max-width: 100%;
+    margin-top: 1.25rem;
+    border-radius: 6px;
+  }
+
+  .post > p:has(> img:only-child),
+  .post > p:has(> a:only-child > img:only-child),
+  .post__content > p:has(> img:only-child),
+  .post__content > p:has(> a:only-child > img:only-child) {
+    max-width: 100%;
+    margin-top: 1.25rem;
+  }
+
+  .post figure {
+    width: 100%;
+    margin-top: 1.5rem;
+  }
+
+  .post__header h1 {
+    font-size: 1.55rem;
+  }
+
+  .post .link-mention {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    margin-top: 1.15rem;
+  }
+
+  .post .link-mention__content {
+    grid-row: 2;
+    padding: 0.95rem;
+  }
+
+  .post .link-mention__meta {
+    flex-wrap: wrap;
+    gap: 0.5rem 0.7rem;
+  }
+
+  .post .link-mention__url {
+    flex-basis: 100%;
+  }
+
+  .post .link-mention__media {
+    grid-row: 1;
+    min-height: 7.5rem;
+    aspect-ratio: 16 / 9;
+    border-bottom: 1px solid var(--border);
+    border-left: 0;
+  }
+
+  .post__content details {
+    padding-inline: 0.85rem;
+  }
+
+  .post__content details > summary {
+    margin-inline: -0.85rem;
+    padding-inline: 0.85rem;
+  }
+
+  .post__content details > div {
+    padding-inline: 0;
+  }
+
+  .post-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin-top: 0.72rem;
+  }
+
+  .post-meta-item {
+    padding: 0.58rem 0.62rem;
+  }
+
+  .post-meta-tags {
+    margin-top: 0.68rem;
+  }
+
+  .code-block__header {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  .code-block__meta {
+    flex: 1 1 12rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.28rem;
+  }
+
+  .code-block__title {
+    display: -webkit-box;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .code-copy-button {
+    margin-left: auto;
+  }
+
+  .post pre {
+    padding: 0.82rem 0.85rem 1.08rem;
+  }
+
+  .post__content :where(ul, ol) {
+    padding-left: 1.25rem;
+  }
+
+  .code-block--line-numbers pre code .line {
+    gap: 0.48rem;
+  }
+
+  .code-block--line-numbers pre code .line::before {
+    flex-basis: 2.2rem;
+  }
+
+  .post-related__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .post-reading-progress {
+    top: 3.65rem;
+  }
+
+  .post > :where(
+    h1,
+    h2,
+    h3,
+    h4,
+    p,
+    ul,
+    ol,
+    blockquote,
+    .markdown-alert,
+    .link-mention,
+    .code-block,
+    pre,
+    .table-scroll,
+    figure,
+    .post__header,
+    .post__content,
+    .post-freshness-note,
+    .post-meta-grid,
+    .post-meta-tags,
+    .post-footer
+  ) {
+    max-width: none;
+  }
+
+  .post-adjacent {
+    grid-template-columns: 1fr;
+  }
+
+  .post-adjacent__card--next {
+    text-align: left;
+  }
+
+  .comments-wrap {
+    width: calc(100% - 2rem);
+  }
+}
+
+@media (max-width: 480px) {
+  .post-meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .post-back-to-top {
+    right: max(0.75rem, env(safe-area-inset-right));
+    bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  .post-lightbox {
+    width: calc(100vw - 1rem);
+    max-height: calc(100vh - 1rem);
+  }
+
+  .post-lightbox__frame {
+    min-height: 58vh;
+    padding: 0.5rem;
+  }
+}
+
+/* Let portrait, square and landscape images use different frame whitespace. */
+.post-lightbox[data-aspect="wide"] .post-lightbox__frame {
+  min-height: min(42vh, 28rem);
+  padding: clamp(0.4rem, 1vw, 0.85rem);
+}
+
+.post-lightbox[data-aspect="square"] .post-lightbox__frame {
+  min-height: min(58vh, 36rem);
+  padding: clamp(0.5rem, 1.2vw, 1rem);
+}
+
+.post-lightbox[data-aspect="tall"] .post-lightbox__frame {
+  min-height: min(74vh, 44rem);
+  padding: clamp(0.5rem, 1.2vw, 1rem);
+}
+
+@media (min-width: 761px) and (max-width: 1080px) {
+  .post-related__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-reading-progress__bar,
+  .post-back-to-top {
+    transition: none;
+  }
+
+  .comments-loading__spinner {
+    animation: none;
+  }
+}
+
+/* Article refinements: density, images, lightbox */
+
+/*
+ * Final presentation refinements.
+ * Keep these overrides isolated so the existing component styles remain easy
+ * to compare and roll back through the backup branch created for this work.
+ */
+
+/* Keep the Korean UI readable at desktop widths without an abrupt breakpoint.
+ * Rem-based type, spacing, icons and TOC share one fluid scale; this is not
+ * a browser-zoom override. */
+html {
+  font-size: clamp(93.75%, calc(100% - 0.05vw), 100%);
+}
+
+@media (min-width: 981px) {
+  /* Fixed-pixel desktop dimensions do not follow rem; match their density too. */
+  .site-header__inner {
+    min-height: 52px;
+  }
+
+  .site-layout {
+    padding-top: 1rem;
+  }
+
+  .post {
+    padding: 1.25rem;
+  }
+}
+
+.archive-empty {
+  margin-top: 1rem;
+  border: 1px dashed color-mix(in srgb, var(--border) 86%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--card-bg) 74%, transparent);
+  padding: 1rem;
+  text-align: center;
+}
+
+/* Reference links receive a source icon and a compact source-type badge. */
+.post .reference-link {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.34rem;
+  text-decoration-thickness: 1px;
+}
+
+.post .reference-link__icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--border) 84%, transparent);
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--shadow) 18%, transparent);
+}
+
+.post .reference-link__icon svg,
+.post .reference-link__icon img {
+  width: 0.82rem;
+  height: 0.82rem;
+  max-width: none;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  filter: none;
+  object-fit: contain;
+}
+
+.post .reference-link__icon--brand svg {
+  fill: var(--reference-icon-color, currentColor);
+}
+
+.post .reference-link__icon--generic svg {
+  fill: none;
+  stroke: var(--muted-readable);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.post .reference-link__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.post .reference-link__type {
+  flex: 0 0 auto;
+  border: 1px solid color-mix(in srgb, var(--post-link) 20%, var(--border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent-soft) 44%, transparent);
+  color: var(--muted-readable);
+  font-family: var(--font-ui);
+  font-size: 0.64rem;
+  font-weight: 750;
+  line-height: 1;
+  padding: 0.22rem 0.36rem;
+  text-decoration: none;
+}
+
+/*
+ * Opaque screenshots are unaffected by the background. Transparent diagrams
+ * with dark strokes gain a readable canvas in dark mode.
+ */
+html[data-theme="dark"] .post img:not(.link-mention__favicon):not(.link-mention__preview) {
+  background-color: #fff;
+}
+
+/*
+ * `no-dark-filter` only opts out of the brightness filter. It must keep the
+ * canvas, otherwise transparent diagrams lose their dark text in dark mode.
+ * Only images explicitly drawn for dark backgrounds drop the canvas.
+ */
+html[data-theme="dark"] .post img[data-theme-safe="true"]:not(.light-bg) {
+  background-color: transparent;
+}
+
+.post img.light-bg {
+  background: #fff;
+  padding: clamp(0.35rem, 1.2vw, 0.75rem);
+}
+
+html[data-theme="dark"] .post img.light-bg {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: #fff;
+  filter: none;
+}
+
+/*
+ * The lightbox frame is always dark, so transparent diagrams with dark text
+ * need their own canvas there too. Opaque screenshots are unaffected.
+ */
+.post-lightbox__frame img {
+  background-color: #fff;
+}
+
+/* Explicit light canvases are preserved when a diagram opens in the lightbox. */
+.post-lightbox[data-light-background="true"] .post-lightbox__frame,
+.post-lightbox[data-light-background="true"] .post-lightbox__frame img {
+  background-color: #fff;
+}
+.post-lightbox[data-light-background="true"] .post-lightbox__frame img {
+  filter: none;
+}
+
+.post img.full-width {
+  width: 100%;
+  max-width: 100%;
+}
+
+.post > p:has(img.full-width),
+.post > figure:has(img.full-width),
+.post__content > p:has(img.full-width),
+.post__content > figure:has(img.full-width) {
+  width: 100%;
+  max-width: min(100%, var(--post-content-width));
+}
+
+@media (max-width: 640px) {
+  .post .reference-link__type {
+    font-size: 0.62rem;
+  }
+}
+
+/* Section blocks */
+
+.archive-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1rem;
+}
+
+.archive-hero__actions a {
+  min-height: 2.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid color-mix(in srgb, var(--link) 38%, var(--border));
+  border-radius: 8px;
+  color: var(--link);
+  font-size: 0.78rem;
+  font-weight: 820;
+  padding: 0.55rem 0.72rem;
+  text-decoration: none;
+}
+
+.archive-hero__actions a:hover,
+.archive-hero__actions a:focus-visible {
+  background: var(--surface-hover);
+  color: var(--link-hover);
+}
+
+.home-updated-posts {
+  min-width: 0;
+}
+
+.home-updated-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.home-updated-list .post-card {
+  gap: 0.34rem;
+  padding: 0.66rem 0.74rem;
+}
+
+.home-updated-list .post-card__description,
+.home-updated-list .post-card .badge-group {
+  display: none;
+}
+
+.home-updated-list .post-card__footer {
+  margin-top: 0.1rem;
+}
+
+.about-principles {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0 1rem;
+  padding-left: 1.2rem;
+  color: var(--muted-readable);
+  line-height: 1.65;
+}
+
+@media (max-width: 900px) {
+  .home-updated-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .archive-hero__actions a {
+    flex: 1 1 auto;
+  }
+}
+
+/* Series box */
+
+.post-learning-path__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.post-learning-path__head > span {
+  flex: 0 0 auto;
+  border: 1px solid var(--tag-border);
+  border-radius: 999px;
+  background: var(--tag-bg);
+  color: var(--tag-text);
+  font-size: 0.72rem;
+  font-weight: 850;
+  padding: 0.38rem 0.55rem;
+}
+
+.post-learning-path__nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.72rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.68rem;
+}
+
+.post-learning-path__nav a {
+  min-width: 0;
+  display: grid;
+  gap: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--ink);
+  padding: 0.58rem 0.68rem;
+  text-decoration: none;
+}
+
+.post-learning-path__nav a:hover,
+.post-learning-path__nav a:focus-visible {
+  border-color: color-mix(in srgb, var(--link) 52%, var(--border));
+  background: var(--surface-hover);
+}
+
+.post-learning-path__nav a span {
+  color: var(--muted-readable);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.post-learning-path__nav a strong {
+  overflow: hidden;
+  color: var(--heading);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post-learning-path__next {
+  text-align: right;
+}
+
+@media (max-width: 680px) {
+  .post-learning-path__head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .post-learning-path__nav {
+    grid-template-columns: 1fr;
+  }
+
+  .post-learning-path__next {
+    text-align: left;
+  }
+}
+
+/* Explain that archive adjacency differs from an authored learning path. */
+
+/* Article reading layout and table of contents */
+
+/* Reading layout: keep the article on a stable center axis and place the desktop TOC independently. */
+.post-view,
+.post-view--single,
+html .post-view,
+html .post-view--single {
+  --post-reading-width: 51.5rem;
+  --post-toc-width: 14rem;
+  width: 100%;
+  max-width: none;
+  display: block;
+  margin-inline: auto;
+}
+
+.post-view > .post-column,
+.post-view--single > .post-column,
+.post-view:not(.post-view--single) > .post-column,
+html .post-view > .post-column {
+  position: static;
+  left: auto;
+  width: min(100%, var(--post-reading-width));
+  max-width: var(--post-reading-width);
+  margin-inline: auto;
+}
+
+.post {
+  --post-content-width: 100%;
+  --post-text-width: 100%;
+  --post-image-max: 40rem;
+  width: 100%;
+  padding: 0.55rem 0 0;
+}
+
+.post__header,
+.post__header > .post-meta-grid,
+.post > :where(
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  ul,
+  ol,
+  blockquote,
+  .markdown-alert,
+  .link-mention,
+  .code-block,
+  pre,
+  .table-scroll,
+  .post-freshness-note,
+  figure,
+  .post__content,
+  .post-meta-grid,
+  .post-meta-tags,
+  .post-tested-with,
+  .post-footer
+),
+.post__content > :where(
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  ul,
+  ol,
+  blockquote,
+  .markdown-alert,
+  .link-mention,
+  .code-block,
+  pre,
+  .table-scroll,
+  figure,
+  details
+) {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+/* Prose gets more breathing room, while code remains intentionally denser. */
+.post__content > :where(p, ul, ol, blockquote) {
+  font-size: clamp(0.92rem, 0.91rem + 0.04vw, 0.94rem);
+  line-height: 1.74;
+}
+
+.post__content p {
+  margin-top: 0.88rem;
+}
+
+.post > :where(p, ul, ol, blockquote, .markdown-alert),
+.post__content > :where(p, ul, ol, blockquote, .markdown-alert),
+.post > :where(ul, ol) :where(li),
+.post__content > :where(ul, ol) :where(li) {
+  line-height: 1.74;
+}
+
+.post > h2,
+.post__content h2 {
+  margin-top: clamp(2.05rem, 3.2vw, 2.4rem);
+  margin-bottom: 0.74rem;
+}
+
+.post > h3,
+.post__content h3 {
+  margin-top: clamp(1.7rem, 2.7vw, 2.05rem);
+  margin-bottom: 0.65rem;
+}
+
+.post > h4,
+.post__content h4 {
+  margin-top: clamp(1.58rem, 2.4vw, 1.9rem);
+  margin-bottom: 0.63rem;
+}
+
+.post__content > .code-block,
+.post__content > pre,
+.post .table-scroll,
+.post .link-mention,
+.post figure,
+.post > p:has(> img:only-child),
+.post > p:has(> a:only-child > img:only-child),
+.post__content > p:has(> img:only-child),
+.post__content > p:has(> a:only-child > img:only-child) {
+  width: 100%;
+  max-width: 100%;
+}
+
+.post__content > .code-block,
+.post > .code-block {
+  margin-top: 1.12rem;
+  margin-bottom: 1.3rem;
+}
+
+.post pre,
+.post .code-block pre {
+  line-height: 1.55;
+}
+
+/* Language is metadata, not a heading. Keep the header compact and quiet. */
+.code-block__header {
+  gap: 0.6rem;
+  background: color-mix(in srgb, var(--code-card-header-bg) 74%, var(--code-block-bg));
+  padding: 0.28rem 0.54rem;
+}
+
+.code-block__language {
+  color: color-mix(in srgb, var(--code-language-text) 78%, transparent);
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+.code-copy-button {
+  min-width: 2.85rem;
+  min-height: 2.15rem;
+  border-color: color-mix(in srgb, var(--control-border) 68%, transparent);
+  background: transparent;
+  color: var(--muted-readable);
+  font-size: 0.7rem;
+  font-weight: 650;
+  padding: 0.34rem 0.52rem;
+}
+
+.post img {
+  width: auto;
+  max-width: 100%;
+}
+
+/* Ordinary diagrams do not fill the prose column. Small source images
+ * keep intrinsic width, while all images preserve their aspect ratio.
+ * Explicit {full-width} stays opt-in. The lightbox is outside .post__content. */
+.post__content > :is(
+  p:has(> img:only-child),
+  p:has(> a:only-child > img:only-child),
+  figure:has(img)
+) {
+  width: 100%;
+  max-width: min(100%, var(--post-image-max));
+  margin-inline: auto;
+}
+
+.post__content > p:has(> a:only-child > img:only-child) > a,
+.post__content > figure > a:has(> img:only-child) {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.post__content > p > img:only-child,
+.post__content > p > a:only-child > img:only-child,
+.post__content > figure img {
+  display: block;
+  box-sizing: border-box;
+  width: auto !important;
+  max-width: 100% !important;
+  max-height: none;
+  height: auto !important;
+  margin-inline: auto;
+}
+
+/* Explicitly wide diagrams win over the very specific normal-image
+ * wrapper selector above. The important flag is opt-in, not a global override. */
+.post__content > p:has(img.full-width),
+.post__content > figure:has(img.full-width) {
+  max-width: 100% !important;
+}
+.post__content > p:has(img.full-width) > a:only-child,
+.post__content > figure:has(img.full-width) > a:has(> img) {
+  display: block;
+  width: 100% !important;
+  max-width: 100%;
+}
+.post__content img.full-width {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+/* The normal standalone and linked-image selectors are more specific.
+ * Full-width must win for either structure, even for small source images. */
+.post__content > p > img.full-width:only-child,
+.post__content > p > a:only-child > img.full-width:only-child {
+  width: 100% !important;
+}
+
+.post-footer {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+}
+
+.comments-wrap {
+  width: 100%;
+  max-width: 100%;
+  margin: 1.5rem 0 0;
+  padding-top: 1.05rem;
+}
+
+.comments-wrap__public {
+  overflow: hidden;
+  padding: 0;
+}
+
+.comments-wrap__public .utterances {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+}
+
+.post-toc__title {
+  font-weight: 760;
+}
+
+/* Compact TOC is the fallback when all three desktop rails do not fit. */
+.post-view > .post-toc-mobile,
+html .post-view > .post-toc-mobile {
+  display: block;
+  width: min(100%, var(--post-reading-width));
+  margin: 0 auto 1rem;
+}
+
+.post-toc,
+html .post-toc {
+  display: none;
+}
+
+/*
+ * Wide desktop shell keeps the article centered while navigation and the TOC
+ * occupy their shared rails.
+ */
+@media (min-width: 1480px) {
+  .site-layout--wide .post-view:not(.post-view--single),
+  html .site-layout--wide .post-view:not(.post-view--single) {
+    display: block;
+  }
+
+  .site-layout--wide .post-view:not(.post-view--single) > .post-column {
+    position: relative;
+    left: -8.625rem;
+    width: min(100%, var(--post-reading-width));
+    max-width: var(--post-reading-width);
+    margin-inline: auto;
+  }
+
+  html .site-layout--wide .post-view:not(.post-view--single) > .post-column {
+    left: -2.625rem;
+  }
+
+  .site-layout--wide .post-view:not(.post-view--single) > .post-toc,
+  html .site-layout--wide .post-view:not(.post-view--single) > .post-toc {
+    display: block;
+    position: fixed;
+    top: 5.15rem;
+    right: max(1.5rem, calc((100vw - 1760px) / 2 + 1rem));
+    z-index: 24;
+    width: var(--post-toc-width);
+    max-height: calc(100vh - 6.15rem);
+    margin: 0;
+    padding: 0.35rem 0 0.2rem 0.35rem;
+  }
+
+  .site-layout--wide .post-view:not(.post-view--single) > .post-toc-mobile,
+  html .site-layout--wide .post-view:not(.post-view--single) > .post-toc-mobile {
+    display: none;
+  }
+}
+
+/* A little more room for long section titles when the right rail can afford it. */
+@media (min-width: 1700px) {
+  .site-layout--wide .post-view:not(.post-view--single) {
+    --post-toc-width: 15.5rem;
+  }
+}
+
+/* A collapsed left navigation leaves enough room for the right TOC from normal desktop widths. */
+@media (min-width: 1280px) and (max-width: 1479px) {
+  html .site-layout--wide .post-view:not(.post-view--single) {
+    display: block;
+  }
+
+  html .site-layout--wide .post-view:not(.post-view--single) > .post-column {
+    position: relative;
+    left: -2.625rem;
+    width: min(100%, var(--post-reading-width));
+    max-width: var(--post-reading-width);
+    margin-inline: auto;
+  }
+
+  html .site-layout--wide .post-view:not(.post-view--single) > .post-toc {
+    display: block;
+    position: fixed;
+    top: 5.15rem;
+    right: 1.5rem;
+    z-index: 24;
+    width: var(--post-toc-width);
+    max-height: calc(100vh - 6.15rem);
+    margin: 0;
+    padding: 0.35rem 0 0.2rem 0.35rem;
+  }
+
+  html .site-layout--wide .post-view:not(.post-view--single) > .post-toc-mobile {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .post {
+    padding: 0.45rem 0 0;
+  }
+
+  .post__content > :where(p, ul, ol, blockquote) {
+    font-size: 0.98rem;
+    line-height: 1.74;
+  }
+
+  .post > :where(p, ul, ol, blockquote, .markdown-alert),
+  .post__content > :where(p, ul, ol, blockquote, .markdown-alert),
+  .post > :where(ul, ol) :where(li),
+  .post__content > :where(ul, ol) :where(li) {
+    line-height: 1.74;
+  }
+
+  .post__content p {
+    margin-top: 0.88rem;
+  }
+
+  .post__content > .code-block,
+  .post > .code-block {
+    margin-top: 1.08rem;
+    margin-bottom: 1.24rem;
+  }
+
+  .code-block__header {
+    padding: 0.3rem 0.5rem;
+  }
+
+}
+
+/* Preserve mobile/tablet legibility without undoing the desktop 90% density. */
+@media (min-width: 761px) and (max-width: 980px) {
+  .post__content > :where(p, ul, ol, blockquote) {
+    font-size: 0.98rem;
+  }
+}
+
+/* Explicit reading resume; no automatic scroll or global settings. */
+
+/* Only code blocks longer than 20 lines are initially collapsed. */
+.code-block--collapsible {
+  position: relative;
+}
+
+.code-block--collapsible.is-collapsed pre {
+  max-height: 20rem;
+  overflow-y: hidden;
+}
+.code-block--collapsible.is-collapsed::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 2.4rem;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--code-block-bg));
+}
+.code-block__actions {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: auto;
+}
+
+.code-block__actions .code-copy-button {
+  margin-left: 0;
+}
+.code-block__expand {
+  min-height: 2.15rem;
+  border: 1px solid var(--control-border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--code-copy-text);
+  font-size: 0.7rem;
+  font-weight: 650;
+  padding: 0.34rem 0.5rem;
+  cursor: pointer;
+}
+.code-block__expand:hover,
+.code-block__expand:focus-visible {
+  background: var(--surface-hover);
+  color: var(--link-hover);
+}
+@media print {
+  .code-block--collapsible.is-collapsed pre {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .code-block--collapsible.is-collapsed::after,
+  .code-block__expand {
+    display: none;
+  }
+}
+
+/* V2: lightweight article actions and session-only reading focus. */
+.post-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.65rem;
+  margin-top: 0.7rem;
+}
+.post-quick-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  min-height: 2.25rem;
+  padding: 0.3rem 0.18rem;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted-readable);
+  font-size: 0.78rem;
+  font-weight: 680;
+  cursor: pointer;
+}
+.post-quick-actions button[hidden] { display: none; }
+.post-quick-actions button svg { width: 0.94rem; height: 0.94rem; }
+.post-quick-actions button:hover,
+.post-quick-actions button:focus-visible,
+.post-quick-actions button[aria-pressed="true"] { color: var(--link-hover); }
+.post-quick-actions button:focus-visible {
+  outline: 2px solid var(--post-link-focus);
+  outline-offset: 2px;
+}
+@media print { .post-quick-actions { display: none; } }
