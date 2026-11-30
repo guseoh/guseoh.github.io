@@ -114,7 +114,7 @@
 
 .post .post__content :is(p, li, blockquote, th, td) :is(strong, b) {
   color: var(--article-strong-color);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 .post .post__content :is(h2, h3) {
@@ -130,7 +130,7 @@
   color: var(--code-inline-text);
   font-family: var(--font-mono);
   font-size: 0.94em;
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   font-feature-settings: "calt" 1, "liga" 1;
   padding: 0.04em 0.27em;
 }
@@ -211,7 +211,7 @@
   padding: 7px 9px;
   background: var(--table-head-bg);
   color: var(--heading);
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
   line-height: 1.3;
 }
 
@@ -256,7 +256,7 @@
   margin-top: 0.4011rem;
   color: var(--muted-readable);
   font-size: 0.82em;
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   line-height: 1.45;
   text-align: center;
 }
@@ -279,7 +279,7 @@
   gap: 0.4202rem;
   line-height: 1.5;
   font-size: 0.93em;
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
 }
 
 .post .post__content .markdown-alert p:not(.markdown-alert-title) {

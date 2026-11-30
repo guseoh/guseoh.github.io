@@ -11,22 +11,44 @@
   --text-xl: 1.5rem;      /* 24px: h2 */
   --text-2xl: 1.875rem;   /* 30px: page titles */
   --text-3xl: 2.625rem;   /* 42px: home headline */
-  /* Two content widths: lists and pages use --container, article text uses --measure. */
-  --container: 1240px;
+  /* Layout: one container for the header, every page and the article grid.
+   * --gutter is the minimum space between the container and the viewport edge.
+   * Breakpoints (media queries cannot read custom properties, keep in sync):
+   *   1360px  article: three columns [panel | body | contents]
+   *   1200px  article: two columns [body | contents], panel becomes a drawer
+   *    980px  site shell switches to the compact header */
+  --container-max: 1600px;
+  --gutter: clamp(1.5rem, 4vw, 4rem);
+  /* Percent resolves where it is used: always on a full-width block, so the
+   * scrollbar is excluded and the header and page edges match exactly. */
+  --container: min(var(--container-max), 100% - 2 * var(--gutter));
   --measure: 46rem;
+  /* Page title block shared by every list/archive page. */
+  --page-top: 2.5rem;
+  --page-title-size: var(--text-2xl);
+  /* Font weights: four steps only. */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
   color-scheme: light;
   --font-ui: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-heading: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-prose: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-size-body: 0.955rem;
-  --line-height-ui: 1.68;
+  --font-size-body: 1rem;
+  --line-height-ui: 1.6;
   --line-height-prose: 1.8;
-  --line-height-heading: 1.22;
-  --space-1: 0.2388rem;
-  --space-2: 0.4775rem;
-  --space-3: 0.7162rem;
-  --space-4: 0.955rem;
-  --space-6: 1.4325rem;
+  --line-height-heading: 1.3;
+  /* Spacing: 4px steps. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
   --radius-control: 0.5253rem;
   --radius-surface: 0.7162rem;
   /* Hangul is missing from the code fonts; let it fall back to Pretendard instead of a full-width system font. */

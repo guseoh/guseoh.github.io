@@ -72,7 +72,7 @@ html[data-theme="dark"] .post {
 }
 
 .post-toc__item.depth-2 a {
-  font-weight: 650;
+  font-weight: var(--weight-semibold);
 }
 
 .post-toc__item.depth-3 {
@@ -95,7 +95,7 @@ html[data-theme="dark"] .post {
 .post-toc__item.depth-3 a {
   color: var(--muted-readable);
   font-size: 0.75rem;
-  font-weight: 560;
+  font-weight: var(--weight-medium);
   line-height: 1.55;
 }
 
@@ -104,7 +104,7 @@ html[data-theme="dark"] .post {
   border-left-color: var(--accent);
   background: color-mix(in srgb, var(--accent-soft) 32%, transparent);
   color: var(--heading);
-  font-weight: 740;
+  font-weight: var(--weight-bold);
 }
 
 .post-toc__item a:focus-visible,
@@ -195,7 +195,7 @@ html[data-theme="dark"] .post {
 .post-breadcrumb li + li::before { content: "/"; color: var(--muted); margin-right: 0.4298rem; }
 .post-breadcrumb a { color: var(--link); text-decoration: none; }
 .post-breadcrumb a:is(:hover, :focus-visible) { text-decoration: underline; }
-.post-breadcrumb [aria-current="page"] { font-weight: 700; overflow-wrap: anywhere; }
+.post-breadcrumb [aria-current="page"] { font-weight: var(--weight-bold); overflow-wrap: anywhere; }
 .post-search-hit { scroll-margin-top: 5.73rem; outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 3px; }
 .search-result__jump { display: inline-block; margin-top: 0.2865rem; color: var(--link); font-size: 0.75rem; }
 @media (max-width: 480px) { .post-breadcrumb ol { row-gap: 0.4445rem; } }
@@ -230,7 +230,7 @@ html[data-theme="dark"] .post {
 .post .post__content .table-scroll thead th {
   font-size: 0.9em;
   letter-spacing: -0.012em;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 .post .post__content .table-scroll tbody tr:nth-child(even) td {
   background: color-mix(in srgb, var(--surface-2) 24%, transparent);
@@ -269,7 +269,7 @@ html[data-theme="dark"] .post {
   color: var(--heading);
   font-size: 0.75rem;
   line-height: 1.25;
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   pointer-events: none;
   white-space: nowrap;
   box-shadow: 0 4px 14px -10px var(--shadow);

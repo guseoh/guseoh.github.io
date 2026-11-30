@@ -27,14 +27,14 @@
   border: 0;
   color: var(--accent-strong);
   font-size: var(--text-sm);
-  font-weight: 800;
+  font-weight: var(--weight-bold);
   line-height: 1.4;
   padding: 0;
 }
 
 .post-brief__title span {
   color: var(--muted);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
 }
 
 .post-summary ul {
@@ -71,7 +71,7 @@
 .post-verified dt {
   background: var(--surface-2);
   color: var(--muted-readable);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 .post-verified dd {
@@ -85,7 +85,7 @@
   border-radius: 4px;
   color: var(--link);
   font-size: 0.8em;
-  font-weight: 700;
+  font-weight: var(--weight-bold);
   padding: 0 0.2em;
   text-decoration: none;
 }

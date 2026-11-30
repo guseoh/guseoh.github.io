@@ -10,6 +10,9 @@ html {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
+  /* Reserve the scrollbar track on short pages too, so the header and page
+   * edges do not shift sideways when moving between short and long pages. */
+  scrollbar-gutter: stable;
   scroll-behavior: smooth;
   text-size-adjust: 100%;
 }
@@ -93,7 +96,7 @@ h4 {
   margin: 0;
   color: var(--heading);
   font-family: var(--font-heading);
-  font-weight: 750;
+  font-weight: var(--weight-bold);
   line-height: var(--line-height-heading);
   letter-spacing: 0;
 }
@@ -105,7 +108,7 @@ p {
 strong,
 b {
   color: var(--strong-text);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 ul,
