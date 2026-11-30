@@ -118,24 +118,18 @@ const currentTag = currentPath.startsWith("/tags/") ? currentPath.split("/")[2] 
     <meta name="twitter:image:alt" content={ogAltText} />
     <title>{title}</title>
     <script is:inline>
+      // Runs before first paint so the page never flashes the wrong theme.
       (() => {
-        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-        const themeModes = ["light", "dark", "system", "planner"];
         let stored = null;
-
         try {
           stored = localStorage.getItem("theme");
         } catch {
         }
-
-        const mode = themeModes.includes(stored) ? stored : "system";
-        const theme = mode === "planner"
-          ? "dark"
-          : mode === "system"
-            ? (systemDark ? "dark" : "light")
-            : mode;
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const theme = stored === "light" || stored === "dark"
+          ? stored
+          : stored === "planner" || systemDark ? "dark" : "light";
         document.documentElement.setAttribute("data-theme", theme);
-        document.documentElement.setAttribute("data-theme-mode", mode);
         document.documentElement.style.colorScheme = theme;
       })();
     </script>

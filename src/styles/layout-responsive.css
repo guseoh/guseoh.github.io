@@ -24,14 +24,6 @@
     font-size: 0.82rem;
   }
 
-  .theme-toggle {
-    min-width: 2.2rem;
-  }
-
-  .theme-toggle__label {
-    display: none;
-  }
-
   .site-layout,
   .site-layout--wide:not(.site-layout--minimal),
   html.left-sidebar-collapsed .site-layout:not(.site-layout--minimal),
