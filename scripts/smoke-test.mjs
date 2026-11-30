@@ -39,10 +39,11 @@ const publishedPosts = renderablePosts
   });
 const draftPosts = localPosts.filter((post) => post.draft);
 
-// Check every renderable article in addition to the index routes. The explicit
-// SMOKE_PATHS override still supports targeted checks when needed.
+// Check every published article in addition to the index routes. Drafts and
+// ui-preview fixtures exist only on the dev server. The explicit SMOKE_PATHS
+// override still supports targeted checks when needed.
 const paths = configuredPaths ?? [
-  ...new Set([...DEFAULT_PATHS, ...renderablePosts.map((post) => post.path)])
+  ...new Set([...DEFAULT_PATHS, ...publishedPosts.map((post) => post.path)])
 ];
 
 for (const checkPath of paths) {
