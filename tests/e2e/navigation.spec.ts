@@ -113,14 +113,14 @@ test("목록 보기(리스트/카드)는 선택이 저장되어 다른 목록에
   await expect(page.getByRole("button", { name: "카드로 보기" })).toHaveAttribute("aria-pressed", "true");
 });
 
-test("홈 주제 칩은 해당 주제의 글만 보여 주고 전체 보기 링크를 바꾼다", async ({ page }) => {
+test("홈 카테고리 칩은 해당 카테고리의 글만 보여 주고 전체 보기 링크를 바꾼다", async ({ page }) => {
   await page.goto("/");
-  const chips = page.getByRole("group", { name: "주제로 거르기" });
+  const chips = page.getByRole("group", { name: "카테고리로 거르기" });
   await chips.getByRole("button", { name: /^JPA/ }).click();
   const visible = page.locator("#home-latest-post-list > li:not([hidden])");
   await expect(visible).toHaveCount(2);
   for (const item of await visible.all()) await expect(item).toHaveAttribute("data-topic", "jpa");
   await expect(page.locator("[data-home-all-link]")).toHaveAttribute("href", "/categories/jpa/");
-  await chips.getByRole("button", { name: "전체" }).click();
+  await chips.getByRole("button", { name: /^전체/ }).click();
   await expect(visible).toHaveCount(6);
 });

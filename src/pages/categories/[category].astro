@@ -33,10 +33,14 @@ const categorySummary = buildCategorySummary(allPosts);
 <BaseLayout title={`devjune.dev | ${categoryName}`} description={`${categoryName} 카테고리 글 목록 - ${SITE_DESCRIPTION}`}>
   <section class="hero">
     <h1>{categoryName}</h1>
-    <p>{posts.length > 0 ? `${posts.length}개의 게시글이 이 카테고리에 연결되어 있습니다.` : "이 카테고리에는 아직 공개된 글이 없습니다."}</p>
+    <p>{posts.length > 0 ? `${categoryName} 카테고리의 글 ${posts.length}편을 최신순으로 보여줍니다.` : "이 카테고리에는 아직 공개된 글이 없습니다."}</p>
   </section>
 
   <nav class="archive-filter-list" aria-label="카테고리 선택">
+    <a class="archive-filter-pill" href="/blog/">
+      <span>전체</span>
+      <strong>{allPosts.length}</strong>
+    </a>
     {categorySummary.map(({ slug, name, count }) => (
       <a class:list={["archive-filter-pill", categorySlug === slug && "is-active"]} href={`/categories/${slug}/`} aria-current={categorySlug === slug ? "page" : undefined}>
         <CategoryIcon category={name} />

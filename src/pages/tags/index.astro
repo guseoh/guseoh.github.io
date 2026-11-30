@@ -14,16 +14,12 @@ const tagSummary = buildTagSummary(posts);
     <p>글에 쓰인 모든 태그 {tagSummary.length}개입니다. 많이 쓰인 순서로 보여줍니다.</p>
   </section>
 
-  <section class="card tag-type-card" aria-label="전체 태그">
-    <ul class="archive-pill-list">
-      {tagSummary.map(({ tag, name, count }) => (
-        <li class="category-card-row">
-          <a class="badge badge--topic badge--topic-tag" href={`/tags/${tag}/`}>
-            <span>#{name}</span>
-            <strong>{count}</strong>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
+  <nav class="archive-filter-list" aria-label="전체 태그">
+    {tagSummary.map(({ tag, name, count }) => (
+      <a class="archive-filter-pill" href={`/tags/${tag}/`}>
+        <span>#{name}</span>
+        <strong>{count}</strong>
+      </a>
+    ))}
+  </nav>
 </BaseLayout>

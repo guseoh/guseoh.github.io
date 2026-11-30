@@ -185,34 +185,37 @@ function renderSearch(posts: SearchIndexItem[], navigationGroups: NavigationGrou
   list.removeAttribute("aria-busy");
   empty.hidden = filtered.length > 0;
   meta.hidden = false;
-  meta.textContent = group ? `${group.title} 그룹 · 총 ${filtered.length}개 결과` : `총 ${filtered.length}개 결과`;
+  meta.textContent = group ? `${group.title} 그룹 · 검색 결과 ${filtered.length}편` : `검색 결과 ${filtered.length}편`;
 
   if (status) {
     status.textContent = query || category || tag || group
-      ? `검색 조건에 맞는 글 ${filtered.length}개를 찾았습니다.`
-      : `전체 ${posts.length}개의 글을 검색할 수 있습니다.`;
+      ? `검색 조건에 맞는 글 ${filtered.length}편을 찾았습니다.`
+      : `전체 글 ${posts.length}편을 검색할 수 있습니다.`;
   }
 
   updateUrl(activeGroup);
 }
 
+// Same markup as PostCard's list row (.post-item), so search results share
+// the list styles, the tag chips and the date format with every other list.
 function renderPost(post: SearchIndexItem, reasons: string[], query: string) {
   const item = document.createElement("li");
   const article = document.createElement("article");
-  article.className = "card post-card";
+  article.className = "post-item";
   article.dataset.postSlug = post.slug;
 
-  const header = document.createElement("header");
-  header.className = "post-card__header";
+  const body = document.createElement("div");
+  body.className = "post-item__body";
+
   const heading = document.createElement("h2");
+  heading.className = "post-item__title";
   const link = document.createElement("a");
   link.href = getSearchTargetUrl(post, query);
   appendHighlightedText(link, post.title, query);
   heading.append(link);
-  header.append(heading);
 
   const description = document.createElement("p");
-  description.className = "post-card__description";
+  description.className = "post-item__description";
   const snippet = getSearchSnippet(post, query);
   description.dataset.searchSnippetSource = snippet.source;
   if (snippet.source !== "description") {
@@ -231,30 +234,35 @@ function renderPost(post: SearchIndexItem, reasons: string[], query: string) {
     description.append(" ", jump);
   }
 
-  const footer = document.createElement("div");
-  footer.className = "post-card__footer";
-  const metaGroup = document.createElement("div");
-  metaGroup.className = "post-card__meta";
+  const meta = document.createElement("p");
+  meta.className = "post-item__meta";
   const publishedDate = new Date(post.date);
-  const updatedDate = post.updated ? new Date(post.updated) : undefined;
-  const displayDate = updatedDate && updatedDate.valueOf() > publishedDate.valueOf() ? updatedDate : publishedDate;
-  metaGroup.append(textSpan(displayDate === updatedDate ? "수정" : "작성"));
   const time = document.createElement("time");
-  time.dateTime = displayDate.toISOString();
-  time.textContent = formatPostDate(displayDate);
-  metaGroup.append(time, separator(), textSpan(post.readingTime));
-
-  const badges = document.createElement("div");
-  badges.className = "badge-group";
+  time.dateTime = publishedDate.toISOString();
+  time.textContent = formatPostDate(publishedDate);
   const categorySlug = normalizeCategory(post.category);
-  badges.append(createBadge(`/categories/${categorySlug}/`, post.category, "badge badge--category"));
-  const uniqueTags = post.tags.filter((tag) => resolveTagSlug(tag) !== categorySlug);
-  for (const tag of uniqueTags.slice(0, 4)) {
-    badges.append(createBadge(getTagHref(tag), `#${formatTagName(tag)}`, "badge badge--tag"));
-  }
-  footer.append(metaGroup, badges);
+  const categoryLink = document.createElement("a");
+  categoryLink.href = `/categories/${categorySlug}/`;
+  categoryLink.textContent = post.category;
+  meta.append(time, separator(), textSpan(post.readingTime), separator(), categoryLink);
 
-  article.append(header, description, footer);
+  body.append(heading, description, meta);
+
+  const uniqueTags = post.tags.filter((tag) => resolveTagSlug(tag) !== categorySlug);
+  if (uniqueTags.length > 0) {
+    const tagList = document.createElement("ul");
+    tagList.className = "post-item__tags";
+    tagList.setAttribute("aria-label", "태그");
+    for (const tag of uniqueTags.slice(0, 3)) {
+      const tagItem = document.createElement("li");
+      const tagLink = document.createElement("a");
+      tagLink.href = getTagHref(tag);
+      tagLink.textContent = `#${formatTagName(tag)}`;
+      tagItem.append(tagLink);
+      tagList.append(tagItem);
+    }
+    body.append(tagList);
+  }
 
   if (reasons.length > 0) {
     const reasonList = document.createElement("ul");
@@ -265,9 +273,10 @@ function renderPost(post: SearchIndexItem, reasons: string[], query: string) {
       reasonItem.textContent = reason;
       reasonList.append(reasonItem);
     }
-    article.append(reasonList);
+    body.append(reasonList);
   }
 
+  article.append(body);
   item.append(article);
   return item;
 }
@@ -298,14 +307,6 @@ function appendHighlightedText(parent: HTMLElement, text: string, query: string)
     parent.append(mark);
     position = index + normalizedQuery.length;
   }
-}
-
-function createBadge(href: string, label: string, className: string) {
-  const badge = document.createElement("a");
-  badge.className = className;
-  badge.href = href;
-  badge.textContent = label;
-  return badge;
 }
 
 function textSpan(value: string) {

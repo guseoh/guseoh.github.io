@@ -2,6 +2,7 @@
 // Home: a short introduction, the latest posts, then series and topics.
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PostCard from "../components/PostCard.astro";
+import CategoryIcon from "../components/CategoryIcon.astro";
 import PostViewToggle from "../components/PostViewToggle.astro";
 import { SITE } from "../config/site";
 import { getPublishedPostsSorted } from "../utils/content/posts";
@@ -53,10 +54,10 @@ const structuredData = {
         <PostViewToggle />
       </div>
     </div>
-    <div class="topic-chips" role="group" aria-label="주제로 거르기" data-topic-chips hidden>
-      <button type="button" aria-pressed="true" data-topic-filter="" data-count={posts.length}>전체</button>
+    <div class="topic-chips" role="group" aria-label="카테고리로 거르기" data-topic-chips hidden>
+      <button type="button" aria-pressed="true" data-topic-filter="" data-count={posts.length}>전체<span>{posts.length}</span></button>
       {topics.map(({ slug, name, count }) => (
-        <button type="button" aria-pressed="false" data-topic-filter={slug} data-name={name} data-count={count}>{name}<span>{count}</span></button>
+        <button type="button" aria-pressed="false" data-topic-filter={slug} data-name={name} data-count={count}><CategoryIcon category={name} />{name}<span>{count}</span></button>
       ))}
     </div>
     <ul id="home-latest-post-list" class="post-list post-collection" data-default-view="card" data-post-list data-limit={HOME_POST_LIMIT}>
@@ -88,7 +89,7 @@ const structuredData = {
 
     <section class="home-block" aria-labelledby="home-topics-title">
       <div class="home-block__head">
-        <h2 id="home-topics-title">주제</h2>
+        <h2 id="home-topics-title">카테고리</h2>
         <a href="/categories/">전체 보기 <span aria-hidden="true">→</span></a>
       </div>
       <ul class="home-index">
