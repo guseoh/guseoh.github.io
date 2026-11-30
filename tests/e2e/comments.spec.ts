@@ -8,7 +8,7 @@ test("댓글 외부 스크립트가 차단되면 GitHub 대체 경로를 안내�
   await comments.scrollIntoViewIfNeeded();
   await expect(comments.locator("[data-comments-fallback]")).toBeVisible();
   await expect(comments.locator("[data-comments-loading]")).toBeHidden();
-  await expect(comments.locator("#utterances-comments")).not.toHaveAttribute("aria-busy", "true");
+  await expect(comments.locator("#post-comments")).not.toHaveAttribute("aria-busy", "true");
   await expect(comments.getByRole("link", { name: "GitHub에서 확인하기" })).toBeVisible();
 });
 
@@ -30,7 +30,7 @@ test("댓글 iframe이 도착하지 않으면 10초 뒤 로딩 표시를 GitHub 
   await page.waitForTimeout(3_000);
   await expect(comments.locator("[data-comments-fallback]")).toBeVisible();
   await expect(comments.locator("[data-comments-loading]")).toBeHidden();
-  await expect(comments.locator("#utterances-comments")).not.toHaveAttribute("aria-busy", "true");
+  await expect(comments.locator("#post-comments")).not.toHaveAttribute("aria-busy", "true");
   await expect(comments.getByRole("link", { name: "GitHub에서 확인하기" })).toBeVisible();
 });
 
@@ -54,7 +54,7 @@ test("댓글 서비스가 차단된 뒤 수동 재시도로 로딩을 복구할 
   await expect.poll(() => attempts).toBe(2);
   await expect(comments.locator("[data-comments-fallback]")).toBeHidden();
   await expect(comments.locator("[data-comments-loading]")).toBeVisible();
-  await expect(comments.locator("#utterances-comments")).toHaveAttribute("aria-busy", "true");
+  await expect(comments.locator("#post-comments")).toHaveAttribute("aria-busy", "true");
   await expect(comments.getByRole("link", { name: "GitHub에서 확인하기", includeHidden: true }))
     .toHaveAttribute("rel", /noopener/);
 });

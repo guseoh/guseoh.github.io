@@ -1,4 +1,8 @@
 ---
+// Comments load lazily near the end of the article. giscus (GitHub Discussions)
+// is used once SITE.comments.giscus.categoryId is set; until then the existing
+// Utterances (GitHub Issues) setup keeps working. Both are keyed by the same
+// commentKey, so a post keeps one comment thread per provider.
 import { SITE } from "../config/site";
 
 interface Props {
@@ -7,15 +11,30 @@ interface Props {
 }
 
 const { commentKey = "pathname", postUrl = "" } = Astro.props as Props;
-const commentsIssueUrl = new URL(`${SITE.repositoryUrl}/issues`);
-commentsIssueUrl.searchParams.set("q", commentKey);
+const giscus = SITE.comments.giscus;
+const provider = giscus.repoId && giscus.categoryId ? "giscus" : "utterances";
+const threadsUrl = provider === "giscus"
+  ? new URL(`${SITE.repositoryUrl}/discussions`)
+  : new URL(`${SITE.repositoryUrl}/issues`);
+threadsUrl.searchParams.set(provider === "giscus" ? "discussions_q" : "q", commentKey);
 ---
 
-<section class="comments-wrap" aria-label="Comment section" data-comment-repository={SITE.commentRepository} data-comment-key={commentKey} data-comment-issue-url={commentsIssueUrl.toString()} data-post-url={postUrl}>
+<section
+  class="comments-wrap"
+  aria-label="댓글"
+  data-comment-provider={provider}
+  data-comment-repository={SITE.commentRepository}
+  data-comment-key={commentKey}
+  data-comment-issue-url={threadsUrl.toString()}
+  data-post-url={postUrl}
+  data-giscus-repo-id={giscus.repoId}
+  data-giscus-category={giscus.category}
+  data-giscus-category-id={giscus.categoryId}
+>
   <h2 class="comments-wrap__title">댓글</h2>
   <p class="comments-wrap__description">댓글을 작성하려면 GitHub 로그인이 필요합니다.</p>
 
-  <div id="utterances-comments" class="comments-wrap__public" aria-busy="true">
+  <div id="post-comments" class="comments-wrap__public" aria-busy="true">
     <div class="comments-loading" data-comments-loading role="status" aria-live="polite">
       <span class="comments-loading__spinner" aria-hidden="true"></span>
       <span>댓글을 불러오는 중입니다.</span>
@@ -25,7 +44,7 @@ commentsIssueUrl.searchParams.set("q", commentKey);
       <p>네트워크 연결이나 콘텐츠 차단 설정으로 댓글 서비스가 응답하지 않을 수 있습니다. GitHub에서 직접 확인하거나 다시 시도해 주세요.</p>
       <div class="comments-fallback__actions">
         <button type="button" data-comments-retry>다시 시도</button>
-        <a href={commentsIssueUrl.toString()} target="_blank" rel="noopener noreferrer">GitHub에서 확인하기</a>
+        <a href={threadsUrl.toString()} target="_blank" rel="noopener noreferrer">GitHub에서 확인하기</a>
       </div>
     </div>
   </div>
@@ -33,21 +52,58 @@ commentsIssueUrl.searchParams.set("q", commentKey);
   <script>
     // @ts-nocheck -- DOM enhancement kept as plain JavaScript.
     (() => {
-      const target = document.getElementById("utterances-comments");
-      if (!target) return;
-      if (target.dataset.commentsInitialized === "true") return;
+      const target = document.getElementById("post-comments");
+      const wrapper = target?.closest("[data-comment-key]");
+      if (!target || !wrapper || target.dataset.commentsInitialized === "true") return;
       target.dataset.commentsInitialized = "true";
+
+      const provider = wrapper.dataset.commentProvider === "giscus" ? "giscus" : "utterances";
+      const config = provider === "giscus"
+        ? {
+          src: "https://giscus.app/client.js",
+          origin: "https://giscus.app",
+          frameSelector: "iframe.giscus-frame",
+          theme: () => (isDark() ? "dark" : "light"),
+          attributes: () => ({
+            "data-repo": wrapper.dataset.commentRepository,
+            "data-repo-id": wrapper.dataset.giscusRepoId,
+            "data-category": wrapper.dataset.giscusCategory,
+            "data-category-id": wrapper.dataset.giscusCategoryId,
+            "data-mapping": "specific",
+            "data-term": wrapper.dataset.commentKey,
+            "data-strict": "1",
+            "data-reactions-enabled": "1",
+            "data-emit-metadata": "0",
+            "data-input-position": "top",
+            "data-lang": "ko",
+            "data-theme": config.theme()
+          }),
+          themeMessage: (theme) => ({ giscus: { setConfig: { theme } } })
+        }
+        : {
+          src: "https://utteranc.es/client.js",
+          origin: "https://utteranc.es",
+          frameSelector: "iframe.utterances-frame",
+          theme: () => (isDark() ? "github-dark" : "github-light"),
+          attributes: () => ({
+            repo: wrapper.dataset.commentRepository,
+            "issue-term": wrapper.dataset.commentKey,
+            label: "comment",
+            theme: config.theme()
+          }),
+          themeMessage: (theme) => ({ type: "set-theme", theme })
+        };
 
       const loading = target.querySelector("[data-comments-loading]");
       const fallback = target.querySelector("[data-comments-fallback]");
       const retryButton = target.querySelector("[data-comments-retry]");
-      const wrapper = target.closest("[data-comment-key]");
-      const repository = wrapper?.dataset.commentRepository || "guseoh/guseoh.github.io";
-      const commentKey = wrapper?.dataset.commentKey || "pathname";
       let frameObserver;
-      let themeObserver;
       let timeoutId = 0;
       let activeScript = null;
+
+      function isDark() {
+        return document.documentElement.getAttribute("data-theme") === "dark";
+      }
 
       const showFallback = () => {
         if (target.classList.contains("is-ready")) return;
@@ -55,17 +111,12 @@ commentsIssueUrl.searchParams.set("q", commentKey);
         if (loading instanceof HTMLElement) loading.hidden = true;
         target.removeAttribute("aria-busy");
         frameObserver?.disconnect();
-        themeObserver?.disconnect();
         window.clearTimeout(timeoutId);
       };
 
       const finishLoading = () => {
-        if (loading instanceof HTMLElement) {
-          loading.hidden = true;
-        }
-        if (fallback instanceof HTMLElement) {
-          fallback.hidden = true;
-        }
+        if (loading instanceof HTMLElement) loading.hidden = true;
+        if (fallback instanceof HTMLElement) fallback.hidden = true;
         target.classList.add("is-ready");
         target.removeAttribute("aria-busy");
         frameObserver?.disconnect();
@@ -73,36 +124,19 @@ commentsIssueUrl.searchParams.set("q", commentKey);
       };
 
       const watchFrame = () => {
-        const iframe = target.querySelector("iframe.utterances-frame");
-        if (!(iframe instanceof HTMLIFrameElement)) return;
-        if (iframe.dataset.commentsLoadWatched === "true") return;
-
+        const iframe = target.querySelector(config.frameSelector);
+        if (!(iframe instanceof HTMLIFrameElement) || iframe.dataset.commentsLoadWatched === "true") return;
         iframe.dataset.commentsLoadWatched = "true";
         iframe.addEventListener("load", finishLoading, { once: true });
       };
 
-      frameObserver = new MutationObserver(watchFrame);
-      frameObserver.observe(target, { childList: true, subtree: true });
-      watchFrame();
-
-      const getUtterancesTheme = () =>
-        document.documentElement.getAttribute("data-theme") === "dark" ? "github-dark" : "github-light";
-
       const syncTheme = () => {
-        const iframe = target.querySelector("iframe.utterances-frame");
+        const iframe = target.querySelector(config.frameSelector);
         if (!(iframe instanceof HTMLIFrameElement) || !iframe.contentWindow) return;
-
-        iframe.contentWindow.postMessage(
-          { type: "set-theme", theme: getUtterancesTheme() },
-          "https://utteranc.es"
-        );
+        iframe.contentWindow.postMessage(config.themeMessage(config.theme()), config.origin);
       };
 
-      themeObserver = new MutationObserver(syncTheme);
-      themeObserver.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ["data-theme"]
-      });
+      window.addEventListener("themechange", syncTheme);
 
       const loadComments = () => {
         if (target.dataset.loaded === "true") return;
@@ -110,55 +144,41 @@ commentsIssueUrl.searchParams.set("q", commentKey);
         if (loading instanceof HTMLElement) loading.hidden = false;
         if (fallback instanceof HTMLElement) fallback.hidden = true;
         target.setAttribute("aria-busy", "true");
-        frameObserver?.observe(target, { childList: true, subtree: true });
-        themeObserver?.observe(document.documentElement, {
-          attributes: true,
-          attributeFilter: ["data-theme"]
-        });
+        frameObserver = new MutationObserver(watchFrame);
+        frameObserver.observe(target, { childList: true, subtree: true });
 
         const script = document.createElement("script");
         activeScript = script;
-        script.src = "https://utteranc.es/client.js";
-        script.setAttribute("repo", repository);
-        script.setAttribute("issue-term", commentKey);
-        script.setAttribute("label", "comment");
-        script.setAttribute("theme", getUtterancesTheme());
+        script.src = config.src;
+        for (const [name, value] of Object.entries(config.attributes())) {
+          if (value) script.setAttribute(name, value);
+        }
         script.setAttribute("crossorigin", "anonymous");
-        script.addEventListener("load", () => {
-          watchFrame();
-          window.setTimeout(syncTheme, 0);
-        });
+        script.async = true;
+        script.addEventListener("load", watchFrame);
         script.addEventListener("error", () => {
           if (activeScript === script) showFallback();
         }, { once: true });
-        script.async = true;
         target.append(script);
         timeoutId = window.setTimeout(showFallback, 10000);
       };
 
-      if (retryButton instanceof HTMLButtonElement) {
-        retryButton.addEventListener("click", () => {
-          window.clearTimeout(timeoutId);
-          frameObserver?.disconnect();
-          themeObserver?.disconnect();
-          activeScript?.remove();
-          target.querySelectorAll("iframe.utterances-frame").forEach((frame) => frame.remove());
-          activeScript = null;
-          target.dataset.loaded = "false";
-          loadComments();
-        });
-      }
+      retryButton?.addEventListener("click", () => {
+        window.clearTimeout(timeoutId);
+        frameObserver?.disconnect();
+        activeScript?.remove();
+        target.querySelectorAll(config.frameSelector).forEach((frame) => frame.remove());
+        activeScript = null;
+        target.dataset.loaded = "false";
+        loadComments();
+      });
 
       if ("IntersectionObserver" in window) {
-        const visibilityObserver = new IntersectionObserver(
-          (entries) => {
-            if (!entries.some((entry) => entry.isIntersecting)) return;
-            visibilityObserver.disconnect();
-            loadComments();
-          },
-          { rootMargin: "400px 0px" }
-        );
-
+        const visibilityObserver = new IntersectionObserver((entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          visibilityObserver.disconnect();
+          loadComments();
+        }, { rootMargin: "400px 0px" });
         visibilityObserver.observe(target);
       } else {
         loadComments();
@@ -166,4 +186,3 @@ commentsIssueUrl.searchParams.set("q", commentKey);
     })();
   </script>
 </section>
-
