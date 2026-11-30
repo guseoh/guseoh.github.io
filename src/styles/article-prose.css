@@ -165,13 +165,23 @@
   padding-block: 0.6876rem 0.764rem;
 }
 
-.post .post__content .code-block pre > code {
-  line-height: 1.55;
+.post .post__content .code-block pre > code,
+.post .post__content > pre > code {
+  /* 14.5px against 17px prose: code-heavy posts stay readable without
+   * code blocks overpowering the paragraphs around them. */
+  font-size: 0.90625rem;
+  line-height: 1.6;
 }
 
 .post .post__content .code-block pre code .line {
-  min-height: 1.55em;
-  line-height: 1.55;
+  min-height: 1.6em;
+  line-height: 1.6;
+}
+
+/* Language label and file title: small but legible. */
+.post .post__content :is(.code-block__language, .code-block__title) {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
 }
 
 /* Native HTML tables are wrapped by rehypeTableScroll.

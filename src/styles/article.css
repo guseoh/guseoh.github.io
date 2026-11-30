@@ -26,8 +26,8 @@
   width: 100%;
   max-width: min(100%, var(--post-text-width));
   margin-inline: auto;
-  margin-bottom: 1.0028rem;
-  padding-bottom: 0.8595rem;
+  margin-bottom: var(--space-8);
+  padding-bottom: var(--space-6);
   border-bottom: 1px solid var(--border);
 }
 
@@ -52,10 +52,25 @@
 
 .post__description {
   color: var(--muted-readable);
-  font-size: 0.875rem;
+  font-size: var(--text-base);
   font-weight: var(--post-body-weight);
-  line-height: 1.62;
-  margin-top: 0.4011rem;
+  line-height: 1.6;
+  margin-top: var(--space-3);
+}
+
+/* Date, category, reading time on the left; share/copy on the right. */
+.post__meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-5);
+}
+
+.post__meta-row > .post-meta-grid--compact,
+.post__meta-row > .post-quick-actions {
+  margin-top: 0;
 }
 
 .post__header > h1,
@@ -136,8 +151,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.3343rem 0.764rem;
+  gap: var(--space-1) var(--space-2);
   margin-top: 0.6685rem;
+}
+
+/* A quiet dot between items, like every post list. */
+.post-meta-grid--compact > .post-meta-item + .post-meta-item::before {
+  margin-right: var(--space-2);
+  color: var(--muted);
+  content: "·";
 }
 
 .post-meta-grid--compact > .post-meta-item {
@@ -167,7 +189,7 @@
 }
 
 .post-meta-tags {
-  margin-top: 0.5253rem;
+  margin-top: var(--space-3);
 }
 
 .post-tested-with {
@@ -1381,10 +1403,18 @@ html[data-theme="dark"] .post .markdown-alert :not(pre) > code {
   font-size: 0.8125rem;
 }
 
+/* After the article: one even gap between every block (series, previous/next,
+ * related posts, author, feedback), so none of them sticks to its neighbour. */
 .post-footer {
-  margin-top: 1.337rem;
-  padding-top: 1.0505rem;
+  display: grid;
+  gap: var(--space-8);
+  margin-top: var(--space-12);
+  padding-top: var(--space-8);
   border-top: 1px solid var(--border);
+}
+
+.post-footer > * {
+  margin-block: 0;
 }
 
 .post-series {
@@ -1423,10 +1453,12 @@ html[data-theme="dark"] .post .markdown-alert :not(pre) > code {
   gap: 0.2388rem;
 }
 
-.post-related h2 {
+.post-related h2,
+.comments-wrap__title {
   margin: 0;
   color: var(--heading);
-  font-size: 1.0625rem;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
   line-height: 1.35;
 }
 
@@ -1437,7 +1469,7 @@ html[data-theme="dark"] .post .markdown-alert :not(pre) > code {
 }
 
 .post-related__grid[data-count="1"] {
-  grid-template-columns: minmax(0, min(100%, 28.65rem));
+  grid-template-columns: minmax(0, 1fr);
 }
 
 @media (min-width: 761px) {
@@ -1502,13 +1534,14 @@ html[data-theme="dark"] .post .markdown-alert :not(pre) > code {
 
 .post-related__tags span {
   min-width: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--tag-border);
   border-radius: 999px;
-  color: var(--heading);
-  font-size: 0.75rem;
-  font-weight: var(--weight-bold);
-  line-height: 1;
-  padding: 0.2674rem 0.4011rem;
+  background: var(--tag-bg);
+  color: var(--tag-text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  line-height: 1.5;
+  padding: 0.125rem 0.625rem;
 }
 
 .post-feedback {
@@ -1516,12 +1549,19 @@ html[data-theme="dark"] .post .markdown-alert :not(pre) > code {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.4775rem 0.764rem;
-  margin-top: 0.8595rem;
+  gap: var(--space-2) var(--space-4);
   border-top: 1px solid var(--border);
   border-radius: 0;
   background: transparent;
-  padding: 0.7162rem 0;
+  color: var(--muted-readable);
+  font-size: var(--text-ui);
+  padding: var(--space-4) 0 0;
+}
+
+.post-feedback__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
 }
 
 .post-feedback h2 {
@@ -1540,19 +1580,19 @@ html[data-theme="dark"] .post .markdown-alert :not(pre) > code {
 .post-adjacent__card {
   min-width: 0;
   display: grid;
-  gap: 0.2865rem;
+  gap: var(--space-2);
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface);
   color: var(--muted-readable);
-  padding: 0.6876rem;
+  padding: var(--space-4) var(--space-5);
   text-decoration: none;
 }
 
 .post-adjacent__card span {
-  font-size: 0.75rem;
-  font-weight: var(--weight-bold);
-  line-height: 1;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
 }
 
 .post-adjacent__card strong {
@@ -1582,10 +1622,6 @@ html[data-theme="dark"] .post .markdown-alert :not(pre) > code {
   margin: 1.4325rem auto 0;
   border-top: 1px solid var(--border);
   padding-top: 1.0028rem;
-}
-
-.comments-wrap__title {
-  font-size: 1.0625rem;
 }
 
 .comments-wrap__description {
@@ -2522,8 +2558,8 @@ html[data-theme="dark"] .post img.light-bg {
 .comments-wrap {
   width: 100%;
   max-width: 100%;
-  margin: 1.4325rem 0 0;
-  padding-top: 1.0028rem;
+  margin: var(--space-10) 0 0;
+  padding-top: var(--space-8);
 }
 
 .comments-wrap__public {

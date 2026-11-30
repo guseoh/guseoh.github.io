@@ -72,6 +72,7 @@ html[data-theme="dark"] .post {
 }
 
 .post-toc__item.depth-2 a {
+  font-size: var(--text-ui);
   font-weight: var(--weight-semibold);
 }
 
@@ -99,11 +100,13 @@ html[data-theme="dark"] .post {
   line-height: 1.55;
 }
 
+/* Current section: accent bar + accent text, so the reading position is
+ * visible at a glance even in a long contents list. */
 .post-toc__item a.is-active,
 .post-toc-mobile__item a.is-active {
   border-left-color: var(--accent);
-  background: color-mix(in srgb, var(--accent-soft) 32%, transparent);
-  color: var(--heading);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
   font-weight: var(--weight-bold);
 }
 
