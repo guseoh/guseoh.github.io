@@ -2777,3 +2777,74 @@ html[data-theme="dark"] .post img.light-bg {
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+
+/* Series banner under the article header (velog-style): position + collapsible list. */
+.post-series-banner {
+  margin: 1rem 0 0.5rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 0.75rem 1rem;
+  font-size: var(--text-ui);
+}
+
+.post-series-banner summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.post-series-banner summary::-webkit-details-marker {
+  display: none;
+}
+
+.post-series-banner summary::after {
+  margin-left: auto;
+  color: var(--muted);
+  content: "목록 보기 ▾";
+  font-size: var(--text-sm);
+}
+
+.post-series-banner[open] summary::after {
+  content: "접기 ▴";
+}
+
+.post-series-banner__label {
+  color: var(--accent-strong);
+  font-size: var(--text-xs);
+  font-weight: 800;
+}
+
+.post-series-banner strong {
+  color: var(--heading);
+}
+
+.post-series-banner__count {
+  color: var(--muted-readable);
+  font-variant-numeric: tabular-nums;
+}
+
+.post-series-banner ol {
+  margin: 0.75rem 0 0;
+  padding-left: 1.4rem;
+  line-height: 1.9;
+}
+
+.post-series-banner li.is-current {
+  color: var(--heading);
+  font-weight: 700;
+}
+
+.post-series-banner a {
+  color: var(--link);
+}
+
+.post-series-banner__all {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-size: var(--text-sm);
+  text-decoration: none;
+}

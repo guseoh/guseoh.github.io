@@ -285,6 +285,26 @@ const breadcrumbStructuredData = {
         <PostShareControls postUrl={postUrl} title={postTitle} />
       </header>
 
+      {seriesMetadata && learningPathIndex >= 0 && learningPathPosts.length > 1 && (
+        <details class="post-series-banner">
+          <summary>
+            <span class="post-series-banner__label">시리즈</span>
+            <strong>{seriesTitle}</strong>
+            <span class="post-series-banner__count">{learningPathIndex + 1} / {learningPathPosts.length}</span>
+          </summary>
+          <ol>
+            {learningPathPosts.map((entry) => (
+              <li class:list={[entry.id === post.id && "is-current"]}>
+                {entry.id === post.id
+                  ? <span aria-current="page">{entry.data.title}</span>
+                  : <a href={getPostPath(entry)}>{entry.data.title}</a>}
+              </li>
+            ))}
+          </ol>
+          <a class="post-series-banner__all" href={`/series/${seriesMetadata.id}/`}>시리즈 전체 보기 →</a>
+        </details>
+      )}
+
       {isStalePost && (
         <aside class="post-freshness-note" aria-label="게시글 검증 안내">
           <strong>검증 안내</strong>

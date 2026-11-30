@@ -74,3 +74,12 @@ test("맨 위로 버튼은 키보드로 동작한다", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(10);
 });
+
+test("시리즈 글은 상단 배너에서 순서와 목록을 보여준다", async ({ page }) => {
+  await page.goto("/blog/security/basic2/");
+  const banner = page.locator(".post-series-banner");
+  await expect(banner.locator("summary")).toContainText("2 / 3");
+  await banner.locator("summary").click();
+  await expect(banner.locator("[aria-current='page']")).toHaveText("쿠키와 세션 기반 인증은 어떻게 동작할까?");
+  await expect(banner.getByRole("link", { name: "인증과 인가는 무엇일까?" })).toHaveAttribute("href", "/blog/security/basic1/");
+});
