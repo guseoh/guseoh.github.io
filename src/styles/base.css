@@ -1,5 +1,33 @@
 /* Element defaults */
 
+/*
+ * Size-matched fallbacks: until the web fonts arrive, text is drawn in a local
+ * font scaled to the web font's widths, so lines do not re-wrap (layout shift)
+ * when Pretendard / JetBrains Mono swap in. Ratios measured against Malgun
+ * Gothic and Consolas (Windows); elsewhere local() misses and the stack moves on.
+ * Declaration order matters: the Hangul face is declared last so it wins in
+ * its unicode-range.
+ */
+@font-face {
+  font-family: "Pretendard Fallback";
+  src: local("Malgun Gothic"), local("MalgunGothic");
+  size-adjust: 97.9%;
+}
+
+@font-face {
+  font-family: "Pretendard Fallback";
+  src: local("Malgun Gothic"), local("MalgunGothic");
+  size-adjust: 86.4%;
+  unicode-range: U+1100-11FF, U+3130-318F, U+A960-A97F, U+AC00-D7AF, U+D7B0-D7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("Consolas");
+  size-adjust: 109.1%;
+}
+
+
 *,
 *::before,
 *::after {
