@@ -31,7 +31,9 @@ export default defineConfig({
   site: SITE.siteUrl,
   // Removed pages keep working links by redirecting to their closest successor.
   redirects: {
-    "/books": "/series/"
+    "/books": "/series/",
+    "/blog/archive": "/blog/",
+    "/blog/published": "/blog/"
   },
   markdown: {
     processor: unified({

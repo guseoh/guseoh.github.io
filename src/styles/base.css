@@ -33,10 +33,6 @@ body {
   }
 }
 
-body.has-sidebar-open {
-  overflow: hidden;
-}
-
 a {
   color: inherit;
 }
@@ -68,7 +64,7 @@ svg {
 }
 
 /* Scrollable rows clip anything drawn outside their box, so draw the ring inside. */
-:where(.top-nav, .topic-cloud, .site-sidebar, .table-scroll) :focus-visible {
+:where(.top-nav, .topic-cloud, .table-scroll) :focus-visible {
   outline-offset: -2px;
 }
 

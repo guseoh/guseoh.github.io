@@ -69,10 +69,10 @@ const categorySummary = Array.from(visibleCategorySummary.values()).filter(({ co
   </nav>
 
   {posts.length > 0 ? (
-    <><p class="category-list-sort">전체 글 · 최근 수정일순</p><ul class="post-list">
+    <><ul class="post-list">
       {posts.map((post) => (
         <li>
-          <PostCard post={post} variant="updated" />
+          <PostCard post={post} variant="default" />
         </li>
       ))}
     </ul></>

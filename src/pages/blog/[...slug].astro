@@ -192,7 +192,6 @@ const breadcrumbStructuredData = {
     type="article"
     canonicalUrl={canonicalPath}
     refreshUrl={canonicalPath}
-    currentCategory={post.data.category}
     robots="noindex,follow"
   >
     <section class="hero post-alias-notice" aria-labelledby="alias-title">
@@ -216,7 +215,6 @@ const breadcrumbStructuredData = {
   type="article"
   wideContent={true}
   structuredData={[postStructuredData, breadcrumbStructuredData]}
-  currentCategory={post.data.category}
   canonicalUrl={canonicalPath}
 >
   <PostReadingProgress />
@@ -353,7 +351,6 @@ const breadcrumbStructuredData = {
 
         <PostRelatedPosts relatedPosts={relatedPosts} />
 
-        <p class="post-adjacent-context">전체 글 탐색 · 최근 수정일 순서</p>
         <nav class="post-adjacent" aria-label="전체 게시글의 이전 글과 다음 글">
           {olderPost ? (
             <a class="post-adjacent__card" href={getPostPath(olderPost)}>

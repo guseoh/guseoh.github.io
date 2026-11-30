@@ -11,7 +11,6 @@ export const REPOSITORY_URL = SITE.repositoryUrl;
 export const COMMENT_REPOSITORY = SITE.commentRepository;
 export const HOME_POST_LIMIT = BLOG_LIMITS.homePostLimit;
 export const POSTS_PER_PAGE = BLOG_LIMITS.postsPerPage;
-export const SIDEBAR_TAG_LIMIT = BLOG_LIMITS.sidebarTagLimit;
 export const DETAIL_TAG_LIMIT = BLOG_LIMITS.detailTagLimit;
 export const POST_STALE_MONTHS = BLOG_LIMITS.postStaleMonths;
 
@@ -90,10 +89,11 @@ export function getPostOgImagePath(post: CollectionEntry<"blog">) {
   return `/og/${encodeURIComponent(getPostSlug(post)).replace(/%2F/g, "/")}.png`;
 }
 
+// Newest publication first. Edits do not move a post up the list.
 export function sortPostsByDate(posts: CollectionEntry<"blog">[]) {
   return [...posts].sort((a, b) => {
-    const aDate = (a.data.updated ?? a.data.date).valueOf();
-    const bDate = (b.data.updated ?? b.data.date).valueOf();
+    const aDate = a.data.date.valueOf();
+    const bDate = b.data.date.valueOf();
     const dateDifference = bDate - aDate;
 
     if (dateDifference !== 0) return dateDifference;

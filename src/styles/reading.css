@@ -1,10 +1,8 @@
 /* Reading layout: keep the article on a stable center axis and place the desktop TOC independently. */
 .post-view,
 .post-view--single,
-html.left-sidebar-collapsed .post-view,
-html.left-sidebar-collapsed .post-view--single,
-.site-shell.sidebar-collapsed .post-view,
-.site-shell.sidebar-collapsed .post-view--single {
+html .post-view,
+html .post-view--single {
   --post-reading-width: 51.5rem;
   --post-toc-width: 14rem;
   width: 100%;
@@ -16,8 +14,7 @@ html.left-sidebar-collapsed .post-view--single,
 .post-view > .post-column,
 .post-view--single > .post-column,
 .post-view:not(.post-view--single) > .post-column,
-html.left-sidebar-collapsed .post-view > .post-column,
-.site-shell.sidebar-collapsed .post-view > .post-column {
+html .post-view > .post-column {
   position: static;
   left: auto;
   width: min(100%, var(--post-reading-width));
@@ -254,16 +251,14 @@ html.left-sidebar-collapsed .post-view > .post-column,
 
 /* Compact TOC is the fallback when all three desktop rails do not fit. */
 .post-view > .post-toc-mobile,
-html.left-sidebar-collapsed .post-view > .post-toc-mobile,
-.site-shell.sidebar-collapsed .post-view > .post-toc-mobile {
+html .post-view > .post-toc-mobile {
   display: block;
   width: min(100%, var(--post-reading-width));
   margin: 0 auto 1rem;
 }
 
 .post-toc,
-html.left-sidebar-collapsed .post-toc,
-.site-shell.sidebar-collapsed .post-toc {
+html .post-toc {
   display: none;
 }
 
@@ -273,8 +268,7 @@ html.left-sidebar-collapsed .post-toc,
  */
 @media (min-width: 1480px) {
   .site-layout--wide .post-view:not(.post-view--single),
-  html.left-sidebar-collapsed .site-layout--wide .post-view:not(.post-view--single),
-  .site-shell.sidebar-collapsed .site-layout--wide .post-view:not(.post-view--single) {
+  html .site-layout--wide .post-view:not(.post-view--single) {
     display: block;
   }
 
@@ -286,14 +280,12 @@ html.left-sidebar-collapsed .post-toc,
     margin-inline: auto;
   }
 
-  html.left-sidebar-collapsed .site-layout--wide .post-view:not(.post-view--single) > .post-column,
-  .site-shell.sidebar-collapsed .site-layout--wide .post-view:not(.post-view--single) > .post-column {
+  html .site-layout--wide .post-view:not(.post-view--single) > .post-column {
     left: -2.625rem;
   }
 
   .site-layout--wide .post-view:not(.post-view--single) > .post-toc,
-  html.left-sidebar-collapsed .site-layout--wide .post-view:not(.post-view--single) > .post-toc,
-  .site-shell.sidebar-collapsed .site-layout--wide .post-view:not(.post-view--single) > .post-toc {
+  html .site-layout--wide .post-view:not(.post-view--single) > .post-toc {
     display: block;
     position: fixed;
     top: 5.15rem;
@@ -306,8 +298,7 @@ html.left-sidebar-collapsed .post-toc,
   }
 
   .site-layout--wide .post-view:not(.post-view--single) > .post-toc-mobile,
-  html.left-sidebar-collapsed .site-layout--wide .post-view:not(.post-view--single) > .post-toc-mobile,
-  .site-shell.sidebar-collapsed .site-layout--wide .post-view:not(.post-view--single) > .post-toc-mobile {
+  html .site-layout--wide .post-view:not(.post-view--single) > .post-toc-mobile {
     display: none;
   }
 }
@@ -321,13 +312,11 @@ html.left-sidebar-collapsed .post-toc,
 
 /* A collapsed left navigation leaves enough room for the right TOC from normal desktop widths. */
 @media (min-width: 1280px) and (max-width: 1479px) {
-  html.left-sidebar-collapsed .site-layout--wide .post-view:not(.post-view--single),
-  .site-shell.sidebar-collapsed .site-layout--wide .post-view:not(.post-view--single) {
+  html .site-layout--wide .post-view:not(.post-view--single) {
     display: block;
   }
 
-  html.left-sidebar-collapsed .site-layout--wide .post-view:not(.post-view--single) > .post-column,
-  .site-shell.sidebar-collapsed .site-layout--wide .post-view:not(.post-view--single) > .post-column {
+  html .site-layout--wide .post-view:not(.post-view--single) > .post-column {
     position: relative;
     left: -2.625rem;
     width: min(100%, var(--post-reading-width));
@@ -335,8 +324,7 @@ html.left-sidebar-collapsed .post-toc,
     margin-inline: auto;
   }
 
-  html.left-sidebar-collapsed .site-layout--wide .post-view:not(.post-view--single) > .post-toc,
-  .site-shell.sidebar-collapsed .site-layout--wide .post-view:not(.post-view--single) > .post-toc {
+  html .site-layout--wide .post-view:not(.post-view--single) > .post-toc {
     display: block;
     position: fixed;
     top: 5.15rem;
@@ -348,8 +336,7 @@ html.left-sidebar-collapsed .post-toc,
     padding: 0.35rem 0 0.2rem 0.35rem;
   }
 
-  html.left-sidebar-collapsed .site-layout--wide .post-view:not(.post-view--single) > .post-toc-mobile,
-  .site-shell.sidebar-collapsed .site-layout--wide .post-view:not(.post-view--single) > .post-toc-mobile {
+  html .site-layout--wide .post-view:not(.post-view--single) > .post-toc-mobile {
     display: none;
   }
 }
@@ -483,5 +470,4 @@ html.left-sidebar-collapsed .post-toc,
   outline: 2px solid var(--post-link-focus);
   outline-offset: 2px;
 }
-/* Keep the user's sidebar storage unchanged; only the current view changes. */
 @media print { .post-quick-actions { display: none; } }

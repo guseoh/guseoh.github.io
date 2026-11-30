@@ -3,15 +3,11 @@ import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "@fontsource-variable/jetbrains-mono";
 import "../styles/global.css";
 import Header from "../components/layout/Header.astro";
-import Sidebar from "../components/layout/Sidebar.astro";
 import LayoutScripts from "../components/layout/LayoutScripts.astro";
 import { SITE } from "../config/site";
 import { serializeInlineJson } from "../utils/serializeInlineJson";
 import { getPublishedPosts } from "../utils/content/posts";
-import { normalizeCategory, buildCategoryHierarchy } from "../utils/categories";
-import { buildArchiveTagSummary } from "../utils/tags";
 import {
-  SIDEBAR_TAG_LIMIT,
   SITE_AUTHOR,
   SITE_DESCRIPTION,
   SITE_OG_IMAGE,
@@ -29,7 +25,6 @@ interface Props {
   updatedTime?: string;
   type?: "website" | "article";
   structuredData?: unknown;
-  currentCategory?: string;
   canonicalUrl?: string;
   refreshUrl?: string;
   robots?: string;
@@ -45,16 +40,12 @@ const {
   updatedTime,
   type = "website",
   structuredData,
-  currentCategory: currentCategoryName,
   canonicalUrl: canonicalUrlOverride,
   refreshUrl,
   robots
 } = Astro.props;
 
 const posts = await getPublishedPosts();
-// The home layout does not render Sidebar. Avoid taxonomy aggregation there.
-const sidebarNavigation = minimalHome ? [] : buildCategoryHierarchy(posts);
-const tagSummary = minimalHome ? [] : buildArchiveTagSummary(posts).slice(0, SIDEBAR_TAG_LIMIT);
 // The header only needs to know whether published series exist.
 const hasPublishedSeries = posts.some((post) => Boolean(post.data.series?.trim()));
 const siteUrl = Astro.site ?? new URL(SITE_URL);
@@ -73,11 +64,6 @@ const isStandardOgImage = image === SITE_OG_IMAGE || /^\/og\/.+\.png$/.test(imag
 const ogAltText = type === "article" ? `${title} 공유 이미지` : `${SITE_TITLE} 대표 이미지`;
 
 const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
-const routeCategory = currentPath.startsWith("/categories/") ? currentPath.split("/")[2] ?? "" : "";
-const currentCategory = currentCategoryName?.trim()
-  ? normalizeCategory(currentCategoryName)
-  : routeCategory;
-const currentTag = currentPath.startsWith("/tags/") ? currentPath.split("/")[2] ?? "" : "";
 
 
 ---
@@ -132,21 +118,6 @@ const currentTag = currentPath.startsWith("/tags/") ? currentPath.split("/")[2] 
         document.documentElement.style.colorScheme = theme;
       })();
     </script>
-    <script is:inline>
-      (() => {
-        try {
-          const desktop = window.matchMedia("(min-width: 981px)").matches;
-          const stored = localStorage.getItem("blog-left-sidebar-collapsed");
-          const collapsed = stored === null ? true : stored === "true";
-
-          if (desktop && collapsed) {
-            document.documentElement.classList.add("left-sidebar-collapsed");
-          }
-        } catch {
-          document.documentElement.classList.remove("left-sidebar-collapsed");
-        }
-      })();
-    </script>
   </head>
   <body class:list={[minimalHome && "page-home-simple"]}>
     <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
@@ -157,19 +128,6 @@ const currentTag = currentPath.startsWith("/tags/") ? currentPath.split("/")[2] 
       />
 
       <div class:list={["site-layout", minimalHome && "site-layout--minimal", wideContent && "site-layout--wide"]}>
-        {
-          !minimalHome && (
-            <Sidebar
-              categoryHierarchy={sidebarNavigation}
-              tagSummary={tagSummary}
-              totalPostCount={posts.length}
-              currentCategory={currentCategory}
-              currentTag={currentTag}
-              currentPath={currentPath}
-            />
-          )
-        }
-
         <div class="site-content">
           <main id="main-content" class="site-main" tabindex="-1">
             <slot />

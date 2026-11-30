@@ -51,7 +51,7 @@ test("없는 주소는 404 안내와 홈 링크를 보여준다", async ({ page 
 });
 
 test("정리된 옛 주소는 대체 페이지로 이동한다", async ({ page }) => {
-  for (const [from, to] of [["/books/", "/series/"]] as const) {
+  for (const [from, to] of [["/books/", "/series/"], ["/blog/archive/", "/blog/"], ["/blog/published/", "/blog/"]] as const) {
     await page.goto(from);
     await expect(page, from).toHaveURL(new RegExp(`${to}$`));
   }

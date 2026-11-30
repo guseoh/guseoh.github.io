@@ -13,10 +13,6 @@ html {
 
 @media (min-width: 981px) {
   /* Fixed-pixel desktop dimensions do not follow rem; match their density too. */
-  .site-layout:not(.site-layout--minimal) {
-    --site-sidebar-width: clamp(234px, 17.1vw, 270px);
-  }
-
   .site-header__inner {
     min-height: 52px;
   }

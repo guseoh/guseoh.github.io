@@ -1,19 +1,16 @@
 @media (min-width: 1440px) {
-  html.left-sidebar-collapsed .post-view:not(.post-view--single),
-  .site-shell.sidebar-collapsed .post-view:not(.post-view--single) {
+  html .post-view:not(.post-view--single) {
     width: min(100%, calc(var(--post-body-expanded-max) + var(--post-toc-width) + var(--post-toc-gap)));
     grid-template-columns: minmax(0, var(--post-body-expanded-max)) minmax(12rem, var(--post-toc-width));
     justify-content: center;
   }
 
-  html.left-sidebar-collapsed .post-view:not(.post-view--single) > .post-column,
-  .site-shell.sidebar-collapsed .post-view:not(.post-view--single) > .post-column {
+  html .post-view:not(.post-view--single) > .post-column {
     max-width: none;
     justify-self: stretch;
   }
 
-  html.left-sidebar-collapsed .post-view:not(.post-view--single) .post,
-  .site-shell.sidebar-collapsed .post-view:not(.post-view--single) .post {
+  html .post-view:not(.post-view--single) .post {
     --post-content-width: var(--post-content-expanded-width);
     --post-text-width: var(--post-text-expanded-width);
   }
@@ -47,32 +44,27 @@
   /* Tablet and mobile prioritize the article and avoid horizontal overflow. */
   .post-view,
   .post-view--single,
-  html.left-sidebar-collapsed .post-view,
-  html.left-sidebar-collapsed .post-view--single,
-  .site-shell.sidebar-collapsed .post-view,
-  .site-shell.sidebar-collapsed .post-view--single {
+  html .post-view,
+  html .post-view--single {
     width: min(100%, var(--post-body-max));
     grid-template-columns: minmax(0, 1fr);
   }
 
   .post-view:not(.post-view--single) > .post-column,
-  html.left-sidebar-collapsed .post-view:not(.post-view--single) > .post-column,
-  .site-shell.sidebar-collapsed .post-view:not(.post-view--single) > .post-column {
+  html .post-view:not(.post-view--single) > .post-column {
     grid-column: 1;
     grid-row: 2;
   }
 
   .post-view > .post-toc-mobile,
-  html.left-sidebar-collapsed .post-view > .post-toc-mobile,
-  .site-shell.sidebar-collapsed .post-view > .post-toc-mobile {
+  html .post-view > .post-toc-mobile {
     display: block;
     grid-column: 1;
     grid-row: 1;
   }
 
   .post-toc,
-  html.left-sidebar-collapsed .post-toc,
-  .site-shell.sidebar-collapsed .post-toc {
+  html .post-toc {
     display: none;
   }
 }
