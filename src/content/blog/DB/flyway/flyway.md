@@ -15,10 +15,10 @@ tags:
 
 애플리케이션 기능이 바뀌면 테이블, 컬럼, 인덱스와 제약 조건도 함께 바뀐다. 개발자가 자신의 로컬 데이터베이스를 직접 수정하는 것만으로는 여러 환경을 같은 상태로 유지하기 어렵다.
 
-* 어떤 SQL을 누가 실행했는지 알기 어렵다.
-* 개발, 테스트와 운영 환경의 적용 순서가 달라질 수 있다.
-* 새 환경을 만들 때 필요한 변경을 처음부터 재현하기 어렵다.
-* 이미 적용한 SQL을 다시 실행하거나 누락할 수 있다.
+- 어떤 SQL을 누가 실행했는지 알기 어렵다.
+- 개발, 테스트와 운영 환경의 적용 순서가 달라질 수 있다.
+- 새 환경을 만들 때 필요한 변경을 처음부터 재현하기 어렵다.
+- 이미 적용한 SQL을 다시 실행하거나 누락할 수 있다.
 
 Flyway는 데이터베이스 변경을 마이그레이션 파일로 기록하고 정해진 순서로 실행한다. 애플리케이션 코드와 SQL 파일을 함께 버전 관리하면 어떤 코드가 어떤 스키마를 기대하는지 검토할 수 있다.
 
@@ -85,10 +85,10 @@ V2_1__create_member_email_index.sql
 V<버전>__<설명>.sql
 ```
 
-* `V`는 Versioned Migration 접두사다.
-* 버전은 각 마이그레이션을 구분하는 고유한 값이다.
-* 두 개의 밑줄은 버전과 설명을 구분한다.
-* 설명은 파일이 수행하는 변경을 나타낸다.
+- `V`는 Versioned Migration 접두사다.
+- 버전은 각 마이그레이션을 구분하는 고유한 값이다.
+- 두 개의 밑줄은 버전과 설명을 구분한다.
+- 설명은 파일이 수행하는 변경을 나타낸다.
 
 버전은 숫자 의미에 따라 정렬된다. 팀에서 단순 증가 번호나 타임스탬프 같은 규칙을 정할 수 있지만 프로젝트 안에서는 한 방식을 일관되게 사용해야 한다.
 
@@ -173,24 +173,24 @@ spring:
 
 ## 9. 정리
 
-* Flyway는 데이터베이스 변경을 파일로 기록하고 각 환경에 같은 순서로 적용하기 위한 마이그레이션 도구다.
-* Versioned Migration은 고유한 버전 순서대로 한 번 실행하며, 적용된 파일은 수정하지 않고 새 마이그레이션으로 변경을 이어 간다.
-* Repeatable Migration은 체크섬이 바뀔 때 다시 실행되며 View나 Procedure처럼 최신 정의를 반복 적용할 대상에 적합하다.
-* `flyway_schema_history`와 체크섬은 프로젝트의 파일과 데이터베이스 적용 이력이 달라지는 문제를 감지한다.
-* Flyway가 스키마 변경을 담당한다면 Hibernate는 `validate`로 매핑 호환성을 확인하도록 역할을 나눌 수 있다.
-* 마이그레이션은 SQL 실행 여부뿐 아니라 기존 데이터, 잠금과 배포 중 버전 호환성까지 검토해야 한다.
+- Flyway는 데이터베이스 변경을 파일로 기록하고 각 환경에 같은 순서로 적용하기 위한 마이그레이션 도구다.
+- Versioned Migration은 고유한 버전 순서대로 한 번 실행하며, 적용된 파일은 수정하지 않고 새 마이그레이션으로 변경을 이어 간다.
+- Repeatable Migration은 체크섬이 바뀔 때 다시 실행되며 View나 Procedure처럼 최신 정의를 반복 적용할 대상에 적합하다.
+- `flyway_schema_history`와 체크섬은 프로젝트의 파일과 데이터베이스 적용 이력이 달라지는 문제를 감지한다.
+- Flyway가 스키마 변경을 담당한다면 Hibernate는 `validate`로 매핑 호환성을 확인하도록 역할을 나눌 수 있다.
+- 마이그레이션은 SQL 실행 여부뿐 아니라 기존 데이터, 잠금과 배포 중 버전 호환성까지 검토해야 한다.
 
 ## 10. 참고 자료
 
 ### 공식 자료
 
-* [Redgate Flyway — Migrations](https://documentation.red-gate.com/flyway/flyway-concepts/migrations)
-* [Redgate Flyway — Versioned migrations](https://documentation.red-gate.com/flyway/flyway-concepts/migrations/versioned-migrations)
-* [Redgate Flyway — Repeatable migrations](https://documentation.red-gate.com/flyway/flyway-concepts/migrations/repeatable-migrations)
-* [Redgate Flyway — Validate](https://documentation.red-gate.com/flyway/reference/commands/validate)
-* [Spring Boot — Database Initialization](https://docs.spring.io/spring-boot/how-to/data-initialization.html)
+- [Redgate Flyway — Migrations](https://documentation.red-gate.com/flyway/flyway-concepts/migrations)
+- [Redgate Flyway — Versioned migrations](https://documentation.red-gate.com/flyway/flyway-concepts/migrations/versioned-migrations)
+- [Redgate Flyway — Repeatable migrations](https://documentation.red-gate.com/flyway/flyway-concepts/migrations/repeatable-migrations)
+- [Redgate Flyway — Validate](https://documentation.red-gate.com/flyway/reference/commands/validate)
+- [Spring Boot — Database Initialization](https://docs.spring.io/spring-boot/how-to/data-initialization.html)
 
 ### 한글 참고 링크
 
-* [우아한테크코스 — Flyway와 데이터베이스 마이그레이션](https://tecoble.techcourse.co.kr/post/2021-10-23-flyway/)
-* [넥스트리 — Flyway 사용 중 마주한 문제와 해결 과정](https://www.nextree.io/flyway-sayong-jung-majuhan-munjewa-haegyeol-gwajeong/)
+- [우아한테크코스 — Flyway와 데이터베이스 마이그레이션](https://tecoble.techcourse.co.kr/post/2021-10-23-flyway/)
+- [넥스트리 — Flyway 사용 중 마주한 문제와 해결 과정](https://www.nextree.io/flyway-sayong-jung-majuhan-munjewa-haegyeol-gwajeong/)

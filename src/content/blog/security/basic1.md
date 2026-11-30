@@ -4,14 +4,14 @@ description: "인증은 사용자의 신원을 확인하는 과정이고, 인가
 date: 2026-08-04
 updated: 2026-10-27
 lastVerified: 2026-10-17
-aliases:
-    - "/blog/spring-security/"
 category: "Spring Security"
+series: "spring-security-basics"
+chapter: 1
 tags:
     - Authentication
     - Authorization
-series: "spring-security-basics"
-chapter: 1
+aliases:
+    - "/blog/spring-security/"
 featured: true
 ---
 
@@ -49,11 +49,11 @@ Spring Security가 제공하는 전체 기능은 [Spring Security](https://docs.
 인증에 성공하면 이후 요청 처리에서 사용할 수 있는 사용자 정보가 만들어진다. Spring Security에서는 인증된 사용자의 정보를 [**Authentication 객체**](https://docs.spring.io/spring-security/reference/servlet/authentication/architecture.html#servlet-authentication-authentication)로 표현한다.
 
 > [!note] Authentication
-> 
+>
 > `principal`: 사용자를 식별하는 정보이다. 아이디와 비밀번호로 인증하는 경우에는 일반적으로 [`UserDetails`](https://docs.spring.io/spring-security/reference/servlet/authentication/passwords/user-details.html#servlet-authentication-userdetails) 구현 객체가 저장된다.
 >
 > `credentials`: 사용자를 인증하는 데 사용된 정보로, 보통 비밀번호를 의미한다. 인증이 완료된 후에는 정보 유출을 방지하기 위해 이 값이 제거되는 경우가 많다.
->   
+>
 > `authorities`: 사용자에게 부여된 권한을 나타내는 [`GrantedAuthority`](https://docs.spring.io/spring-security/reference/servlet/authentication/architecture.html#servlet-authentication-granted-authority) 객체들의 목록이다. 대표적인 예로 역할(Role)과 범위(Scope)가 있다.
 
 ## 3. 인가는 접근 가능 여부를 판단한다

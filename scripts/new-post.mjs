@@ -8,6 +8,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { formatPost } from "./format-posts.mjs";
 import { getKoreaDateKey } from "./korea-date.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -47,7 +48,7 @@ const content = template
   .replace(/^category: .*$/m, `category: ${quote(category)}`);
 
 mkdirSync(folder, { recursive: true });
-writeFileSync(target, content);
+writeFileSync(target, formatPost(content));
 
 console.log(`초안을 만들었습니다: ${path.relative(rootDir, target).split(path.sep).join("/")}`);
 console.log(`카테고리: ${category}${explicitCategory ? "" : " (같은 폴더의 글 기준, 바꾸려면 --category)"}`);

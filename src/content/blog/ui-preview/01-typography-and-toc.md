@@ -2,17 +2,17 @@
 title: "상세 글 UI 검증: 제목과 문단이 길어져도 편하게 읽힐까?"
 description: "한글 타이포그래피, 긴 제목, 본문 간격, 인라인 코드, 목록, 목차와 스크롤 이동을 확인하기 위한 임시 테스트 글입니다."
 date: 2026-10-26
-slug: "ui-preview/typography-and-toc"
+lastVerified: 2026-11-30
 category: "UI Preview"
+tags:
+    - Learning
 summary:
     - 요약 상자, 각주 팝오버, 검증 환경 카드의 표시를 확인한다.
     - 긴 제목과 문단의 줄바꿈을 확인한다.
 testedWith:
     Astro: "7.4"
     Node: "22.23"
-lastVerified: 2026-11-30
-tags:
-    - Learning
+slug: "ui-preview/typography-and-toc"
 aliases:
     - "/blog/ui-preview/01-typography-and-toc/"
 ---

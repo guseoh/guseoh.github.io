@@ -4,6 +4,8 @@ description: "PawCycle Commerce를 단일 EC2에 배포하면서 비용과 장�
 date: 2026-07-24
 lastVerified: 2026-07-24
 category: "Infra"
+series: "pawcycle-commerce-운영-트러블슈팅"
+chapter: 1
 tags:
     - AWS
     - EC2
@@ -12,11 +14,8 @@ tags:
 testedWith:
     ec2: "t3.small"
     os: "Ubuntu 24.04 LTS"
-series: "pawcycle-commerce-운영-트러블슈팅"
-chapter: 1
 draft: true
 ---
-
 
 ## 1. 제한된 비용을 운영환경을 만들어야 했다
 
