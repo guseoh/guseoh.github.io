@@ -137,3 +137,28 @@ test("각주 번호에 마우스를 올리면 각주 내용이 팝오버로 보�
   await expect(popover).toBeVisible();
   await expect(popover).toHaveText("팝오버로 보이는 각주");
 });
+
+test("왼쪽 패널과 목차를 접어도 본문은 화면 정중앙에 있고, 접은 상태가 유지된다", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/blog/security/basic2/");
+  const center = () => page.locator(".post-column").evaluate((node) => {
+    const rect = node.getBoundingClientRect();
+    return Math.round((rect.left + rect.right) / 2);
+  });
+  const before = await center();
+  await page.getByRole("button", { name: "왼쪽 패널 접기" }).click();
+  await page.getByRole("button", { name: "목차 접기" }).click();
+  await expect(page.locator(".site-panel--docked")).toBeHidden();
+  await expect(page.locator("aside.post-toc")).toBeHidden();
+  await expect(page.getByRole("button", { name: "목차 펼치기" })).toBeFocused();
+  expect(await center()).toBe(before);
+
+  await page.reload();
+  await expect(page.locator(".site-panel--docked")).toBeHidden();
+  const rail = page.getByRole("button", { name: "왼쪽 패널 펼치기" });
+  await expect(rail).toHaveAttribute("aria-expanded", "false");
+  await rail.click();
+  await expect(page.locator(".site-panel--docked")).toBeVisible();
+  await expect(page.getByRole("button", { name: "왼쪽 패널 접기" })).toBeFocused();
+  expect(await center()).toBe(before);
+});

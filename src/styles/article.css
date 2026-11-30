@@ -2746,6 +2746,18 @@ html[data-theme="dark"] .post img.light-bg {
   display: none;
 }
 
+.post-toc__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* Contents collapsed by the reader: the column stays, the article stays put. */
+html[data-hide-toc] .post-view > .post-toc {
+  display: none;
+}
+
 @media (max-width: 1359px) {
   .post-view {
     grid-template-columns: minmax(0, var(--post-reading-width));

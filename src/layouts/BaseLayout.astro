@@ -139,6 +139,14 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
         } catch {
         }
         if (view === "list" || view === "card") document.documentElement.dataset.postView = view;
+        // Article side columns the reader collapsed (PostSideRails).
+        let sides = null;
+        try {
+          sides = JSON.parse(localStorage.getItem("article-sides") || "null");
+        } catch {
+        }
+        if (sides?.panel === false) document.documentElement.dataset.hidePanel = "";
+        if (sides?.toc === false) document.documentElement.dataset.hideToc = "";
       })();
     </script>
   </head>
