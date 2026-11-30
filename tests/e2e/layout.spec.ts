@@ -7,6 +7,8 @@ const WIDTHS = [1440, 1280, 390];
 
 for (const theme of THEMES) {
   test(`${theme}: 주요 화면에 가로 넘침이 없고 h1이 하나다`, async ({ page }) => {
+    // 27 page loads per theme; the default 30s is too tight when workers run in parallel.
+    test.setTimeout(120_000);
     await useTheme(page, theme);
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
