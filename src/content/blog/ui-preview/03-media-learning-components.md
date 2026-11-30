@@ -2,10 +2,10 @@
 title: "상세 글 UI 검증: 이미지·도식·접기"
 description: "일반 이미지와 전체 너비 이미지, 캡션, 라이트박스, 텍스트 개념도와 접기 요소를 점검하는 임시 테스트 글입니다."
 date: 2026-10-26
-slug: "ui-preview/media-learning-components"
 category: "UI Preview"
 tags:
     - Learning
+slug: "ui-preview/media-learning-components"
 aliases:
     - "/blog/ui-preview/03-media-learning-components/"
 ---

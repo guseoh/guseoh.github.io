@@ -106,6 +106,12 @@ npm run new -- jpa/fetch-join "페치 조인은 왜 필요할까?"
 
 초안(`draft: true`)과 UI 점검용 글(`ui-preview/`)은 `npm run dev`에서만 보입니다.
 
+제목 번호·목록 기호·빈 줄·frontmatter 순서는 포맷터가 맞춥니다. 작성 규칙과 선택 항목은 [docs/WRITING.md](docs/WRITING.md)에 있습니다.
+
+```bash
+npm run format -- jpa/fetch-join   # 경로를 빼면 전체 글
+```
+
 프로덕션 빌드:
 
 ```bash

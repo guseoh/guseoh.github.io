@@ -1,0 +1,74 @@
+---
+// Collapse / expand for the article's side columns (site panel, contents).
+// The choice is remembered and applied before paint (BaseLayout head script).
+// Columns stay in the grid when hidden, so the article never moves.
+interface Props {
+  hasToc: boolean;
+}
+
+const { hasToc } = Astro.props as Props;
+---
+<button
+  type="button"
+  class="side-rail side-rail--panel"
+  data-side-toggle="panel"
+  aria-controls="site-panel"
+  aria-expanded="false"
+  aria-label="왼쪽 패널 펼치기"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"></rect><path d="M9.5 4.5v15M13.5 10l2 2-2 2"></path></svg>
+  <span>탐색</span>
+</button>
+{hasToc && (
+  <button
+    type="button"
+    class="side-rail side-rail--toc"
+    data-side-toggle="toc"
+    aria-controls="post-toc"
+    aria-expanded="false"
+    aria-label="목차 펼치기"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"></rect><path d="M14.5 4.5v15M10.5 10l-2 2 2 2"></path></svg>
+    <span>목차</span>
+  </button>
+)}
+
+<script>
+  type Side = "panel" | "toc";
+  const STORAGE_KEY = "article-sides";
+  const root = document.documentElement;
+  const attribute = { panel: "hidePanel", toc: "hideToc" } as const;
+
+  const isOpen = (side: Side) => !(attribute[side] in root.dataset);
+
+  const sync = () => {
+    document.querySelectorAll<HTMLButtonElement>("[data-side-toggle]").forEach((button) => {
+      button.setAttribute("aria-expanded", String(isOpen(button.dataset.sideToggle as Side)));
+    });
+  };
+
+  const save = () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ panel: isOpen("panel"), toc: isOpen("toc") }));
+    } catch {
+      // Storage may be unavailable; the toggle still works for this page.
+    }
+  };
+
+  document.addEventListener("click", (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>("[data-side-toggle]");
+    if (!button) return;
+    const side = button.dataset.sideToggle as Side;
+    if (isOpen(side)) root.dataset[attribute[side]] = "";
+    else delete root.dataset[attribute[side]];
+    sync();
+    save();
+    // Keep keyboard focus on the control that now represents this column.
+    const next = isOpen(side)
+      ? document.querySelector<HTMLElement>(`.side-collapse[data-side-toggle="${side}"]`)
+      : document.querySelector<HTMLElement>(`.side-rail[data-side-toggle="${side}"]`);
+    next?.focus();
+  });
+
+  sync();
+</script>

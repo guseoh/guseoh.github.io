@@ -4,11 +4,11 @@ description: "HTTP 요청 사이에서 로그인 상태를 유지하기 위해 �
 date: 2026-08-05
 lastVerified: 2026-08-05
 category: "Spring Security"
+series: "spring-security-basics"
+chapter: 2
 tags:
     - Cookie
     - Session
-series: "spring-security-basics"
-chapter: 2
 ---
 
 ## 1. 들어가기 전
@@ -24,7 +24,7 @@ HTTP는 기본적으로 **무상태(Stateless)** 특성을 가진다. 각 요청
 
 - 서버는 로그인한 사용자의 상태를 보관한다.
 - 브라우저는 이후 요청에서 서버가 해당 상태를 찾을 수 있는 값을 전달한다.
-  
+
 세션 기반 인증에서는 **세션이 서버의 로그인 상태를 보관하고, 쿠키가 세션을 식별하는 값을 요청마다 전달한다.**
 
 ## 2. 쿠키와 세션은 서로 다른 역할을 맡는다
@@ -108,10 +108,9 @@ Set-Cookie: JSESSIONID=4F91A2C8D7E6; Path=/; HttpOnly
 
 ![서버 응답의 Set-Cookie 헤더로 브라우저에 세션 ID를 전달하는 예시](<스크린샷 2026-08-05 144903.png> "caption: 응답의 Set-Cookie 헤더에 담긴 세션 ID를 브라우저가 쿠키로 보관합니다.")
 
-이 시점부터 브라우저와 서버가 보관하는 값은 분리된다. **브라우저에는 세션 ID가 남고, 서버에는 그 ID와 연결된 인증 상태가 저장**된다. 아이디와 비밀번호는 사용자를 처음 인증하는 데 사용되며, 이후 요청에서 로그인 상태를 확인하기 위해 매번 다시 보내지는 않는다. 
+이 시점부터 브라우저와 서버가 보관하는 값은 분리된다. **브라우저에는 세션 ID가 남고, 서버에는 그 ID와 연결된 인증 상태가 저장**된다. 아이디와 비밀번호는 사용자를 처음 인증하는 데 사용되며, 이후 요청에서 로그인 상태를 확인하기 위해 매번 다시 보내지는 않는다.
 
 Spring Security 공식문서의 [Persisting Authentication](https://docs.spring.io/spring-security/reference/servlet/authentication/persistence.html)에서는 로그인 전 요청, 인증 정보 제출, 새로운 세션 쿠키 발급, 이후 요청에서의 쿠키 전송 과정을 실제 HTTP 메시지 형태로 확인할 수 있다.
-
 
 ### 3.2 후속 요청에는 세션 ID 쿠키가 포함된다
 

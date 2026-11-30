@@ -5,11 +5,11 @@ date: 2026-08-05
 updated: 2026-08-06
 lastVerified: 2026-08-06
 category: "Spring Security"
+series: "spring-security-basics"
+chapter: 3
 tags:
     - Authentication
     - Authorization
-series: "spring-security-basics"
-chapter: 3
 ---
 
 ## 1. 들어가기 전
