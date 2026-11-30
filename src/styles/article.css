@@ -2248,15 +2248,6 @@ html[data-theme="dark"] .post img.light-bg {
 
 /* Section blocks */
 
-.about-principles {
-  display: grid;
-  gap: 0.4775rem;
-  margin: 0.7162rem 0 0.955rem;
-  padding-left: 1.146rem;
-  color: var(--muted-readable);
-  line-height: 1.65;
-}
-
 /* Series box */
 
 .post-learning-path__head {

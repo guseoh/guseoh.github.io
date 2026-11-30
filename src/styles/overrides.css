@@ -290,8 +290,6 @@ html[data-theme="dark"] .post {
 }
 .blog-sort :is(a, span) { padding: 0.2865rem 0.6208rem; border: 1px solid var(--border); border-radius: 0.4298rem; font-size: 0.8125rem; }
 .category-menu__children-label { color: var(--muted-readable); font-size: 0.75rem; margin: 0.2388rem 0.6208rem; }
-.about-featured { margin-bottom: 0.955rem; }
-.about-featured ul { margin-bottom: 0; }
 .table-scroll-hint { color: var(--muted-readable); font-size: 0.8125rem; margin-bottom: 0.2388rem; }
 .table-scroll-hint[hidden] { display: none; }
 .post-toc__expand { border: 0; background: transparent; color: var(--link); padding: 0.2388rem 0.2865rem; cursor: pointer; font-size: 0.75rem; }

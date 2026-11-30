@@ -24,55 +24,51 @@ const structuredData = [
 ---
 
 <BaseLayout
-  title="devjune.dev | About"
+  title="devjune.dev | 소개"
   description={`개인 기술 블로그 소개 - ${SITE_DESCRIPTION}`}
   structuredData={structuredData}
 >
-  <section class="hero about-hero">
-    <p class="about-hero__eyebrow">About</p>
-    <h1>문제를 이해하고 검증하면서 백엔드 기본기를 쌓고 있습니다.</h1>
-    <p>
-      기능을 구현한 사실만 남기기보다, 어떤 문제를 발견했고 무엇을 기준으로 설계했으며
-      테스트와 운영에서 무엇을 확인했는지 기록합니다.
-    </p>
-  </section>
+  <article class="about-page">
+    <header class="about-page__header">
+      <p class="about-page__eyebrow">소개</p>
+      <h1>문제를 이해하고 검증하면서 백엔드 기본기를 쌓고 있습니다.</h1>
+      <p class="about-page__lead">
+        기능을 구현한 사실만 남기기보다, 어떤 문제를 발견했고 무엇을 기준으로 설계했으며
+        테스트와 운영에서 무엇을 확인했는지 기록합니다.
+      </p>
+      <nav class="about-page__links" aria-label="연락과 구독">
+        <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="/blog/">전체 글</a>
+        <a href="/rss.xml">RSS</a>
+      </nav>
+    </header>
 
-  {featuredPosts.length > 0 && (
-    <section class="about-panel about-featured" aria-labelledby="about-featured-title">
-      <h2 id="about-featured-title">처음 읽기 좋은 글</h2>
-      <ul>{featuredPosts.map((post) => <li><a href={getPostPath(post)}>{post.data.title}</a></li>)}</ul>
-    </section>
-  )}
-
-  <div class="about-grid">
-    <section class="about-panel">
-      <h2>지금 집중하는 방향</h2>
+    <section aria-labelledby="about-focus-title">
+      <h2 id="about-focus-title">지금 집중하는 방향</h2>
       <p>
         Java와 Spring 기반 백엔드의 기본기를 다지면서 설계, 데이터 정합성, 보안, 성능과 운영 검증을
         실제 코드와 학습 기록으로 연결하고 있습니다.
       </p>
+      <ul class="about-page__tech" aria-label="주요 관심 기술">
+        {CORE_TECH_TAGS.map((tag) => <li>{tag}</li>)}
+      </ul>
     </section>
 
-    <section class="about-panel">
-      <h2>주요 관심 기술</h2>
-      <div class="about-tech-list" aria-label="주요 관심 기술">
-        {CORE_TECH_TAGS.map((tag) => <span>{tag}</span>)}
-      </div>
-    </section>
+    {featuredPosts.length > 0 && (
+      <section aria-labelledby="about-featured-title">
+        <h2 id="about-featured-title">처음 읽기 좋은 글</h2>
+        <ul>{featuredPosts.map((post) => <li><a href={getPostPath(post)}>{post.data.title}</a></li>)}</ul>
+      </section>
+    )}
 
-    <section class="about-panel about-panel--wide">
-      <h2>기록 원칙</h2>
-      <ul class="about-principles">
+    <section aria-labelledby="about-principles-title">
+      <h2 id="about-principles-title">기록 원칙</h2>
+      <ul>
         <li>현재 코드와 공식 자료로 확인한 범위만 완료 또는 검증됐다고 표현합니다.</li>
         <li>결정된 내용과 아직 열려 있는 선택을 구분해 기록합니다.</li>
         <li>AI 도구는 구현과 검토를 보조하지만 작업 범위와 최종 판단은 사용자가 통제합니다.</li>
         <li>실행하지 않은 테스트나 운영 검증을 성공했다고 보고하지 않습니다.</li>
       </ul>
-      <div class="about-actions">
-        <a href={GITHUB_URL} target="_blank" rel="noreferrer">GitHub</a>
-        <a href="/blog/">전체 글</a>
-        <a href="/rss.xml">RSS</a>
-      </div>
     </section>
-  </div>
+  </article>
 </BaseLayout>

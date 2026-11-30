@@ -6,6 +6,7 @@ import "../../styles/article-prose.css";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import CategoryIcon from "../../components/CategoryIcon.astro";
 import PostComments from "../../components/PostComments.astro";
+import PostAuthor from "../../components/post/PostAuthor.astro";
 import PostCodeEnhancer from "../../components/post/PostCodeEnhancer.astro";
 import PostHeadingEnhancer from "../../components/post/PostHeadingEnhancer.astro";
 import PostShareControls from "../../components/post/PostShareControls.astro";
@@ -390,6 +391,8 @@ const breadcrumbStructuredData = {
         </nav>
 
         <PostRelatedPosts relatedPosts={relatedPosts} />
+
+        <PostAuthor />
 
         <p class="post-feedback">
           내용에 오류가 있나요?
