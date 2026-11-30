@@ -5,7 +5,7 @@ import CategoryIcon from "../../components/CategoryIcon.astro";
 import PostCard from "../../components/PostCard.astro";
 import { buildCategorySummary, filterPostsByCategory } from "../../utils/categories";
 import { getPublishedPosts } from "../../utils/content/posts";
-import { SITE_DESCRIPTION, getPostPath, sortPostsByDate } from "../../utils/posts";
+import { SITE_DESCRIPTION, sortPostsByDate } from "../../utils/posts";
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -50,7 +50,7 @@ const categorySummary = buildCategorySummary(allPosts);
     <><ul class="post-list">
       {posts.map((post) => (
         <li>
-          <PostCard post={post} variant="default" />
+          <PostCard post={post} />
         </li>
       ))}
     </ul></>

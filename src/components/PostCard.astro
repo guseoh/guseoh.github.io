@@ -1,42 +1,38 @@
 ---
+// One list item used by every post list: home, /blog, categories, tags.
+// Title, one-line summary, then date · reading time · category, then up to
+// three tags. The category is not repeated as a tag.
 import type { CollectionEntry } from "astro:content";
-import PostMetaBadges from "./PostMetaBadges.astro";
+import { getCategoryName, getCategorySlug } from "../utils/categories";
 import { formatPostDate, getPostDescription, getPostPath, getPostSlug, getReadingTime } from "../utils/posts";
+import { formatTagName, getTagHref, resolveTagSlug } from "../utils/tags";
 
 interface Props {
   post: CollectionEntry<"blog">;
-  variant?: "default" | "latest" | "updated";
-  featured?: boolean;
+  headingLevel?: 2 | 3;
 }
 
-const { post, variant = "default", featured = false } = Astro.props as Props;
-const isLatest = variant === "latest";
-const isUpdated = variant === "updated";
-const readingTime = getReadingTime(post);
-const description = getPostDescription(post);
-const postPath = getPostPath(post);
-const postSlug = getPostSlug(post);
-const hasMeaningfulUpdate = Boolean(post.data.updated && post.data.updated.valueOf() > post.data.date.valueOf());
-const showUpdatedDate = isUpdated && hasMeaningfulUpdate;
-const displayDate = showUpdatedDate ? post.data.updated! : post.data.date;
+const { post, headingLevel = 2 } = Astro.props as Props;
+const Heading = headingLevel === 3 ? "h3" : "h2";
+const categorySlug = getCategorySlug(post);
+const tags = post.data.tags
+  .filter((tag) => resolveTagSlug(tag) !== categorySlug)
+  .slice(0, 3);
 ---
 
-<article class:list={["card", "post-card", isLatest && "post-card--latest", isUpdated && "post-card--updated", featured && "post-card--featured"]} data-post-slug={postSlug}>
-  {featured && <span class="post-card__eyebrow">최근 발행</span>}
-  <header class="post-card__header">
-    <h2><a href={postPath}>{post.data.title}</a></h2>
-  </header>
-
-  <p class="post-card__description">{description}</p>
-
-  <div class="post-card__footer">
-    <div class="post-card__meta">
-      <span>{showUpdatedDate ? "수정" : "작성"}</span>
-      <time datetime={displayDate.toISOString()}>{formatPostDate(displayDate)}</time>
-      <span aria-hidden="true">·</span>
-      <span>{readingTime}</span>
-    </div>
-
-    <PostMetaBadges category={post.data.category} tags={post.data.tags} maxTags={isLatest ? 3 : 4} />
-  </div>
+<article class="post-item" data-post-slug={getPostSlug(post)}>
+  <Heading class="post-item__title"><a href={getPostPath(post)}>{post.data.title}</a></Heading>
+  <p class="post-item__description">{getPostDescription(post)}</p>
+  <p class="post-item__meta">
+    <time datetime={post.data.date.toISOString()}>{formatPostDate(post.data.date)}</time>
+    <span aria-hidden="true">·</span>
+    <span>{getReadingTime(post)}</span>
+    <span aria-hidden="true">·</span>
+    <a href={`/categories/${categorySlug}/`}>{getCategoryName(post)}</a>
+  </p>
+  {tags.length > 0 && (
+    <ul class="post-item__tags" aria-label="태그">
+      {tags.map((tag) => <li><a href={getTagHref(tag)}>#{formatTagName(tag)}</a></li>)}
+    </ul>
+  )}
 </article>

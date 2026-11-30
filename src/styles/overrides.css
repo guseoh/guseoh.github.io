@@ -146,31 +146,8 @@ html[data-theme="dark"] .post {
   padding-bottom: 0.5253rem;
 }
 
-.post-card--featured {
-  border-color: color-mix(in srgb, var(--accent) 34%, var(--border));
-  background: linear-gradient(
-    135deg,
-    color-mix(in srgb, var(--accent-soft) 48%, var(--card-bg)),
-    var(--card-bg) 66%
-  );
-}
-
-.post-card__eyebrow {
-  display: block;
-  color: var(--link);
-  font-size: 0.75rem;
-  font-weight: 800;
-  line-height: 1.25;
-}
-
-.post-card--featured .post-card__header h2 {
-  font-size: 1.25rem;
-  text-wrap: pretty;
-}
-
 /* All Posts: grid cards stay compact, list cards get a scan-friendly meta rail. */
 
-.post-list--switch[data-view="grid"] .post-card,
 .search-results .post-card {
   border-radius: 10px;
 }
@@ -214,15 +191,6 @@ html[data-theme="dark"] .post {
 }
 
 /* Keep the homepage's four recent posts balanced while archive grids use three columns. */
-@media (min-width: 1200px) {
-  .home-post-list.post-list--switch[data-view="grid"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .post-list--switch:not(.home-post-list)[data-view="grid"] {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
 
 @media (max-width: 760px) {
   .archive-hero--simple h1 {
@@ -365,19 +333,6 @@ html[data-theme="dark"] .post {
 .home-featured-card:focus-visible {
   transform: translateY(-2px);
   box-shadow: 0 12px 30px -24px var(--shadow);
-}
-.home-post-list .post-card--featured {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
-  background: linear-gradient(120deg, color-mix(in srgb, var(--accent-soft) 65%, var(--card-bg)), var(--card-bg) 75%);
-}
-.home-post-list .post-card--featured .post-card__eyebrow {
-  letter-spacing: 0.02em;
-}
-.home-post-list .post-card:not(.post-card--featured) .post-card__description {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
 }
 .home-post-list .post-card:hover,
 .home-post-list .post-card:focus-within {

@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import PostCard from "../../components/PostCard.astro";
+import PostYearList from "../../components/PostYearList.astro";
 import Pagination from "../../components/Pagination.astro";
 import { getPublishedPostsSorted } from "../../utils/content/posts";
 import { getPostSlug, POSTS_PER_PAGE, SITE_DESCRIPTION } from "../../utils/posts";
@@ -26,13 +26,7 @@ const totalPages = getPageCount(posts.length, POSTS_PER_PAGE);
       </div>
     </div>
 
-    <ul id="blog-post-list" class="post-list post-list--switch" data-view="grid" data-post-list>
-      {pagePosts.map((post) => (
-        <li>
-          <PostCard post={post} variant="default" />
-        </li>
-      ))}
-    </ul>
+    <PostYearList posts={pagePosts} id="blog-post-list" />
 
     <Pagination currentPage={1} totalPages={totalPages} basePath="/blog" />
   </section>
