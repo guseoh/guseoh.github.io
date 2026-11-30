@@ -32,6 +32,7 @@
   --accent: #0a7185;
   --accent-strong: #0f4c81;
   --accent-soft: rgba(10, 113, 133, 0.12);
+  --focus-ring: #0a7185;
   --page-glow: rgba(10, 113, 133, 0.08);
   --home-glow: rgba(10, 113, 133, 0.12);
   --home-hero-surface-mix: 57%;
@@ -104,6 +105,7 @@ html[data-theme="dark"] {
   --accent: #a8a8a8;
   --accent-strong: #d2d2d2;
   --accent-soft: rgba(175, 175, 175, 0.1);
+  --focus-ring: #c4c4c4;
   --page-glow: transparent;
   --home-glow: rgba(255, 255, 255, 0.035);
   --home-hero-surface-mix: 35%;
