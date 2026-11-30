@@ -75,11 +75,42 @@ test("맨 위로 버튼은 키보드로 동작한다", async ({ page }) => {
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(10);
 });
 
-test("시리즈 글은 상단 배너에서 순서와 목록을 보여준다", async ({ page }) => {
+test("좁은 화면의 시리즈 글은 상단 배너에서 순서와 목록을 보여준다", async ({ page }) => {
+  // Wide screens show the same list in the docked site panel instead.
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/blog/security/basic2/");
   const banner = page.locator(".post-series-banner");
   await expect(banner.locator("summary")).toContainText("2 / 3");
   await banner.locator("summary").click();
   await expect(banner.locator("[aria-current='page']")).toHaveText("쿠키와 세션 기반 인증은 어떻게 동작할까?");
   await expect(banner.getByRole("link", { name: "인증과 인가는 무엇일까?" })).toHaveAttribute("href", "/blog/security/basic1/");
+});
+
+test("넓은 화면에서 본문은 화면 정중앙에 있고 왼쪽 패널과 목차가 양옆에 붙는다", async ({ page }) => {
+  for (const width of [1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/blog/security/basic2/");
+    const box = (selector: string) => page.locator(selector).first().evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      return { left: rect.left, right: rect.right };
+    });
+    const column = await box(".post-column");
+    expect(Math.abs((column.left + column.right) / 2 - width / 2), `${width}px`).toBeLessThanOrEqual(1);
+    await expect(page.locator(".site-panel--docked")).toBeVisible();
+    await expect(page.locator("aside.post-toc")).toBeVisible();
+  }
+  const panel = page.getByRole("navigation", { name: "블로그 탐색" });
+  await expect(panel.locator("a[aria-current='page']").first()).toHaveText("쿠키와 세션 기반 인증은 어떻게 동작할까?");
+});
+
+test("왼쪽 패널은 다른 주제를 펼치고 제목·태그로 글을 걸러 낸다", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/blog/security/basic2/");
+  const panel = page.getByRole("navigation", { name: "블로그 탐색" });
+  await panel.getByRole("button", { name: "JPA 글 목록 펼치기" }).click();
+  await expect(panel.getByRole("link", { name: "JPA 연관관계 매핑: 객체 참조와 외래 키" })).toBeVisible();
+  await panel.getByRole("searchbox").fill("Hibernate");
+  await expect(panel.locator("[data-site-panel-result-list] a")).toHaveCount(2);
+  await panel.getByRole("searchbox").press("Enter");
+  await expect(page).toHaveURL(/\/blog\/jpa\//);
 });

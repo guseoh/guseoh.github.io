@@ -7,6 +7,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import CategoryIcon from "../../components/CategoryIcon.astro";
 import PostComments from "../../components/PostComments.astro";
 import PostAuthor from "../../components/post/PostAuthor.astro";
+import SitePanel from "../../components/layout/SitePanel.astro";
 import PostCodeEnhancer from "../../components/post/PostCodeEnhancer.astro";
 import PostHeadingEnhancer from "../../components/post/PostHeadingEnhancer.astro";
 import PostShareControls from "../../components/post/PostShareControls.astro";
@@ -215,12 +216,14 @@ const breadcrumbStructuredData = {
   updatedTime={(post.data.updated ?? post.data.date).toISOString()}
   type="article"
   wideContent={true}
+  ownPanel={true}
   structuredData={[postStructuredData, breadcrumbStructuredData]}
   canonicalUrl={canonicalPath}
 >
   <PostReadingProgress />
 
   <div class:list={["post-view", tocHeadings.length === 0 && "post-view--single"]}>
+    <SitePanel docked current={post} />
     <PostToc headings={tocHeadings} />
 
     <div class="post-column">

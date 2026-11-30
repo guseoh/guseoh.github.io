@@ -84,3 +84,16 @@ test("시리즈 글은 시리즈 페이지에서 순서대로 보인다", async 
     "/blog/security/basic3/"
   ]);
 });
+
+test("헤더의 탐색 버튼은 서랍 패널을 열고 Esc로 닫는다", async ({ page }) => {
+  await page.goto("/");
+  const toggle = page.getByRole("button", { name: "블로그 탐색 열기" });
+  const panel = page.getByRole("navigation", { name: "블로그 탐색" });
+  await expect(panel).toBeHidden();
+  await toggle.click();
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole("searchbox")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(toggle).toBeFocused();
+});

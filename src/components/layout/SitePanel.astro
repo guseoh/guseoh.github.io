@@ -1,0 +1,324 @@
+---
+// Site panel: search box, the current series, topics (categories) with their
+// posts, and series. Docked in the article page's left column on wide screens,
+// a slide-in drawer (header ☰) everywhere else.
+//
+// Built to scale with many posts: only topic names/counts and the current
+// topic's posts are in the HTML. Other topics and the filter read /nav.json on
+// first use, and each topic shows at most POSTS_PER_TOPIC posts.
+import type { CollectionEntry } from "astro:content";
+import { SITE } from "../../config/site";
+import { buildCategorySummary, getCategorySlug } from "../../utils/categories";
+import { getPublishedPostsSorted } from "../../utils/content/posts";
+import { getSeriesPosts } from "../../utils/postNavigation";
+import { getPostPath } from "../../utils/posts";
+import { buildSeriesSummary, getSeriesMetadata } from "../../utils/series";
+
+interface Props {
+  docked?: boolean;
+  current?: CollectionEntry<"blog">;
+}
+
+const POSTS_PER_TOPIC = 10;
+const SERIES_LIMIT = 5;
+
+const { docked = false, current } = Astro.props as Props;
+const posts = await getPublishedPostsSorted();
+const topics = buildCategorySummary(posts).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ko"));
+const series = buildSeriesSummary(posts);
+const currentPath = current ? getPostPath(current) : Astro.url.pathname;
+const currentTopic = current
+  ? getCategorySlug(current)
+  : Astro.url.pathname.match(/^\/categories\/([^/]+)\//)?.[1] ?? "";
+const topicPosts = posts.filter((post) => getCategorySlug(post) === currentTopic);
+// Show the current post even in a long topic: a window of POSTS_PER_TOPIC
+// posts around it, with links to the rest on the category page.
+const currentIndex = topicPosts.findIndex((post) => getPostPath(post) === currentPath);
+const windowStart = currentIndex < POSTS_PER_TOPIC
+  ? 0
+  : Math.min(currentIndex - Math.floor(POSTS_PER_TOPIC / 2), topicPosts.length - POSTS_PER_TOPIC);
+
+const seriesMeta = current?.data.series ? getSeriesMetadata(current.data.series) : undefined;
+const seriesPosts = seriesMeta && current ? getSeriesPosts(posts, current.data.series) : [];
+const seriesIndex = seriesPosts.findIndex((post) => getPostPath(post) === currentPath);
+const showCurrentSeries = seriesMeta && seriesPosts.length > 1 && seriesIndex >= 0;
+---
+
+<div
+  id="site-panel"
+  class:list={["site-panel", docked && "site-panel--docked"]}
+  role="navigation"
+  aria-label="블로그 탐색"
+  data-site-panel
+  data-posts-per-topic={POSTS_PER_TOPIC}
+  data-current-path={currentPath}
+>
+  <div class="site-panel__head">
+    <a class="site-panel__brand" href="/">{SITE.title}</a>
+    <button type="button" class="site-panel__close" data-site-panel-close aria-label="탐색 패널 닫기">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+    </button>
+  </div>
+
+  <div class="site-panel__search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+    <input
+      type="search"
+      data-site-panel-search
+      aria-label="제목·주제·태그로 글 찾기"
+      placeholder="제목·주제·태그로 찾기"
+      autocomplete="off"
+    />
+  </div>
+
+  <div class="site-panel__body" data-site-panel-body>
+    <section class="site-panel__results" data-site-panel-results hidden aria-live="polite">
+      <p class="site-panel__label" data-site-panel-results-label></p>
+      <ul class="site-panel__result-list" data-site-panel-result-list></ul>
+      <a class="site-panel__fulltext" data-site-panel-fulltext href="/search/">본문·코드까지 검색하기 <kbd>Ctrl K</kbd></a>
+    </section>
+
+    <div data-site-panel-tree>
+      {showCurrentSeries && (
+        <section class="site-panel__section site-panel__now" aria-labelledby="site-panel-series-now">
+          <p class="site-panel__label" id="site-panel-series-now">이 글의 시리즈</p>
+          <a class="site-panel__now-title" href={`/series/${seriesMeta!.id}/`}>{seriesMeta!.title}</a>
+          <div class="site-panel__progress" aria-hidden="true">
+            <span style={`width: ${((seriesIndex + 1) / seriesPosts.length) * 100}%`}></span>
+          </div>
+          <p class="site-panel__progress-text">{seriesPosts.length}편 중 {seriesIndex + 1}번째</p>
+          <ol class="site-panel__posts site-panel__posts--numbered">
+            {seriesPosts.map((post) => (
+              <li>
+                <a href={getPostPath(post)} aria-current={getPostPath(post) === currentPath ? "page" : undefined}>{post.data.title}</a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      <section class="site-panel__section" aria-labelledby="site-panel-topics">
+        <p class="site-panel__label" id="site-panel-topics">주제</p>
+        <a class="site-panel__all" href="/blog/" aria-current={Astro.url.pathname === "/blog/" ? "page" : undefined}>
+          <span>전체 글</span><span class="site-panel__count">{posts.length}</span>
+        </a>
+        <ul class="site-panel__topics">
+          {topics.map(({ slug, name, count }) => {
+            const open = slug === currentTopic;
+            return (
+              <li class="site-panel__topic" data-topic={slug} data-count={count}>
+                <div class="site-panel__topic-row">
+                  <button
+                    type="button"
+                    class="site-panel__toggle"
+                    aria-expanded={open ? "true" : "false"}
+                    aria-controls={`site-panel-topic-${slug}`}
+                    aria-label={`${name} 글 목록 ${open ? "접기" : "펼치기"}`}
+                    data-topic-toggle
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"></path></svg>
+                  </button>
+                  <a href={`/categories/${slug}/`} aria-current={Astro.url.pathname === `/categories/${slug}/` ? "page" : undefined}>{name}</a>
+                  <span class="site-panel__count">{count}</span>
+                </div>
+                <ul
+                  id={`site-panel-topic-${slug}`}
+                  class="site-panel__posts"
+                  data-topic-posts
+                  data-loaded={open ? "true" : "false"}
+                  hidden={!open}
+                >
+                  {open && windowStart > 0 && (
+                    <li class="site-panel__more"><a href={`/categories/${slug}/`}>↑ 최근 글 {windowStart}편</a></li>
+                  )}
+                  {open && topicPosts.slice(windowStart, windowStart + POSTS_PER_TOPIC).map((post) => (
+                    <li>
+                      <a href={getPostPath(post)} aria-current={getPostPath(post) === currentPath ? "page" : undefined}>{post.data.title}</a>
+                    </li>
+                  ))}
+                  {open && topicPosts.length > windowStart + POSTS_PER_TOPIC && (
+                    <li class="site-panel__more"><a href={`/categories/${slug}/`}>{topicPosts.length - windowStart - POSTS_PER_TOPIC}편 더 보기 →</a></li>
+                  )}
+                </ul>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {series.length > 0 && (
+        <section class="site-panel__section" aria-labelledby="site-panel-series">
+          <p class="site-panel__label" id="site-panel-series">시리즈</p>
+          <ul class="site-panel__series">
+            {series.slice(0, SERIES_LIMIT).map((entry) => (
+              <li>
+                <a href={`/series/${entry.id}/`} aria-current={seriesMeta?.id === entry.id ? "true" : undefined}>{entry.title}</a>
+                <span class="site-panel__count">{entry.count}</span>
+              </li>
+            ))}
+          </ul>
+          {series.length > SERIES_LIMIT && <a class="site-panel__more-link" href="/series/">시리즈 전체 {series.length}개 보기 →</a>}
+        </section>
+      )}
+    </div>
+  </div>
+
+  <div class="site-panel__foot">
+    <a href="/tags/">태그</a>
+    <a href="/rss.xml">RSS</a>
+    <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</div>
+<div class="site-panel-backdrop" data-site-panel-backdrop hidden></div>
+
+<script>
+  type NavPost = { title: string; url: string; date: string; category: string; categoryName: string; tags: string[] };
+
+  const panel = document.querySelector<HTMLElement>("[data-site-panel]");
+  const backdrop = document.querySelector<HTMLElement>("[data-site-panel-backdrop]");
+  const openers = document.querySelectorAll<HTMLButtonElement>("[data-site-panel-open]");
+  const search = panel?.querySelector<HTMLInputElement>("[data-site-panel-search]");
+  const tree = panel?.querySelector<HTMLElement>("[data-site-panel-tree]");
+  const results = panel?.querySelector<HTMLElement>("[data-site-panel-results]");
+  const resultList = panel?.querySelector<HTMLUListElement>("[data-site-panel-result-list]");
+  const resultLabel = panel?.querySelector<HTMLElement>("[data-site-panel-results-label]");
+  const fulltext = panel?.querySelector<HTMLAnchorElement>("[data-site-panel-fulltext]");
+  const perTopic = Number(panel?.dataset.postsPerTopic ?? 10);
+  const currentPath = panel?.dataset.currentPath ?? location.pathname;
+  const dockedMedia = window.matchMedia("(min-width: 1360px)");
+  const RESULT_LIMIT = 30;
+
+  let navPosts: Promise<NavPost[]> | null = null;
+  let lastOpener: HTMLElement | null = null;
+  const loadNav = () => (navPosts ??= fetch("/nav.json").then((response) => response.json() as Promise<NavPost[]>));
+
+  const isDocked = () => Boolean(panel?.classList.contains("site-panel--docked") && dockedMedia.matches);
+  const isOpen = () => document.documentElement.classList.contains("site-panel-open");
+
+  const syncInert = () => {
+    if (!panel) return;
+    panel.inert = !isDocked() && !isOpen();
+  };
+
+  const setOpen = (open: boolean) => {
+    if (!panel || !backdrop) return;
+    document.documentElement.classList.toggle("site-panel-open", open);
+    backdrop.hidden = !open;
+    openers.forEach((button) => button.setAttribute("aria-expanded", String(open)));
+    syncInert();
+    if (open) {
+      search?.focus();
+    } else {
+      lastOpener?.focus();
+    }
+  };
+
+  const postLink = (post: NavPost) => {
+    const link = document.createElement("a");
+    link.href = post.url;
+    link.textContent = post.title;
+    if (post.url === currentPath) link.setAttribute("aria-current", "page");
+    return link;
+  };
+
+  const fillTopic = async (list: HTMLUListElement, topic: string) => {
+    if (list.dataset.loaded === "true") return;
+    list.dataset.loaded = "true";
+    const all = (await loadNav()).filter((post) => post.category === topic);
+    const items = all.slice(0, perTopic).map((post) => {
+      const item = document.createElement("li");
+      item.append(postLink(post));
+      return item;
+    });
+    if (all.length > perTopic) {
+      const more = document.createElement("li");
+      more.className = "site-panel__more";
+      const link = document.createElement("a");
+      link.href = `/categories/${topic}/`;
+      link.textContent = `${all.length - perTopic}편 더 보기 →`;
+      more.append(link);
+      items.push(more);
+    }
+    list.replaceChildren(...items);
+  };
+
+  panel?.querySelectorAll<HTMLButtonElement>("[data-topic-toggle]").forEach((toggle) => {
+    toggle.addEventListener("click", async () => {
+      const topic = toggle.closest<HTMLElement>("[data-topic]");
+      const list = topic?.querySelector<HTMLUListElement>("[data-topic-posts]");
+      if (!topic || !list) return;
+      const expand = toggle.getAttribute("aria-expanded") !== "true";
+      const name = topic.querySelector(".site-panel__topic-row a")?.textContent ?? "";
+      toggle.setAttribute("aria-expanded", String(expand));
+      toggle.setAttribute("aria-label", `${name} 글 목록 ${expand ? "접기" : "펼치기"}`);
+      list.hidden = !expand;
+      if (expand) await fillTopic(list, topic.dataset.topic ?? "");
+    });
+  });
+
+  const normalize = (value: string) => value.toLowerCase().replace(/\s+/g, " ").trim();
+
+  const runFilter = async () => {
+    if (!search || !tree || !results || !resultList || !resultLabel || !fulltext) return;
+    const query = normalize(search.value);
+    fulltext.href = query ? `/search/?q=${encodeURIComponent(search.value.trim())}` : "/search/";
+    if (!query) {
+      results.hidden = true;
+      tree.hidden = false;
+      return;
+    }
+    const matches = (await loadNav()).filter((post) =>
+      normalize([post.title, post.categoryName, ...post.tags].join(" ")).includes(query));
+    if (normalize(search.value) !== query) return;
+    tree.hidden = true;
+    results.hidden = false;
+    resultLabel.textContent = matches.length > 0 ? `제목·주제·태그 일치 ${matches.length}편` : "일치하는 글이 없습니다";
+    resultList.replaceChildren(...matches.slice(0, RESULT_LIMIT).map((post) => {
+      const item = document.createElement("li");
+      const link = postLink(post);
+      const meta = document.createElement("span");
+      meta.textContent = `${post.categoryName} · ${post.date.replaceAll("-", ".")}`;
+      link.append(meta);
+      item.append(link);
+      return item;
+    }));
+  };
+
+  search?.addEventListener("input", () => { void runFilter(); });
+  search?.addEventListener("focus", () => { void loadNav(); }, { once: true });
+  search?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      const first = resultList?.querySelector<HTMLAnchorElement>("a");
+      if (!results?.hidden && first) {
+        event.preventDefault();
+        location.href = first.href;
+      }
+    } else if (event.key === "ArrowDown") {
+      const first = panel?.querySelector<HTMLAnchorElement>(results?.hidden ? "[data-site-panel-tree] a" : "[data-site-panel-result-list] a");
+      if (first) { event.preventDefault(); first.focus(); }
+    }
+  });
+
+  openers.forEach((button) => button.addEventListener("click", () => {
+    lastOpener = button;
+    setOpen(!isOpen());
+  }));
+  panel?.querySelector("[data-site-panel-close]")?.addEventListener("click", () => setOpen(false));
+  backdrop?.addEventListener("click", () => setOpen(false));
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isOpen()) setOpen(false);
+  });
+  dockedMedia.addEventListener("change", () => {
+    if (isDocked() && isOpen()) setOpen(false);
+    syncInert();
+  });
+  syncInert();
+
+  // Keep the current post visible inside a long docked list (panel scroll only).
+  const body = panel?.querySelector<HTMLElement>("[data-site-panel-body]");
+  const active = body?.querySelector<HTMLElement>("[aria-current='page']");
+  if (body && active && isDocked()) {
+    const offset = active.getBoundingClientRect().top - body.getBoundingClientRect().top;
+    if (offset > body.clientHeight - 40) body.scrollTop = offset - body.clientHeight / 2;
+  }
+</script>

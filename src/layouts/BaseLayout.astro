@@ -5,6 +5,7 @@ import "../styles/global.css";
 import Header from "../components/layout/Header.astro";
 import Footer from "../components/layout/Footer.astro";
 import SearchDialog from "../components/layout/SearchDialog.astro";
+import SitePanel from "../components/layout/SitePanel.astro";
 import LayoutScripts from "../components/layout/LayoutScripts.astro";
 import { SITE } from "../config/site";
 import { serializeInlineJson } from "../utils/serializeInlineJson";
@@ -30,6 +31,8 @@ interface Props {
   canonicalUrl?: string;
   refreshUrl?: string;
   robots?: string;
+  /** The page renders its own docked SitePanel (article pages). */
+  ownPanel?: boolean;
 }
 
 const {
@@ -44,7 +47,8 @@ const {
   structuredData,
   canonicalUrl: canonicalUrlOverride,
   refreshUrl,
-  robots
+  robots,
+  ownPanel = false
 } = Astro.props;
 
 const posts = await getPublishedPosts();
@@ -149,6 +153,7 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
       <Footer />
     </div>
     <SearchDialog />
+    {!ownPanel && <SitePanel />}
 
     <LayoutScripts />
   </body>
