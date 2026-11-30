@@ -6,6 +6,7 @@ import { rehypeTableScroll } from "./src/plugins/rehype-table-scroll.mjs";
 import { remarkCallout } from "./src/plugins/remark-callout.mjs";
 import { codeMetaShikiTransformer, remarkCodeMeta } from "./src/plugins/remark-code-meta.mjs";
 import { remarkLinkMention } from "./src/plugins/remark-link-mention.mjs";
+import { remarkWikilinks } from "./src/plugins/remark-wikilinks.mjs";
 import { remarkTableCaptions } from "./src/plugins/remark-table-captions.mjs";
 import { SITE } from "./src/config/site.ts";
 
@@ -40,6 +41,8 @@ export default defineConfig({
       // Korean labels for GFM footnotes ([^1]).
       remarkRehype: { footnoteLabel: "각주", footnoteBackLabel: "본문으로 돌아가기" },
       remarkPlugins: [
+        // Broken [[wikilinks]] in published posts fail `astro build`, only warn in dev.
+        [remarkWikilinks, { failOnMissing: process.argv.includes("build") }],
         remarkDemoteContentH1,
         remarkTableCaptions,
         remarkCallout,
