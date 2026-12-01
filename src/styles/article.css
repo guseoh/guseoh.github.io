@@ -2098,14 +2098,13 @@ html.post-lightbox-open {
  * to compare and roll back through the backup branch created for this work.
  */
 
-/* Keep the Korean UI readable at desktop widths without an abrupt breakpoint.
- * Rem-based type, spacing, icons and TOC share one fluid scale; this is not
- * a browser-zoom override. */
-
 @media (min-width: 981px) {
-  /* Fixed-pixel desktop dimensions do not follow rem; match their density too. */
+  html:has(.post-view) {
+    font-size: 90%;
+  }
+
   .site-header__inner {
-    min-height: 52px;
+    min-height: 3.25rem;
   }
 
   /* Every page title starts at the same distance below the header. */
@@ -2484,9 +2483,7 @@ html[data-theme="dark"] .post img.light-bg {
   max-width: 100%;
 }
 
-/* Ordinary diagrams do not fill the prose column. Small source images
- * keep intrinsic width, while all images preserve their aspect ratio.
- * Explicit {full-width} stays opt-in. The lightbox is outside .post__content. */
+/* Give standalone images a shared display width and preserve their aspect ratios. */
 .post__content > :is(
   p:has(> img:only-child),
   p:has(> a:only-child > img:only-child),
@@ -2500,8 +2497,7 @@ html[data-theme="dark"] .post img.light-bg {
 .post__content > p:has(> a:only-child > img:only-child) > a,
 .post__content > figure > a:has(> img:only-child) {
   display: block;
-  width: fit-content;
-  max-width: 100%;
+  width: 100%;
   margin-inline: auto;
 }
 
@@ -2510,34 +2506,20 @@ html[data-theme="dark"] .post img.light-bg {
 .post__content > figure img {
   display: block;
   box-sizing: border-box;
-  width: auto !important;
-  max-width: 100% !important;
+  width: 100%;
+  max-width: 100%;
   max-height: none;
-  height: auto !important;
+  height: auto;
   margin-inline: auto;
 }
 
-/* Explicitly wide diagrams win over the very specific normal-image
- * wrapper selector above. The important flag is opt-in, not a global override. */
-.post__content > p:has(img.full-width),
-.post__content > figure:has(img.full-width) {
-  max-width: 100% !important;
-}
-.post__content > p:has(img.full-width) > a:only-child,
-.post__content > figure:has(img.full-width) > a:has(> img) {
-  display: block;
-  width: 100% !important;
+/* Explicit {full-width} lets a diagram use the whole prose column. */
+.post__content > :is(
+  p:has(> img.full-width:only-child),
+  p:has(> a:only-child > img.full-width:only-child),
+  figure:has(img.full-width)
+) {
   max-width: 100%;
-}
-.post__content img.full-width {
-  width: 100% !important;
-  max-width: 100% !important;
-}
-/* The normal standalone and linked-image selectors are more specific.
- * Full-width must win for either structure, even for small source images. */
-.post__content > p > img.full-width:only-child,
-.post__content > p > a:only-child > img.full-width:only-child {
-  width: 100% !important;
 }
 
 .post-footer {
@@ -2720,14 +2702,12 @@ html[data-theme="dark"] .post img.light-bg {
  */
 .post-view {
   --post-reading-width: clamp(45rem, 42vw, 50rem);
-  --post-side-width: clamp(13rem, 15.5vw, 19rem);
+  --post-side-width: 13rem;
   display: grid;
-  /* Side columns take the leftover width (up to 22rem) instead of the gaps,
-   * so wide screens get roomier panels rather than large empty gutters. */
   grid-template-columns:
-    minmax(13rem, 22rem)
+    var(--post-side-width)
     var(--post-reading-width)
-    minmax(13rem, 22rem);
+    var(--post-side-width);
   justify-content: space-between;
   column-gap: clamp(var(--space-8), 3.5vw, 4rem);
   width: 100%;
