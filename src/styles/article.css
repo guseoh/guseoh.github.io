@@ -2702,12 +2702,14 @@ html[data-theme="dark"] .post img.light-bg {
  */
 .post-view {
   --post-reading-width: clamp(45rem, 42vw, 50rem);
-  --post-side-width: 13rem;
+  --post-panel-width: 17rem;
+  --post-toc-width: 13rem;
   display: grid;
+  /* Equal side tracks keep the reading column centered. */
   grid-template-columns:
-    var(--post-side-width)
+    var(--post-panel-width)
     var(--post-reading-width)
-    var(--post-side-width);
+    var(--post-panel-width);
   justify-content: space-between;
   column-gap: clamp(var(--space-8), 3.5vw, 4rem);
   width: 100%;
@@ -2725,12 +2727,12 @@ html[data-theme="dark"] .post img.light-bg {
 .post-view > .post-toc {
   grid-column: 3;
   grid-row: 1;
-  justify-self: stretch;
+  justify-self: end;
   display: block;
   position: sticky;
   top: 5.5rem;
   align-self: start;
-  width: 100%;
+  width: var(--post-toc-width);
   max-height: calc(100vh - 7rem);
   overflow-y: auto;
 }
@@ -2755,7 +2757,7 @@ html[data-hide-toc] .post-view > .post-toc {
  * both side columns at once. The pair is centred in the container. */
 @media (max-width: 1359px) {
   .post-view {
-    grid-template-columns: minmax(0, var(--post-reading-width)) var(--post-side-width);
+    grid-template-columns: minmax(0, var(--post-reading-width)) var(--post-toc-width);
     justify-content: center;
     column-gap: clamp(var(--space-8), 5vw, var(--space-12));
   }
@@ -2793,8 +2795,12 @@ html[data-hide-toc] .post-view > .post-toc {
   }
 }
 
-/* The docked panel already lists the series on wide screens. */
 @media (min-width: 1360px) {
+  .post-view > .side-rail--toc {
+    margin-inline-start: calc(var(--post-panel-width) - var(--post-toc-width));
+  }
+
+  /* The docked panel already lists the series on wide screens. */
   .post-view .post-series-banner {
     display: none;
   }
