@@ -1,25 +1,35 @@
 /* Design tokens: colour, typography, layout, and spacing for light and dark themes */
 
+/* Global 90% desktop density (1rem = 14.4px) for crisp technical documentation feel.
+ * Applied uniformly across every route so the header never shifts between pages. */
+@media (min-width: 981px) {
+  html {
+    font-size: 90%;
+  }
+}
+
 :root {
-  /* Type scale (16px root, fixed across every route). Text never goes below 12px. */
-  --text-xs: 0.75rem;      /* 12px: labels, counts, kbd */
-  --text-sm: 0.8125rem;    /* 13px: meta, captions */
-  --text-ui: 0.875rem;     /* 14px: navigation, buttons */
-  --text-base: 1rem;       /* 16px: UI body */
-  --text-prose: 1.0625rem; /* 17px: article body */
-  --text-lg: 1.125rem;     /* 18px: h3, post titles */
-  --text-xl: 1.375rem;     /* 22px: h2, section headings */
-  --text-2xl: 1.875rem;    /* 30px: page titles, h1 */
+  /* Type scale: guarantees >= 12px actual rendered size at 90% desktop root. */
+  --text-xs: 0.8333rem;    /* 12.0px @90% */
+  --text-sm: 0.9028rem;    /* 13.0px @90% */
+  --text-ui: 0.9722rem;    /* 14.0px @90% */
+  --text-base: 1.0417rem;  /* 15.0px @90% */
+  --text-prose: 1.0764rem; /* 15.5px @90% */
+  --text-lg: 1.25rem;      /* 18.0px @90% */
+  --text-xl: 1.5rem;       /* 21.6px @90% */
+  --text-2xl: 2rem;        /* 28.8px @90% */
 
   /* Two-tier layout widths:
-   *   --shell    64rem (1024px) for header, footer, and 2-column article grid
-   *   --content  50rem (800px)  for home, archive, taxonomy, about, and search
+   *   --shell    84rem (1210px @90%) for header, footer, and symmetric 3-column article grid
+   *   --content  52rem (749px @90%)  for home, archive, taxonomy, about, and search
    * Breakpoints (keep in sync with media queries):
-   *   1120px  article switches between [prose | sticky TOC] and single column
+   *   1280px  article switches between [doc nav | prose | TOC] and [prose | TOC]
+   *   1024px  article switches to single column + inline mobile TOC
+   *    980px  root font-size switches between 90% (desktop) and 100% (mobile/tablet)
    *    760px  compact mobile header with single menu toggle */
-  --shell-max: 64rem;
-  --content-max: 50rem;
-  --gutter: clamp(1rem, 4vw, 2rem);
+  --shell-max: 84rem;
+  --content-max: 52rem;
+  --gutter: clamp(1rem, 3.5vw, 2.5rem);
   --shell: min(var(--shell-max), 100% - 2 * var(--gutter));
   --content: min(var(--content-max), 100% - 2 * var(--gutter));
   --measure: 46rem;
@@ -37,9 +47,9 @@
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
-  --font-size-body: 1rem;
+  --font-size-body: var(--text-base);
   --line-height-ui: 1.6;
-  --line-height-prose: 1.78;
+  --line-height-prose: 1.76;
   --line-height-heading: 1.32;
 
   /* Spacing: 4px steps */
@@ -103,6 +113,19 @@
   --alert-caution-bg: #fcf2f2;
   --alert-border-base: #e4e4e7;
   --alert-text: #27272a;
+}
+
+@media (max-width: 980px) {
+  :root {
+    --text-xs: 0.75rem;      /* 12px */
+    --text-sm: 0.8125rem;    /* 13px */
+    --text-ui: 0.875rem;     /* 14px */
+    --text-base: 0.9375rem;  /* 15px */
+    --text-prose: 1rem;      /* 16px */
+    --text-lg: 1.125rem;     /* 18px */
+    --text-xl: 1.3125rem;    /* 21px */
+    --text-2xl: 1.625rem;    /* 26px */
+  }
 }
 
 html[data-theme="dark"] {

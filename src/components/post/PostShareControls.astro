@@ -12,10 +12,14 @@ const { postUrl, title } = Astro.props as Props;
       <path d="M12 16V3m0 0L7 8m5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>
     </svg><span>공유</span>
   </button>
-  <button type="button" data-post-copy-url aria-label="이 글 주소 복사">
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+  <button type="button" data-post-copy-url data-copy-state="idle" aria-label="이 글 주소 복사">
+    <svg class="post-quick-actions__icon--copy" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.7 1.7M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.7-1.7"/>
-    </svg><span>링크 복사</span>
+    </svg>
+    <svg class="post-quick-actions__icon--check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5"/>
+    </svg>
+    <span data-post-copy-label>링크 복사</span>
   </button>
 </nav>
 <span class="sr-only" data-post-action-status aria-live="polite" aria-atomic="true"></span>
@@ -29,15 +33,29 @@ const { postUrl, title } = Astro.props as Props;
     const title = controls.dataset.postTitle ?? document.title;
     const nativeShare = controls.querySelector("[data-post-native-share]");
     const copyButton = controls.querySelector("[data-post-copy-url]");
+    const copyLabel = controls.querySelector("[data-post-copy-label]");
     const status = document.querySelector("[data-post-action-status]");
     const canonicalUrl = new URL(postUrl, window.location.origin).toString();
+    let resetTimer = 0;
 
     const announce = (value) => {
       if (status instanceof HTMLElement) status.textContent = value;
     };
+
+    const setCopyFeedback = (copied) => {
+      if (!(copyButton instanceof HTMLButtonElement)) return;
+      copyButton.dataset.copyState = copied ? "copied" : "idle";
+      if (copyLabel instanceof HTMLElement) copyLabel.textContent = copied ? "복사됨" : "링크 복사";
+      if (resetTimer) window.clearTimeout(resetTimer);
+      if (copied) {
+        resetTimer = window.setTimeout(() => setCopyFeedback(false), 1500);
+      }
+    };
+
     const copyUrl = async () => {
       if (navigator.clipboard?.writeText && window.isSecureContext) {
         await navigator.clipboard.writeText(canonicalUrl);
+        setCopyFeedback(true);
         announce("게시글 주소가 복사되었습니다.");
         return;
       }
@@ -50,8 +68,10 @@ const { postUrl, title } = Astro.props as Props;
       input.select();
       const copied = document.execCommand("copy");
       input.remove();
+      if (copied) setCopyFeedback(true);
       announce(copied ? "게시글 주소가 복사되었습니다." : "주소 복사에 실패했습니다.");
     };
+
     if (copyButton instanceof HTMLButtonElement) {
       copyButton.addEventListener("click", () => {
         copyUrl().catch(() => announce("주소 복사에 실패했습니다."));

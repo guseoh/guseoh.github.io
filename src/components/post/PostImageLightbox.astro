@@ -58,6 +58,11 @@
       setAspectMode(image.naturalWidth, image.naturalHeight);
     });
 
+    // Click zoomed image to toggle 1:1 native resolution view for wide diagrams.
+    image.addEventListener("click", () => {
+      dialog.classList.toggle("is-zoomed");
+    });
+
     const lockScroll = () => {
       lockedScrollY = window.scrollY;
       document.documentElement.classList.add("post-lightbox-open");
@@ -85,6 +90,7 @@
       const targetBounds = target.getBoundingClientRect();
       setAspectMode(target.naturalWidth || targetBounds.width, target.naturalHeight || targetBounds.height);
 
+      dialog.classList.remove("is-zoomed");
       dialog.dataset.lightBackground = String(target.classList.contains("light-bg"));
       image.src = src;
       image.alt = target.alt || "";
@@ -99,9 +105,7 @@
     };
 
     const closeLightbox = () => {
-      if (dialog.open) {
-        dialog.close();
-      }
+      if (dialog.open) dialog.close();
     };
 
     for (const target of Array.from(postContent.querySelectorAll("img"))) {
@@ -120,6 +124,7 @@
       target.tabIndex = 0;
       target.setAttribute("role", "button");
       target.setAttribute("aria-label", `이미지 크게 보기: ${target.alt?.trim() || getCaption(target) || "본문 이미지"}`);
+      target.title = "클릭하여 크게 보기";
 
       target.addEventListener("click", () => openLightbox(target));
       target.addEventListener("keydown", (event) => {
@@ -131,19 +136,16 @@
 
     closeButton.addEventListener("click", closeLightbox);
     dialog.addEventListener("click", (event) => {
-      if (event.target === dialog) {
-        closeLightbox();
-      }
+      if (event.target === dialog) closeLightbox();
     });
 
     dialog.addEventListener("close", () => {
       unlockScroll();
+      dialog.classList.remove("is-zoomed");
       image.removeAttribute("src");
       dialog.removeAttribute("data-aspect");
       dialog.removeAttribute("data-light-background");
-      if (opener instanceof HTMLElement) {
-        opener.focus();
-      }
+      if (opener instanceof HTMLElement) opener.focus();
       opener = null;
     });
   })();

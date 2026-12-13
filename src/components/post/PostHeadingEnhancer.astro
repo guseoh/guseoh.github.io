@@ -1,19 +1,35 @@
 ---
-// Adds one "#" anchor after each article heading. It stays hidden until the
-// heading is hovered or the anchor is focused, so headings read cleanly.
+// Adds a "#" anchor after each article heading. Clicking jumps to the section
+// and copies its deep link to the clipboard with brief visual feedback.
 ---
 <script>
   // @ts-nocheck -- DOM enhancement kept as plain JavaScript.
   (() => {
     const content = document.querySelector(".post__content");
     if (!(content instanceof HTMLElement)) return;
+
     for (const heading of content.querySelectorAll("h2[id], h3[id], h4[id]")) {
       if (!(heading instanceof HTMLElement) || heading.querySelector(".post-heading-anchor")) continue;
       const anchor = document.createElement("a");
       anchor.className = "post-heading-anchor";
       anchor.href = `#${heading.id}`;
-      anchor.setAttribute("aria-label", `이 제목으로 바로가기: ${heading.textContent?.trim() || "제목"}`);
+      anchor.setAttribute("aria-label", `이 제목 링크 복사: ${heading.textContent?.trim() || "제목"}`);
       anchor.textContent = "#";
+
+      let timer = 0;
+      anchor.addEventListener("click", () => {
+        const url = `${window.location.origin}${window.location.pathname}#${heading.id}`;
+        if (navigator.clipboard?.writeText && window.isSecureContext) {
+          navigator.clipboard.writeText(url).then(() => {
+            anchor.dataset.copied = "true";
+            if (timer) window.clearTimeout(timer);
+            timer = window.setTimeout(() => {
+              delete anchor.dataset.copied;
+            }, 1400);
+          }).catch(() => {});
+        }
+      });
+
       heading.classList.add("post-heading");
       heading.append(anchor);
     }

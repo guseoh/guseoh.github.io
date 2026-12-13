@@ -8,7 +8,7 @@
     const init = () => {
       const content = document.querySelector(".post__content");
       const bar = document.querySelector("[data-reading-progress-bar]");
-      const backToTop = document.querySelector("[data-post-back-to-top]");
+      const backToTopButtons = Array.from(document.querySelectorAll("[data-post-back-to-top]"));
       if (!(content instanceof HTMLElement) || !(bar instanceof HTMLElement)) return;
 
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -24,17 +24,15 @@
       const update = () => {
         frame = 0;
         bar.style.transform = `scaleX(${readProgress()})`;
-        if (backToTop instanceof HTMLButtonElement) {
-          backToTop.classList.toggle("is-visible", window.scrollY > 320);
-        }
       };
 
       const schedule = () => {
         if (!frame) frame = window.requestAnimationFrame(update);
       };
 
-      if (backToTop instanceof HTMLButtonElement) {
-        backToTop.addEventListener("click", () => {
+      for (const button of backToTopButtons) {
+        if (!(button instanceof HTMLButtonElement)) continue;
+        button.addEventListener("click", () => {
           window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "auto" : "smooth" });
         });
       }

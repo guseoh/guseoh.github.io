@@ -1,0 +1,88 @@
+---
+// Ultra-lightweight technical documentation navigation tree for wide desktop (>= 1280px).
+// Pure static HTML (<details>): zero client JS, no profile/stats/search chrome.
+import type { CollectionEntry } from "astro:content";
+import CategoryIcon from "../CategoryIcon.astro";
+import { buildCategorySummary, getCategorySlug } from "../../utils/categories";
+import { getPublishedPostsSorted } from "../../utils/content/posts";
+import { getSeriesPosts } from "../../utils/postNavigation";
+import { getPostPath } from "../../utils/posts";
+import { getSeriesMetadata } from "../../utils/series";
+
+interface Props {
+  current: CollectionEntry<"blog">;
+}
+
+const POSTS_PER_TOPIC = 12;
+const { current } = Astro.props as Props;
+const posts = await getPublishedPostsSorted();
+const topics = buildCategorySummary(posts).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ko"));
+const currentPath = getPostPath(current);
+const currentTopic = getCategorySlug(current);
+
+const seriesMeta = current.data.series ? getSeriesMetadata(current.data.series) : undefined;
+const seriesPosts = seriesMeta ? getSeriesPosts(posts, current.data.series) : [];
+const seriesIndex = seriesPosts.findIndex((post) => getPostPath(post) === currentPath);
+const showCurrentSeries = Boolean(seriesMeta && seriesPosts.length > 1 && seriesIndex >= 0);
+---
+
+<aside class="post-doc-nav" aria-label="문서 탐색">
+  {showCurrentSeries && seriesMeta && (
+    <section class="doc-nav__section" aria-labelledby="doc-nav-series-title">
+      <p class="doc-nav__label" id="doc-nav-series-title">SERIES</p>
+      <a class="doc-nav__series-title" href={`/series/${seriesMeta.id}/`}>{seriesMeta.title}</a>
+      <div class="doc-nav__progress" aria-hidden="true">
+        <span style={`width: ${((seriesIndex + 1) / seriesPosts.length) * 100}%`}></span>
+      </div>
+      <p class="doc-nav__progress-meta">{seriesIndex + 1} / {seriesPosts.length}</p>
+      <ol class="doc-nav__list doc-nav__list--numbered">
+        {seriesPosts.map((entry) => {
+          const href = getPostPath(entry);
+          const isCurrent = href === currentPath;
+          return (
+            <li>
+              <a href={href} aria-current={isCurrent ? "page" : undefined}>{entry.data.title}</a>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  )}
+
+  <section class="doc-nav__section" aria-labelledby="doc-nav-topics-title">
+    <p class="doc-nav__label" id="doc-nav-topics-title">DOCS</p>
+    <div class="doc-nav__groups">
+      {topics.map(({ slug, name, count }) => {
+        const topicPosts = posts.filter((post) => getCategorySlug(post) === slug);
+        const isCurrentGroup = slug === currentTopic;
+        return (
+          <details class="doc-nav__group" open={isCurrentGroup}>
+            <summary class="doc-nav__group-head">
+              <span class="doc-nav__group-name">
+                <CategoryIcon category={name} />
+                <span>{name}</span>
+              </span>
+              <span class="doc-nav__count">{count}</span>
+            </summary>
+            <ul class="doc-nav__list">
+              {topicPosts.slice(0, POSTS_PER_TOPIC).map((entry) => {
+                const href = getPostPath(entry);
+                const isCurrent = href === currentPath;
+                return (
+                  <li>
+                    <a href={href} aria-current={isCurrent ? "page" : undefined}>{entry.data.title}</a>
+                  </li>
+                );
+              })}
+              {topicPosts.length > POSTS_PER_TOPIC && (
+                <li class="doc-nav__more">
+                  <a href={`/categories/${slug}/`}>{topicPosts.length - POSTS_PER_TOPIC}편 더 보기 →</a>
+                </li>
+              )}
+            </ul>
+          </details>
+        );
+      })}
+    </div>
+  </section>
+</aside>
