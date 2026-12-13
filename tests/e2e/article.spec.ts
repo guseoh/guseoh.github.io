@@ -4,7 +4,7 @@ import { ARTICLE, useTheme } from "./helpers";
 test("목차 링크는 해당 소제목으로 이동한다", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(ARTICLE);
-  const tocLink = page.locator('aside a[href^="#"]').nth(2);
+  const tocLink = page.locator('aside#post-toc .post-toc__list a[href^="#"]').nth(2);
   await expect(tocLink).toBeVisible();
   const hash = (await tocLink.getAttribute("href")) ?? "";
   await tocLink.click();
@@ -25,6 +25,15 @@ test("코드 블록 복사 버튼은 코드 전체를 클립보드에 넣는다"
   await copy.click();
   await expect.poll(async () => normalize(await page.evaluate(() => navigator.clipboard.readText())))
     .toBe(expected);
+});
+
+test("링크 복사 버튼은 주소를 복사하고 시각적 복사됨 피드백을 보여준다", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto(ARTICLE);
+  const button = page.locator("[data-post-copy-url]");
+  await button.click();
+  await expect(button).toHaveAttribute("data-copy-state", "copied");
+  await expect(button).toContainText("복사됨");
 });
 
 test("본문 이미지 확대 보기는 Escape로 닫히고 포커스가 돌아온다", async ({ page }) => {
@@ -69,15 +78,15 @@ test("맨 위로 버튼은 키보드로 동작한다", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(ARTICLE);
   await page.evaluate(() => window.scrollTo(0, Math.round(document.body.scrollHeight * 0.6)));
-  const button = page.getByRole("button", { name: /맨 위로/ });
+  const button = page.locator("aside#post-toc [data-post-back-to-top]");
   await expect(button).toBeVisible();
   await button.focus();
   await page.keyboard.press("Enter");
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(10);
 });
 
-test("시리즈 글은 상단 배너에서 순서와 목록을 보여주고 하단에서 시리즈 이전·다음으로 이어진다", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+test("좁은 화면의 시리즈 글은 상단 배너에서 순서와 목록을 보여준다", async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto("/blog/security/basic2/");
   const banner = page.locator(".post-series-banner");
   await expect(banner.locator("summary")).toContainText("2 / 3");
@@ -88,18 +97,40 @@ test("시리즈 글은 상단 배너에서 순서와 목록을 보여주고 하�
   await expect(page.locator('.post-adjacent a[href="/blog/security/basic3/"]')).toBeVisible();
 });
 
-test("데스크톱 게시글은 2단(본문+우측 TOC)으로 배치되고 헤더 높이가 홈과 같다", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const homeHeaderHeight = await page.locator(".site-header__inner").evaluate((node) => Math.round(node.getBoundingClientRect().height));
+test("넓은 화면 게시글은 대칭 3단으로 본문이 정중앙에 오고 헤더 높이가 홈과 같다", async ({ page }) => {
+  for (const width of [1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const homeHeaderHeight = await page.locator(".site-header__inner").evaluate((node) => Math.round(node.getBoundingClientRect().height));
 
-  await page.goto("/blog/security/basic2/");
-  const postHeaderHeight = await page.locator(".site-header__inner").evaluate((node) => Math.round(node.getBoundingClientRect().height));
-  expect(postHeaderHeight).toBe(homeHeaderHeight);
+    await page.goto("/blog/security/basic2/");
+    const postHeaderHeight = await page.locator(".site-header__inner").evaluate((node) => Math.round(node.getBoundingClientRect().height));
+    expect(postHeaderHeight).toBe(homeHeaderHeight);
 
-  const column = await page.locator(".post-column").evaluate((node) => node.getBoundingClientRect());
-  const toc = await page.locator("aside.post-toc").evaluate((node) => node.getBoundingClientRect());
-  expect(toc.left).toBeGreaterThan(column.right);
+    const box = (selector: string) => page.locator(selector).first().evaluate((node) => {
+      const rect = node.getBoundingClientRect();
+      return { left: rect.left, right: rect.right };
+    });
+    const header = await box(".site-header__inner");
+    const column = await box(".post-column");
+    const docNav = await box(".post-doc-nav");
+    const toc = await box("aside#post-toc");
+
+    expect(Math.abs((column.left + column.right) / 2 - (header.left + header.right) / 2), `${width}px center`).toBeLessThanOrEqual(1);
+    expect(Math.abs(docNav.left - header.left), `${width}px left rail`).toBeLessThanOrEqual(1);
+    expect(Math.abs(toc.right - header.right), `${width}px right rail`).toBeLessThanOrEqual(1);
+  }
+});
+
+test("이전 글과 함께 읽으면 좋은 글은 같은 게시글을 중복 노출하지 않는다", async ({ page }) => {
+  await page.goto(ARTICLE);
+  const adjacentHrefs = await page.locator(".post-adjacent a[href]").evaluateAll((links) =>
+    links.map((link) => link.getAttribute("href") ?? ""));
+  const relatedHrefs = await page.locator(".post-related a[href]").evaluateAll((links) =>
+    links.map((link) => link.getAttribute("href") ?? ""));
+  for (const href of adjacentHrefs) {
+    expect(relatedHrefs).not.toContain(href);
+  }
 });
 
 test("모바일 게시글에서는 접이식 목차가 제목 아래에 배치된다", async ({ page }) => {

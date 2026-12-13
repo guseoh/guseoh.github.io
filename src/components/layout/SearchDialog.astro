@@ -1,8 +1,5 @@
 ---
-// Quick search opened with Ctrl/Cmd+K or the header search button. It uses
-// the same index and ranking as /search/, so Korean partial matches such as
-// "컨텍스트는" still find "컨텍스트". Without JavaScript the header link
-// simply opens /search/.
+// Quick search command palette opened with Ctrl/Cmd+K, "/", or the header search button.
 ---
 
 <dialog id="search-dialog" class="search-dialog" aria-label="빠른 검색">
@@ -25,7 +22,14 @@
   </div>
   <p class="search-dialog__status" data-search-dialog-status role="status" aria-live="polite"></p>
   <ul id="search-dialog-results" class="search-dialog__results" role="listbox" aria-label="검색 결과"></ul>
-  <a class="search-dialog__all" data-search-dialog-all href="/search/">검색 페이지에서 필터와 함께 보기 →</a>
+  <div class="search-dialog__footer">
+    <div class="search-dialog__hints" aria-hidden="true">
+      <span><kbd>↑↓</kbd> 이동</span>
+      <span><kbd>↵</kbd> 열기</span>
+      <span><kbd>Esc</kbd> 닫기</span>
+    </div>
+    <a class="search-dialog__all" data-search-dialog-all href="/search/">검색 페이지에서 필터와 함께 보기 →</a>
+  </div>
 </dialog>
 
 <script>
@@ -39,7 +43,6 @@
   const allLink = document.querySelector<HTMLAnchorElement>("[data-search-dialog-all]");
   const form = document.querySelector<HTMLFormElement>("[data-search-dialog-form]");
   const MAX_RESULTS = 6;
-  // Shared with the /search/ page so both show the same history.
   const RECENT_KEY = "guseo:recent-searches";
   const RECENT_LIMIT = 5;
   const recent = document.querySelector<HTMLElement>("[data-search-dialog-recent]");
@@ -61,7 +64,6 @@
     try {
       localStorage.setItem(RECENT_KEY, JSON.stringify(next.slice(0, RECENT_LIMIT)));
     } catch {
-      // Storage may be unavailable; searching still works.
     }
   };
 
@@ -122,7 +124,7 @@
 
     const results = sortSearchResults(index, query).slice(0, MAX_RESULTS);
     status.textContent = query
-      ? results.length > 0 ? `"${query}" 검색 결과` : `"${query}"에 맞는 글이 없습니다.`
+      ? results.length > 0 ? `"${query}" 검색 결과 (${results.length})` : `"${query}"에 맞는 글이 없습니다.`
       : "최근 글";
 
     results.forEach(({ post }, position) => {
@@ -133,16 +135,28 @@
       link.setAttribute("aria-selected", "false");
       link.href = getSearchTargetUrl(post, query);
 
+      const snippetInfo = getSearchSnippet(post, query);
+      const rowHead = document.createElement("span");
+      rowHead.className = "search-dialog__row-head";
       const title = document.createElement("strong");
       appendHighlightedText(title, post.title, query);
+      rowHead.append(title);
+
+      if (query && snippetInfo.source !== "description") {
+        const badge = document.createElement("span");
+        badge.className = "search-dialog__badge";
+        badge.textContent = snippetInfo.source === "code" ? "코드" : "본문";
+        rowHead.append(badge);
+      }
+
       const snippet = document.createElement("span");
       snippet.className = "search-dialog__snippet";
-      appendHighlightedText(snippet, getSearchSnippet(post, query).text, query);
+      appendHighlightedText(snippet, snippetInfo.text, query);
       const meta = document.createElement("span");
       meta.className = "search-dialog__meta";
       meta.textContent = `${post.category} · ${post.date.slice(0, 10).replaceAll("-", ".")}`;
 
-      link.append(title, snippet, meta);
+      link.append(rowHead, snippet, meta);
       item.append(link);
       list.append(item);
     });
@@ -175,7 +189,6 @@
   list?.addEventListener("click", (event) => {
     if ((event.target as Element).closest("a") && input) saveRecent(input.value);
   });
-  // Clicking the backdrop (the dialog element itself) closes it.
   dialog?.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
@@ -188,10 +201,19 @@
     });
   });
 
+  const isTypingTarget = (element: Element | null) =>
+    element instanceof HTMLInputElement
+    || element instanceof HTMLTextAreaElement
+    || element instanceof HTMLSelectElement
+    || element?.getAttribute("contenteditable") === "true";
+
   window.addEventListener("keydown", (event) => {
-    if (event.key.toLowerCase() !== "k" || !(event.ctrlKey || event.metaKey) || event.altKey) return;
-    // The /search/ page focuses its own input instead.
     if (document.getElementById("search-page-input")) return;
+
+    const isCmdK = event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey) && !event.altKey;
+    const isSlash = event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !isTypingTarget(document.activeElement);
+    if (!isCmdK && !isSlash) return;
+
     event.preventDefault();
     open();
   });

@@ -1,6 +1,6 @@
 /*
  * Article prose vertical rhythm: margin-top only ("flow" pattern) inside .post__content.
- * Inline code scaled to 0.85em so JetBrains Mono matches Korean Pretendard x-height.
+ * Inline code scaled to 0.86em so JetBrains Mono matches Korean Pretendard x-height at 90% density.
  */
 
 .post .post__content {
@@ -9,7 +9,7 @@
   --flow: 1.15em;
   --flow-tight: 0.5em;
   --flow-block: 1.55em;
-  --flow-h2: 2.75em;
+  --flow-h2: 2.7em;
   --flow-h3: 2em;
   --flow-h4: 1.5em;
   --flow-heading: 0.7em;
@@ -112,7 +112,7 @@
   background: var(--code-inline-bg);
   color: var(--code-inline-text);
   font-family: var(--font-mono);
-  font-size: 0.85em;
+  font-size: 0.86em;
   font-weight: var(--weight-regular);
   font-feature-settings: "calt" 1, "liga" 1;
   padding: 0.12em 0.35em;
@@ -134,10 +134,4 @@
 
 .post .post__content .code-block--diagram pre code {
   color: var(--ink);
-}
-
-@media (max-width: 760px) {
-  .post .post__content {
-    --prose-size: 1rem;
-  }
 }

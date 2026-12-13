@@ -12,8 +12,6 @@ const {
   hasPublishedSeries = false
 } = Astro.props as Props;
 
-// Reading destinations; search has its own button. Category and tag detail
-// pages light up their parent item, so every archive page shows where it is.
 const navItems = [
   { href: "/blog/", label: "글" },
   { href: "/categories/", label: "카테고리" },
@@ -58,7 +56,7 @@ function isActive(href: string) {
       >
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
         <span class="header-search__label">검색</span>
-        <kbd class="header-search__key">Ctrl K</kbd>
+        <kbd class="header-search__key" data-search-shortcut>Ctrl K</kbd>
       </a>
 
       <ThemeToggle />
@@ -78,3 +76,13 @@ function isActive(href: string) {
     </div>
   </div>
 </header>
+
+<script>
+  // Show ⌘ K on macOS while keeping Ctrl K on Windows/Linux.
+  (() => {
+    const shortcut = document.querySelector("[data-search-shortcut]");
+    if (shortcut instanceof HTMLElement && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)) {
+      shortcut.textContent = "⌘ K";
+    }
+  })();
+</script>

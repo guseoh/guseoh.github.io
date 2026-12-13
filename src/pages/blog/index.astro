@@ -1,13 +1,15 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import CategoryIcon from "../../components/CategoryIcon.astro";
 import PostYearList from "../../components/PostYearList.astro";
 import Pagination from "../../components/Pagination.astro";
+import { buildCategorySummary } from "../../utils/categories";
 import { getPublishedPostsSorted } from "../../utils/content/posts";
 import { getPostSlug, POSTS_PER_PAGE, SITE_DESCRIPTION } from "../../utils/posts";
 import { getPageCount, getPageItems } from "../../utils/pagination";
 
 const posts = await getPublishedPostsSorted();
-
+const categories = buildCategorySummary(posts).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ko"));
 const pagePosts = getPageItems(posts, 1, POSTS_PER_PAGE);
 const totalPages = getPageCount(posts.length, POSTS_PER_PAGE);
 ---
@@ -23,6 +25,20 @@ const totalPages = getPageCount(posts.length, POSTS_PER_PAGE);
       <h1>전체 글</h1>
       <p>글 {posts.length}편을 최신순으로 보여줍니다.</p>
     </header>
+
+    <nav class="archive-filter-list" aria-label="카테고리 빠른 필터">
+      <a class="archive-filter-pill is-active" href="/blog/" aria-current="page">
+        <span>전체</span>
+        <strong>{posts.length}</strong>
+      </a>
+      {categories.map(({ slug, name, count }) => (
+        <a class="archive-filter-pill" href={`/categories/${slug}/`}>
+          <CategoryIcon category={name} />
+          <span>{name}</span>
+          <strong>{count}</strong>
+        </a>
+      ))}
+    </nav>
 
     <PostYearList posts={pagePosts} id="blog-post-list" />
 
