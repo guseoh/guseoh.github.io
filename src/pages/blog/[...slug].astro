@@ -1,16 +1,12 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { render } from "astro:content";
-// Article-only Markdown presentation is not needed by non-post routes.
 import "../../styles/article-prose.css";
 import "../../styles/article-extras.css";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import CategoryIcon from "../../components/CategoryIcon.astro";
 import PostComments from "../../components/PostComments.astro";
-import PostAuthor from "../../components/post/PostAuthor.astro";
-import SitePanel from "../../components/layout/SitePanel.astro";
 import PostFootnotes from "../../components/post/PostFootnotes.astro";
-import PostSideRails from "../../components/post/PostSideRails.astro";
 import PostCodeEnhancer from "../../components/post/PostCodeEnhancer.astro";
 import PostHeadingEnhancer from "../../components/post/PostHeadingEnhancer.astro";
 import PostShareControls from "../../components/post/PostShareControls.astro";
@@ -27,7 +23,7 @@ import { getPublishedPostsSorted, getRenderablePosts, isUiFixture } from "../../
 import { getAdjacentPosts, getLearningPathPosts } from "../../utils/postNavigation";
 import { buildPostTocHeadings } from "../../utils/postToc";
 import { getRelatedPosts } from "../../utils/relatedPosts";
-import { getSeriesContinuationMessage, getSeriesMetadata } from "../../utils/series";
+import { getSeriesMetadata } from "../../utils/series";
 import { formatTagName, getTagHref } from "../../utils/tags";
 import {
   DETAIL_TAG_LIMIT,
@@ -102,21 +98,15 @@ const hiddenTagCount = Math.max(0, post.data.tags.length - visibleTags.length);
 const seriesName = post.data.series?.trim();
 const seriesMetadata = seriesName ? getSeriesMetadata(seriesName) : undefined;
 const seriesTitle = seriesMetadata?.title ?? seriesName;
-const seriesContinuationMessage = seriesName ? getSeriesContinuationMessage(seriesName) : "";
-// Look up the canonical collection entry when the current post is delivered
-// through getStaticPaths props. This keeps series order metadata in
-// sync with the published collection used by the category page.
 const canonicalLearningPost = allPosts.find((entry) => getPostSlug(entry) === getPostSlug(post)) ?? post;
 const learningPathPosts = getLearningPathPosts(allPosts, canonicalLearningPost);
 const learningPathIndex = learningPathPosts.findIndex((entry) => entry.id === post.id);
-const learningPathTitle = seriesTitle ?? `${categoryName} 학습 경로`;
-const showLearningPath = Boolean(seriesName) || learningPathPosts.length > 1;
-const previousLearningPost = learningPathIndex > 0 ? learningPathPosts[learningPathIndex - 1] : undefined;
-const nextLearningPost = learningPathIndex >= 0 && learningPathIndex < learningPathPosts.length - 1
+const isSeriesSequence = Boolean(seriesMetadata && learningPathIndex >= 0 && learningPathPosts.length > 1);
+const previousSeriesPost = isSeriesSequence && learningPathIndex > 0 ? learningPathPosts[learningPathIndex - 1] : undefined;
+const nextSeriesPost = isSeriesSequence && learningPathIndex < learningPathPosts.length - 1
   ? learningPathPosts[learningPathIndex + 1]
   : undefined;
 const { newerPost, olderPost } = getAdjacentPosts(allPosts, post.id);
-// A learning-path entry should not also appear as a related-post recommendation.
 const learningPathPostIds = new Set(learningPathPosts.map((entry) => entry.id));
 const relatedCandidates = allPosts.filter((entry) => !learningPathPostIds.has(entry.id));
 const relatedPosts = getRelatedPosts(post, relatedCandidates, { limit: 3 });
@@ -154,7 +144,6 @@ issueUrl.searchParams.set("body", [
 ].join("\n"));
 const testedWithEntries = Object.entries(post.data.testedWith ?? {});
 const summaryItems = post.data.summary ?? [];
-// Every commit that touched this Markdown file, newest first.
 const historyUrl = `${REPOSITORY_URL}/commits/main/${encodeURI(sourcePath)}`;
 const postStructuredData = {
   "@context": "https://schema.org",
@@ -203,7 +192,7 @@ const breadcrumbStructuredData = {
     robots="noindex,follow"
   >
     <section class="hero post-alias-notice" aria-labelledby="alias-title">
-      <p class="library-hero__eyebrow">Moved</p>
+      <p class="eyebrow">Moved</p>
       <h1 id="alias-title">게시글 주소가 변경되었습니다.</h1>
       <p>
         이 주소{aliasPath ? `(${aliasPath})` : ""}는 이전 게시글 경로입니다.
@@ -222,223 +211,204 @@ const breadcrumbStructuredData = {
   updatedTime={(post.data.updated ?? post.data.date).toISOString()}
   type="article"
   wideContent={true}
-  ownPanel={true}
   structuredData={[postStructuredData, breadcrumbStructuredData]}
   canonicalUrl={canonicalPath}
 >
   <PostReadingProgress />
 
   <div class:list={["post-view", tocHeadings.length === 0 && "post-view--single"]}>
-    <SitePanel docked current={post} />
-    <PostSideRails hasToc={tocHeadings.length > 0} />
-    <PostToc headings={tocHeadings} />
-
     <div class="post-column">
-    <article class="post">
-      <nav class="post-breadcrumb" aria-label="현재 위치">
-        <ol>
-          <li><a href="/">홈</a></li>
-          <li><a href={`/categories/${categorySlug}/`}>{categoryName}</a></li>
-          <li aria-current="page"><span>{postTitle}</span></li>
-        </ol>
-      </nav>
-      <header class="post__header">
-        <h1>{post.data.title}</h1>
-        <p class="post__description">{description}</p>
-
-        <div class="post__meta-row">
-        <dl class="post-meta-grid post-meta-grid--compact" aria-label="게시글 정보">
-          <div class="post-meta-item">
-            <dt class="sr-only">작성일</dt>
-            <dd><time datetime={post.data.date.toISOString()}>{formatPostDate(post.data.date)}</time></dd>
-          </div>
-          {post.data.updated && post.data.updated.valueOf() !== post.data.date.valueOf() && (
-            <div class="post-meta-item">
-              <dt class="sr-only">수정일</dt>
-              <dd>수정 <time datetime={post.data.updated.toISOString()}>{formatPostDate(post.data.updated)}</time></dd>
-            </div>
-          )}
-          {post.data.lastVerified && post.data.lastVerified.valueOf() !== (post.data.updated ?? post.data.date).valueOf() && (
-            <div class="post-meta-item post-meta-item--verification">
-              <dt class="sr-only">마지막 검증</dt>
-              <dd>검증 <time datetime={post.data.lastVerified.toISOString()}>{formatPostDate(post.data.lastVerified)}</time></dd>
-            </div>
-          )}
-          <div class="post-meta-item">
-            <dt class="sr-only">카테고리</dt>
-            <dd>
-              <a class="tag tag--category" href={`/categories/${categorySlug}/`}>
-                <CategoryIcon category={categoryName} />
-                <span>{categoryName}</span>
-              </a>
-            </dd>
-          </div>
-          <div class="post-meta-item">
-            <dt class="sr-only">읽는 시간</dt>
-            <dd>{readingTime}</dd>
-          </div>
-        </dl>
-        <PostShareControls postUrl={postUrl} title={postTitle} />
-        </div>
-
-        {post.data.tags.length > 0 && (
-          <div class="post-meta-tags" aria-label="Post tags">
-            {visibleTags.map((tag) => (
-              <a class="tag" href={getTagHref(tag)}>#{formatTagName(tag)}</a>
-            ))}
-            {hiddenTagCount > 0 && <span class="tag tag--muted">+{hiddenTagCount}개</span>}
-          </div>
-        )}
-      </header>
-
-      {seriesMetadata && learningPathIndex >= 0 && learningPathPosts.length > 1 && (
-        <details class="post-series-banner">
-          <summary>
-            <span class="post-series-banner__label">시리즈</span>
-            <strong>{seriesTitle}</strong>
-            <span class="post-series-banner__count">{learningPathIndex + 1} / {learningPathPosts.length}</span>
-          </summary>
+      <article class="post">
+        <nav class="post-breadcrumb" aria-label="현재 위치">
           <ol>
-            {learningPathPosts.map((entry) => (
-              <li class:list={[entry.id === post.id && "is-current"]}>
-                {entry.id === post.id
-                  ? <span aria-current="page">{entry.data.title}</span>
-                  : <a href={getPostPath(entry)}>{entry.data.title}</a>}
-              </li>
-            ))}
+            <li><a href="/">홈</a></li>
+            <li><a href={`/categories/${categorySlug}/`}>{categoryName}</a></li>
           </ol>
-          <a class="post-series-banner__all" href={`/series/${seriesMetadata.id}/`}>시리즈 전체 보기 →</a>
-        </details>
-      )}
-
-      {isStalePost && (
-        <aside class="post-freshness-note" aria-label="게시글 검증 안내">
-          <strong>검증 안내</strong>
-          <p>
-            이 글은 마지막 검증 후 1년 이상 지났습니다. 일부 내용이 현재 버전과 다를 수 있습니다.
-            <span> 마지막 기준일: <time datetime={verificationDate.toISOString()}>{formatPostDate(verificationDate)}</time></span>
-          </p>
-        </aside>
-      )}
-
-      {(summaryItems.length > 0 || testedWithEntries.length > 0) && (
-        <div class="post-brief">
-          {summaryItems.length > 0 && (
-            <section class="post-summary" aria-labelledby="post-summary-title">
-              <h2 id="post-summary-title" class="post-brief__title">이 글에서 다루는 것</h2>
-              <ul>{summaryItems.map((item) => <li>{item}</li>)}</ul>
-            </section>
-          )}
-          {testedWithEntries.length > 0 && (
-            <section class="post-verified" aria-labelledby="post-verified-title">
-              <h2 id="post-verified-title" class="post-brief__title">
-                검증 환경
-                {post.data.lastVerified && (
-                  <span><time datetime={post.data.lastVerified.toISOString()}>{formatPostDate(post.data.lastVerified)}</time> 확인</span>
-                )}
-              </h2>
-              <dl>
-                {testedWithEntries.map(([name, version]) => (
-                  <div><dt>{name}</dt><dd>{version}</dd></div>
-                ))}
-              </dl>
-            </section>
-          )}
-        </div>
-      )}
-
-      <div class="post__content">
-        <Content />
-      </div>
-
-      <footer class="post-footer">
-        {showLearningPath ? (
-          <section class="post-series post-learning-path" aria-label="시리즈">
-            <div class="post-learning-path__head">
-              <div>
-                <p class="post-series__label">시리즈</p>
-                <h2>
-                  {seriesMetadata ? <a href={`/series/${seriesMetadata.id}/`}>{learningPathTitle}</a> : learningPathTitle}
-                </h2>
-              </div>
-              {learningPathIndex >= 0 && learningPathPosts.length > 0 && (
-                <span>{learningPathIndex + 1} / {learningPathPosts.length}</span>
-              )}
-            </div>
-
-            {learningPathPosts.length > 1 ? (
-              <ol class="post-series__list">
-                {learningPathPosts.map((learningPost) => (
-                  <li class:list={[learningPost.id === post.id && "is-current"]}>
-                    {learningPost.id === post.id ? (
-                      <span>{learningPost.data.title}</span>
-                    ) : (
-                      <a href={getPostPath(learningPost)}>{learningPost.data.title}</a>
-                    )}
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p class="post-series__empty">{seriesContinuationMessage}</p>
-            )}
-
-            {learningPathPosts.length > 1 && (previousLearningPost || nextLearningPost) && (
-              <nav class="post-learning-path__nav" aria-label="학습 경로 이전과 다음 글">
-                {previousLearningPost ? (
-                  <a href={getPostPath(previousLearningPost)}>
-                    <span>이전 단계</span>
-                    <strong>{previousLearningPost.data.title}</strong>
-                  </a>
-                ) : <span></span>}
-                {nextLearningPost ? (
-                  <a class="post-learning-path__next" href={getPostPath(nextLearningPost)}>
-                    <span>다음 단계</span>
-                    <strong>{nextLearningPost.data.title}</strong>
-                  </a>
-                ) : <span></span>}
-              </nav>
-            )}
-          </section>
-        ) : null}
-
-        <nav class="post-adjacent" aria-label="이전 글과 다음 글">
-          {olderPost ? (
-            <a class="post-adjacent__card" href={getPostPath(olderPost)}>
-              <span>← 이전 글</span>
-              <strong>{olderPost.data.title}</strong>
-            </a>
-          ) : (
-            <span class="post-adjacent__card post-adjacent__card--empty">첫 글입니다.</span>
-          )}
-
-          {newerPost ? (
-            <a class="post-adjacent__card post-adjacent__card--next" href={getPostPath(newerPost)}>
-              <span>다음 글 →</span>
-              <strong>{newerPost.data.title}</strong>
-            </a>
-          ) : (
-            <span class="post-adjacent__card post-adjacent__card--empty post-adjacent__card--next">가장 최근 글입니다.</span>
-          )}
         </nav>
 
-        <PostRelatedPosts relatedPosts={relatedPosts} />
+        <header class="post__header">
+          <h1>{post.data.title}</h1>
+          <p class="post__description">{description}</p>
 
-        <PostAuthor />
+          <div class="post__meta-row">
+            <dl class="post-meta" aria-label="게시글 정보">
+              <div class="post-meta__item">
+                <dt class="sr-only">작성일</dt>
+                <dd><time datetime={post.data.date.toISOString()}>{formatPostDate(post.data.date)}</time></dd>
+              </div>
+              {post.data.updated && post.data.updated.valueOf() !== post.data.date.valueOf() && (
+                <div class="post-meta__item">
+                  <dt class="sr-only">수정일</dt>
+                  <dd>수정 <time datetime={post.data.updated.toISOString()}>{formatPostDate(post.data.updated)}</time></dd>
+                </div>
+              )}
+              {post.data.lastVerified && post.data.lastVerified.valueOf() !== (post.data.updated ?? post.data.date).valueOf() && (
+                <div class="post-meta__item">
+                  <dt class="sr-only">마지막 검증</dt>
+                  <dd>검증 <time datetime={post.data.lastVerified.toISOString()}>{formatPostDate(post.data.lastVerified)}</time></dd>
+                </div>
+              )}
+              <div class="post-meta__item">
+                <dt class="sr-only">카테고리</dt>
+                <dd>
+                  <a class="tag tag--category" href={`/categories/${categorySlug}/`}>
+                    <CategoryIcon category={categoryName} />
+                    <span>{categoryName}</span>
+                  </a>
+                </dd>
+              </div>
+              <div class="post-meta__item">
+                <dt class="sr-only">읽는 시간</dt>
+                <dd>{readingTime}</dd>
+              </div>
+            </dl>
+            <PostShareControls postUrl={postUrl} title={postTitle} />
+          </div>
 
-        <p class="post-feedback">
-          <span>내용에 오류가 있나요?</span>
-          <span class="post-feedback__links">
-            <a href={issueUrl.toString()} target="_blank" rel="noopener noreferrer">GitHub Issue로 알려주세요</a>
-            <a href={historyUrl} target="_blank" rel="noopener noreferrer">수정 내역 보기</a>
-            {showEditLink && editUrl && (
-              <a href={editUrl} target="_blank" rel="noopener noreferrer">원본 Markdown 수정</a>
+          {post.data.tags.length > 0 && (
+            <div class="post-meta-tags" aria-label="Post tags">
+              {visibleTags.map((tag) => (
+                <a class="tag" href={getTagHref(tag)}>#{formatTagName(tag)}</a>
+              ))}
+              {hiddenTagCount > 0 && <span class="tag tag--muted">+{hiddenTagCount}개</span>}
+            </div>
+          )}
+        </header>
+
+        {isSeriesSequence && seriesMetadata && (
+          <details class="post-series-banner">
+            <summary>
+              <span class="post-series-banner__label">시리즈</span>
+              <strong>{seriesTitle}</strong>
+              <span class="post-series-banner__count">{learningPathIndex + 1} / {learningPathPosts.length}</span>
+            </summary>
+            <ol>
+              {learningPathPosts.map((entry) => (
+                <li class:list={[entry.id === post.id && "is-current"]}>
+                  {entry.id === post.id
+                    ? <span aria-current="page">{entry.data.title}</span>
+                    : <a href={getPostPath(entry)}>{entry.data.title}</a>}
+                </li>
+              ))}
+            </ol>
+            <a class="post-series-banner__all" href={`/series/${seriesMetadata.id}/`}>시리즈 전체 보기 →</a>
+          </details>
+        )}
+
+        {isStalePost && (
+          <aside class="post-freshness-note" aria-label="게시글 검증 안내">
+            <strong>검증 안내</strong>
+            <p>
+              이 글은 마지막 검증 후 1년 이상 지났습니다. 일부 내용이 현재 버전과 다를 수 있습니다.
+              <span> 마지막 기준일: <time datetime={verificationDate.toISOString()}>{formatPostDate(verificationDate)}</time></span>
+            </p>
+          </aside>
+        )}
+
+        {(summaryItems.length > 0 || testedWithEntries.length > 0) && (
+          <div class="post-brief">
+            {summaryItems.length > 0 && (
+              <section class="post-summary" aria-labelledby="post-summary-title">
+                <h2 id="post-summary-title" class="post-brief__title">이 글에서 다루는 것</h2>
+                <ul>{summaryItems.map((item) => <li>{item}</li>)}</ul>
+              </section>
             )}
-          </span>
-        </p>
-      </footer>
-    </article>
-    <PostComments commentKey={commentKey} postUrl={postUrl} />
+            {testedWithEntries.length > 0 && (
+              <section class="post-verified" aria-labelledby="post-verified-title">
+                <h2 id="post-verified-title" class="post-brief__title">
+                  검증 환경
+                  {post.data.lastVerified && (
+                    <span><time datetime={post.data.lastVerified.toISOString()}>{formatPostDate(post.data.lastVerified)}</time> 확인</span>
+                  )}
+                </h2>
+                <dl>
+                  {testedWithEntries.map(([name, version]) => (
+                    <div><dt>{name}</dt><dd>{version}</dd></div>
+                  ))}
+                </dl>
+              </section>
+            )}
+          </div>
+        )}
+
+        <PostToc headings={tocHeadings} variant="mobile" />
+
+        <div class="post__content">
+          <Content />
+        </div>
+
+        <footer class="post-footer">
+          {isSeriesSequence && seriesMetadata ? (
+            <nav class="post-adjacent" aria-label="시리즈 이전 글과 다음 글">
+              {previousSeriesPost ? (
+                <a class="post-adjacent__card" href={getPostPath(previousSeriesPost)}>
+                  <span>← 시리즈 이전 글</span>
+                  <strong>{previousSeriesPost.data.title}</strong>
+                </a>
+              ) : (
+                <a class="post-adjacent__card" href={`/series/${seriesMetadata.id}/`}>
+                  <span>시리즈</span>
+                  <strong>{seriesTitle} 전체 보기</strong>
+                </a>
+              )}
+
+              {nextSeriesPost ? (
+                <a class="post-adjacent__card post-adjacent__card--next" href={getPostPath(nextSeriesPost)}>
+                  <span>시리즈 다음 글 →</span>
+                  <strong>{nextSeriesPost.data.title}</strong>
+                </a>
+              ) : (
+                <a class="post-adjacent__card post-adjacent__card--next" href={`/series/${seriesMetadata.id}/`}>
+                  <span>시리즈 완독</span>
+                  <strong>{seriesTitle} 목록 보기</strong>
+                </a>
+              )}
+            </nav>
+          ) : (
+            <nav class="post-adjacent" aria-label="이전 글과 다음 글">
+              {olderPost ? (
+                <a class="post-adjacent__card" href={getPostPath(olderPost)}>
+                  <span>← 이전 글</span>
+                  <strong>{olderPost.data.title}</strong>
+                </a>
+              ) : (
+                <span class="post-adjacent__card post-adjacent__card--empty">첫 글입니다.</span>
+              )}
+
+              {newerPost ? (
+                <a class="post-adjacent__card post-adjacent__card--next" href={getPostPath(newerPost)}>
+                  <span>다음 글 →</span>
+                  <strong>{newerPost.data.title}</strong>
+                </a>
+              ) : (
+                <span class="post-adjacent__card post-adjacent__card--empty post-adjacent__card--next">가장 최근 글입니다.</span>
+              )}
+            </nav>
+          )}
+
+          <PostRelatedPosts relatedPosts={relatedPosts} />
+
+          <div class="post-colophon" aria-label="글쓴이 및 피드백">
+            <p class="post-colophon__author">
+              <strong>{SITE.author}</strong>
+              <span aria-hidden="true">·</span>
+              <span>Java·Spring 백엔드 기록</span>
+            </p>
+            <div class="post-colophon__links">
+              <a href={historyUrl} target="_blank" rel="noopener noreferrer">수정 내역 보기</a>
+              <a href={issueUrl.toString()} target="_blank" rel="noopener noreferrer">오류 제보</a>
+              <a href="/about/">소개</a>
+              {showEditLink && editUrl && (
+                <a href={editUrl} target="_blank" rel="noopener noreferrer">원본 수정</a>
+              )}
+            </div>
+          </div>
+        </footer>
+      </article>
+      <PostComments commentKey={commentKey} postUrl={postUrl} />
     </div>
+
+    <PostToc headings={tocHeadings} variant="desktop" />
   </div>
 
   <PostImageLightbox />

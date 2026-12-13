@@ -5,7 +5,6 @@ import "../styles/global.css";
 import Header from "../components/layout/Header.astro";
 import Footer from "../components/layout/Footer.astro";
 import SearchDialog from "../components/layout/SearchDialog.astro";
-import SitePanel from "../components/layout/SitePanel.astro";
 import LayoutScripts from "../components/layout/LayoutScripts.astro";
 import { SITE } from "../config/site";
 import { serializeInlineJson } from "../utils/serializeInlineJson";
@@ -22,7 +21,6 @@ interface Props {
   title?: string;
   description?: string;
   image?: string;
-  minimalHome?: boolean;
   wideContent?: boolean;
   publishedTime?: string;
   updatedTime?: string;
@@ -31,15 +29,12 @@ interface Props {
   canonicalUrl?: string;
   refreshUrl?: string;
   robots?: string;
-  /** The page renders its own docked SitePanel (article pages). */
-  ownPanel?: boolean;
 }
 
 const {
   title = SITE_TITLE,
   description = SITE_DESCRIPTION,
   image = SITE_OG_IMAGE,
-  minimalHome = false,
   wideContent = false,
   publishedTime,
   updatedTime,
@@ -47,12 +42,10 @@ const {
   structuredData,
   canonicalUrl: canonicalUrlOverride,
   refreshUrl,
-  robots,
-  ownPanel = false
+  robots
 } = Astro.props;
 
 const posts = await getPublishedPosts();
-// The header only needs to know whether published series exist.
 const hasPublishedSeries = posts.some((post) => Boolean(post.data.series?.trim()));
 const siteUrl = Astro.site ?? new URL(SITE_URL);
 const canonicalUrl = canonicalUrlOverride
@@ -70,8 +63,6 @@ const isStandardOgImage = image === SITE_OG_IMAGE || /^\/og\/.+\.png$/.test(imag
 const ogAltText = type === "article" ? `${title} 공유 이미지` : `${SITE_TITLE} 대표 이미지`;
 
 const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
-
-
 ---
 
 <!doctype html>
@@ -132,33 +123,18 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
           : stored === "planner" || systemDark ? "dark" : "light";
         document.documentElement.setAttribute("data-theme", theme);
         document.documentElement.style.colorScheme = theme;
-        // List or card view chosen with PostViewToggle, applied before paint.
-        let view = null;
-        try {
-          view = localStorage.getItem("post-view");
-        } catch {
-        }
-        if (view === "list" || view === "card") document.documentElement.dataset.postView = view;
-        // Article side columns the reader collapsed (PostSideRails).
-        let sides = null;
-        try {
-          sides = JSON.parse(localStorage.getItem("article-sides") || "null");
-        } catch {
-        }
-        if (sides?.panel === false) document.documentElement.dataset.hidePanel = "";
-        if (sides?.toc === false) document.documentElement.dataset.hideToc = "";
       })();
     </script>
   </head>
-  <body class:list={[minimalHome && "page-home-simple"]}>
+  <body>
     <a class="skip-link" href="#main-content">본문으로 건너뛰기</a>
-    <div class:list={["site-shell", wideContent && "site-shell--wide"]}>
+    <div class="site-shell">
       <Header
         currentPath={currentPath}
         hasPublishedSeries={hasPublishedSeries}
       />
 
-      <div class:list={["site-layout", minimalHome && "site-layout--minimal", wideContent && "site-layout--wide"]}>
+      <div class:list={["site-layout", wideContent && "site-layout--wide"]}>
         <div class="site-content">
           <main id="main-content" class="site-main" tabindex="-1">
             <slot />
@@ -168,8 +144,6 @@ const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
       <Footer />
     </div>
     <SearchDialog />
-    {!ownPanel && <SitePanel />}
-
     <LayoutScripts />
   </body>
 </html>

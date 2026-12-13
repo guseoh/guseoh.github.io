@@ -9,7 +9,6 @@ import { SITE_DESCRIPTION, sortPostsByDate } from "../../utils/posts";
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
-  // Only categories that have published posts get a page.
   return buildCategorySummary(posts).map(({ slug, name }) => ({
     params: { category: slug },
     props: {
@@ -51,13 +50,13 @@ const categorySummary = buildCategorySummary(allPosts);
   </nav>
 
   {posts.length > 0 ? (
-    <><ul class="post-list post-collection" data-default-view="list">
+    <ul class="post-list">
       {posts.map((post) => (
         <li>
           <PostCard post={post} />
         </li>
       ))}
-    </ul></>
+    </ul>
   ) : (
     <p class="section-empty archive-empty">아직 등록된 게시글이 없습니다. <a href="/categories/">다른 카테고리 보기</a></p>
   )}

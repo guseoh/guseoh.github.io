@@ -15,136 +15,45 @@ interface Props {
 
 const {
   groups,
-  idPrefix,
-  variant = "page",
   totalCount,
-  currentPath = "",
-  currentCategory = "",
   showAllLink = false,
   label = "카테고리 탐색"
 } = Astro.props as Props;
 
-const normalizePath = (path: string) => path.replace(/\/+$/, "") || "/";
-const normalizedCurrentPath = normalizePath(currentPath);
 const showAllPostsLink = showAllLink && typeof totalCount === "number";
-const isAllPostsActive = normalizedCurrentPath === "/blog" || normalizedCurrentPath.startsWith("/blog/page");
-const isChildActive = (child: CategoryTreeGroup["children"][number]) =>
-  currentCategory === child.slug ||
-  (child.href ? normalizePath(child.href) === normalizedCurrentPath : false);
 ---
 
-<nav class:list={["category-menu", `category-menu--${variant}`]} aria-label={label} data-category-menu>
-  {
-    showAllPostsLink && (
-      <a
-        class:list={["category-menu__all", isAllPostsActive && "is-active"]}
-        href="/blog/"
-        aria-current={isAllPostsActive ? "page" : undefined}
-        data-sidebar-current={variant === "sidebar" && isAllPostsActive ? "page" : undefined}
-      >
-        <span>전체 글</span>
-        <strong>{totalCount}</strong>
-      </a>
-    )
-  }
+<nav class="category-index" aria-label={label}>
+  {showAllPostsLink && (
+    <a class="category-index__all" href="/blog/">
+      <span>전체 글</span>
+      <span class="category-index__count">{totalCount}편</span>
+    </a>
+  )}
 
-  {groups.map((group, index) => {
-    const hasChildren = group.children.length > 0;
-    const isGroupPathActive = (group.href ? normalizePath(group.href) === normalizedCurrentPath : false) || (variant === "sidebar" && currentCategory === group.slug);
-    const isActiveGroup = currentCategory === group.slug || isGroupPathActive || group.children.some(isChildActive);
-    const isExpanded = isActiveGroup || (variant === "page" && index === 0);
-    const panelId = `${idPrefix}-${group.slug}-panel`;
+  <ul class="category-index__list">
+    {groups.map((group) => (
+      <li class="category-index__item">
+        <a class="category-index__head" href={group.href}>
+          <span class="category-index__name">
+            <CategoryIcon category={group.name} />
+            <span>{group.name}</span>
+          </span>
+          <span class="category-index__count">{group.count}편</span>
+        </a>
 
-    return (
-      <div class:list={["category-menu__group", isActiveGroup && "is-active"]}>
-        <div class:list={["category-menu__parent", !hasChildren && "category-menu__parent--leaf"]}>
-          <a
-            class="category-menu__parent-link"
-            href={group.href}
-            aria-current={isGroupPathActive ? "page" : undefined}
-            data-sidebar-current={variant === "sidebar" && isGroupPathActive ? "page" : undefined}
-          >
-            <span class="category-menu__meta">
-              <CategoryIcon category={group.name} />
-              <span class="category-menu__title">{group.name}</span>
-            </span>
-            <span class="category-menu__count">{group.count}</span>
-          </a>
-
-          {hasChildren && (
-            <button
-              class="category-menu__toggle"
-              type="button"
-              aria-expanded={isExpanded ? "true" : "false"}
-              aria-label={`${group.name} 하위 항목 ${isExpanded ? "접기" : "펼치기"}`}
-              aria-controls={panelId}
-              data-category-name={group.name}
-              data-category-toggle
-            >
-              <span class="category-menu__chevron" aria-hidden="true"></span>
-            </button>
-          )}
-        </div>
-
-        {hasChildren && (
-          <div id={panelId} class="category-menu__children" hidden={!isExpanded}>
-            <p class="category-menu__children-label">관련 태그</p>
-            {group.children.map((child) => {
-              const isActive = isChildActive(child);
-              const currentType = currentCategory === child.slug ? "category" : "page";
-              const href = child.href ?? `/search/?q=${encodeURIComponent(child.name)}`;
-
-              return (
-                <a
-                  class:list={["category-menu__child", isActive && "is-active"]}
-                  href={href}
-                  aria-current={isActive ? "page" : undefined}
-                  data-sidebar-current={variant === "sidebar" && isActive ? currentType : undefined}
-                >
-                  <span class="category-menu__child-label">
-                    {child.categoryIcon && <CategoryIcon category={child.categoryIcon} />}
-                    <span>{child.name}</span>
-                  </span>
-                  <strong>{child.count}</strong>
+        {group.children.length > 0 && (
+          <ul class="category-index__tags" aria-label={`${group.name} 관련 태그`}>
+            {group.children.map((child) => (
+              <li>
+                <a href={child.href ?? `/search/?q=${encodeURIComponent(child.name)}`}>
+                  #{child.name}<span>{child.count}</span>
                 </a>
-              );
-            })}
-          </div>
+              </li>
+            ))}
+          </ul>
         )}
-      </div>
-    );
-  })}
+      </li>
+    ))}
+  </ul>
 </nav>
-
-<script>
-  // @ts-nocheck -- DOM enhancement kept as plain JavaScript.
-  (() => {
-    const menus = document.querySelectorAll("[data-category-menu]:not([data-category-menu-ready])");
-
-    for (const menu of menus) {
-      menu.setAttribute("data-category-menu-ready", "true");
-
-      menu.addEventListener("click", (event) => {
-        const target = event.target;
-        if (!(target instanceof Element)) return;
-
-        const button = target.closest("[data-category-toggle]");
-        if (!(button instanceof HTMLButtonElement) || !menu.contains(button)) return;
-
-        const panelId = button.getAttribute("aria-controls");
-        if (!panelId) return;
-
-        const panel = document.getElementById(panelId);
-        if (!(panel instanceof HTMLElement)) return;
-
-        const isExpanded = button.getAttribute("aria-expanded") === "true";
-        const nextExpanded = !isExpanded;
-        const categoryName = button.dataset.categoryName ?? button.textContent?.trim() ?? "카테고리";
-
-        button.setAttribute("aria-expanded", nextExpanded ? "true" : "false");
-        button.setAttribute("aria-label", `${categoryName} 하위 항목 ${nextExpanded ? "접기" : "펼치기"}`);
-        panel.hidden = !nextExpanded;
-      });
-    }
-  })();
-</script>

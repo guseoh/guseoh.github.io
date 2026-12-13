@@ -85,32 +85,28 @@ test("시리즈 글은 시리즈 페이지에서 순서대로 보인다", async 
   ]);
 });
 
-test("헤더의 탐색 버튼은 서랍 패널을 열고 Esc로 닫는다", async ({ page }) => {
+test("모바일 헤더는 단일 메뉴 버튼으로 내비게이션을 열고 Esc로 닫는다", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const toggle = page.getByRole("button", { name: "블로그 탐색 열기" });
-  const panel = page.getByRole("navigation", { name: "블로그 탐색" });
-  await expect(panel).toBeHidden();
+  const toggles = page.locator("header button[aria-controls]");
+  await expect(toggles).toHaveCount(1);
+  const toggle = page.getByRole("button", { name: "메인 메뉴 열기" });
+  const nav = page.locator("#top-nav");
+  await expect(nav).toBeHidden();
   await toggle.click();
-  await expect(panel).toBeVisible();
-  await expect(panel.getByRole("searchbox")).toBeFocused();
+  await expect(nav).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(panel).toBeHidden();
+  await expect(nav).toBeHidden();
   await expect(toggle).toBeFocused();
 });
 
-test("목록 보기(리스트/카드)는 선택이 저장되어 다른 목록에도 적용된다", async ({ page }) => {
+test("홈과 글 목록은 텍스트 중심 단일 리스트로 표시된다", async ({ page }) => {
   await page.goto("/");
-  const root = page.locator("html");
-  await expect(root).not.toHaveAttribute("data-post-view", /./);
-  await expect(page.getByRole("button", { name: "카드로 보기" })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: "리스트로 보기" }).click();
-  await expect(root).toHaveAttribute("data-post-view", "list");
+  await expect(page.locator(".post-item")).toHaveCount(6);
+  await expect(page.locator(".post-item__cover")).toHaveCount(0);
   await page.goto("/blog/");
-  await expect(root).toHaveAttribute("data-post-view", "list");
-  await page.getByRole("button", { name: "카드로 보기" }).click();
-  await page.reload();
-  await expect(root).toHaveAttribute("data-post-view", "card");
-  await expect(page.getByRole("button", { name: "카드로 보기" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".post-item").first()).toBeVisible();
+  await expect(page.locator(".post-item__cover")).toHaveCount(0);
 });
 
 test("홈 카테고리 칩은 해당 카테고리의 글만 보여 주고 전체 보기 링크를 바꾼다", async ({ page }) => {

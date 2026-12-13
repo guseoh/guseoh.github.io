@@ -3,10 +3,10 @@ import { SITE } from "../../config/site";
 
 const year = new Date().getFullYear();
 const links = [
-  { href: "/blog/", label: "전체 글" },
+  { href: "/blog/", label: "글" },
   { href: "/categories/", label: "카테고리" },
-  { href: "/tags/", label: "태그" },
   { href: "/series/", label: "시리즈" },
+  { href: "/tags/", label: "태그" },
   { href: "/rss.xml", label: "RSS" },
   { href: SITE.githubUrl, label: "GitHub", external: true }
 ];
@@ -14,15 +14,13 @@ const links = [
 
 <footer class="site-footer">
   <div class="site-footer__inner">
-    <div class="site-footer__about">
-      <a class="site-footer__brand" href="/">{SITE.title}</a>
-      <p>{SITE.description}</p>
-    </div>
+    <p class="site-footer__copy">
+      © {year} {SITE.author} · <a href="/">{SITE.title}</a>
+    </p>
     <nav class="site-footer__links" aria-label="사이트 링크">
       {links.map(({ href, label, external }) => (
         <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{label}</a>
       ))}
     </nav>
-    <p class="site-footer__copy">© {year} {SITE.author}</p>
   </div>
 </footer>
