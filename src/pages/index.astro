@@ -1,11 +1,11 @@
 ---
-// Home: compact backend engineering intro, stack strip, ongoing series bar, and filterable post list.
+// Home: immediate filterable post list followed by a compact ongoing series bar.
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PostCard from "../components/PostCard.astro";
 import CategoryIcon from "../components/CategoryIcon.astro";
 import { SITE } from "../config/site";
 import { getPublishedPostsSorted } from "../utils/content/posts";
-import { CORE_TECH_TAGS, HOME_POST_LIMIT, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "../utils/posts";
+import { HOME_POST_LIMIT, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "../utils/posts";
 import { buildCategorySummary, getCategorySlug } from "../utils/categories";
 import { buildSeriesSummary } from "../utils/series";
 
@@ -33,20 +33,24 @@ const structuredData = {
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} structuredData={structuredData}>
-  <section class="home-intro" aria-labelledby="home-intro-title">
-    <p class="eyebrow eyebrow--mono">BACKEND ENGINEERING LOG</p>
-    <h1 id="home-intro-title">원리를 이해하고, 직접 검증하며, 더 나은 설계를 기록합니다.</h1>
-    <p class="home-intro__lead">Java·Spring을 중심으로 백엔드 시스템의 동작과 설계 과정을 꾸준히 기록합니다.</p>
-    <ul class="home-stack" aria-label="주요 기술 스택">
-      {CORE_TECH_TAGS.map((tag) => <li>{tag}</li>)}
+  <section class="home-block" aria-labelledby="home-latest-title">
+    <div class="home-block__head">
+      <h1 id="home-latest-title">최근 글</h1>
+      <a href="/blog/" data-home-all-link>전체 글 {posts.length}편 보기 <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="topic-chips" role="group" aria-label="카테고리로 거르기" data-topic-chips hidden>
+      <button type="button" aria-pressed="true" data-topic-filter="" data-count={posts.length}>전체<span>{posts.length}</span></button>
+      {topics.map(({ slug, name, count }) => (
+        <button type="button" aria-pressed="false" data-topic-filter={slug} data-name={name} data-count={count}><CategoryIcon category={name} />{name}<span>{count}</span></button>
+      ))}
+    </div>
+    <ul id="home-latest-post-list" class="post-list" data-post-list data-limit={HOME_POST_LIMIT}>
+      {homePosts.map((post) => (
+        <li data-topic={getCategorySlug(post)} hidden={!latestIds.has(post.id)}>
+          <PostCard post={post} headingLevel={2} />
+        </li>
+      ))}
     </ul>
-    <nav class="home-intro__links" aria-label="소개 링크">
-      <a href="/about/">소개</a>
-      <span aria-hidden="true">·</span>
-      <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
-      <span aria-hidden="true">·</span>
-      <a href="/rss.xml">RSS 구독</a>
-    </nav>
   </section>
 
   {featuredSeries && (
@@ -59,26 +63,6 @@ const structuredData = {
       </a>
     </section>
   )}
-
-  <section class="home-block" aria-labelledby="home-latest-title">
-    <div class="home-block__head">
-      <h2 id="home-latest-title">최근 글</h2>
-      <a href="/blog/" data-home-all-link>전체 글 {posts.length}편 보기 <span aria-hidden="true">→</span></a>
-    </div>
-    <div class="topic-chips" role="group" aria-label="카테고리로 거르기" data-topic-chips hidden>
-      <button type="button" aria-pressed="true" data-topic-filter="" data-count={posts.length}>전체<span>{posts.length}</span></button>
-      {topics.map(({ slug, name, count }) => (
-        <button type="button" aria-pressed="false" data-topic-filter={slug} data-name={name} data-count={count}><CategoryIcon category={name} />{name}<span>{count}</span></button>
-      ))}
-    </div>
-    <ul id="home-latest-post-list" class="post-list" data-post-list data-limit={HOME_POST_LIMIT}>
-      {homePosts.map((post) => (
-        <li data-topic={getCategorySlug(post)} hidden={!latestIds.has(post.id)}>
-          <PostCard post={post} headingLevel={3} />
-        </li>
-      ))}
-    </ul>
-  </section>
 </BaseLayout>
 
 <script>
