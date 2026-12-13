@@ -1,14 +1,17 @@
 ---
-// Home: compact intro, category filter chips, and typography-first latest post list.
+// Home: compact backend engineering intro, stack strip, ongoing series bar, and filterable post list.
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PostCard from "../components/PostCard.astro";
 import CategoryIcon from "../components/CategoryIcon.astro";
 import { SITE } from "../config/site";
 import { getPublishedPostsSorted } from "../utils/content/posts";
-import { HOME_POST_LIMIT, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "../utils/posts";
+import { CORE_TECH_TAGS, HOME_POST_LIMIT, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "../utils/posts";
 import { buildCategorySummary, getCategorySlug } from "../utils/categories";
+import { buildSeriesSummary } from "../utils/series";
 
 const posts = await getPublishedPostsSorted();
+const series = buildSeriesSummary(posts);
+const featuredSeries = series[0];
 const topics = buildCategorySummary(posts).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ko"));
 const latestIds = new Set(posts.slice(0, HOME_POST_LIMIT).map((post) => post.id));
 const homePosts = posts.filter((post, _, all) =>
@@ -31,8 +34,12 @@ const structuredData = {
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} structuredData={structuredData}>
   <section class="home-intro" aria-labelledby="home-intro-title">
+    <p class="eyebrow eyebrow--mono">BACKEND ENGINEERING LOG</p>
     <h1 id="home-intro-title">원리를 이해하고, 직접 검증하며, 더 나은 설계를 기록합니다.</h1>
     <p class="home-intro__lead">Java·Spring을 중심으로 백엔드 시스템의 동작과 설계 과정을 꾸준히 기록합니다.</p>
+    <ul class="home-stack" aria-label="주요 기술 스택">
+      {CORE_TECH_TAGS.map((tag) => <li>{tag}</li>)}
+    </ul>
     <nav class="home-intro__links" aria-label="소개 링크">
       <a href="/about/">소개</a>
       <span aria-hidden="true">·</span>
@@ -41,6 +48,17 @@ const structuredData = {
       <a href="/rss.xml">RSS 구독</a>
     </nav>
   </section>
+
+  {featuredSeries && (
+    <section class="home-series-strip" aria-label="연재 중인 시리즈">
+      <a class="home-series-strip__link" href={`/series/${featuredSeries.id}/`}>
+        <span class="home-series-strip__badge">SERIES</span>
+        <strong class="home-series-strip__title">{featuredSeries.title}</strong>
+        <span class="home-series-strip__meta">{featuredSeries.count}편 · {featuredSeries.status === "completed" ? "완결" : "연재 중"}</span>
+        <span class="home-series-strip__arrow" aria-hidden="true">→</span>
+      </a>
+    </section>
+  )}
 
   <section class="home-block" aria-labelledby="home-latest-title">
     <div class="home-block__head">
@@ -71,28 +89,45 @@ const structuredData = {
   const allText = allLink?.textContent ?? "";
 
   if (chips && list) {
-    chips.hidden = false;
-    chips.addEventListener("click", (event) => {
-      const chip = (event.target as Element).closest<HTMLButtonElement>("[data-topic-filter]");
-      if (!chip) return;
-      const topic = chip.dataset.topicFilter ?? "";
-      chips.querySelectorAll("[data-topic-filter]").forEach((button) =>
-        button.setAttribute("aria-pressed", String(button === chip)));
+    const buttons = Array.from(chips.querySelectorAll<HTMLButtonElement>("[data-topic-filter]"));
+    const applyTopic = (topic: string, syncUrl = true) => {
+      const targetChip = buttons.find((button) => (button.dataset.topicFilter ?? "") === topic) ?? buttons[0];
+      const activeTopic = targetChip?.dataset.topicFilter ?? "";
+      buttons.forEach((button) => button.setAttribute("aria-pressed", String(button === targetChip)));
+
       let shown = 0;
       list.querySelectorAll<HTMLLIElement>(":scope > li").forEach((item) => {
-        const match = !topic || item.dataset.topic === topic;
+        const match = !activeTopic || item.dataset.topic === activeTopic;
         item.hidden = !(match && shown < limit);
         if (match && shown < limit) shown += 1;
       });
+
       if (allLink) {
-        if (topic) {
-          allLink.href = `/categories/${topic}/`;
-          allLink.textContent = `${chip.dataset.name} 글 ${chip.dataset.count}편 모두 보기 →`;
+        if (activeTopic && targetChip) {
+          allLink.href = `/categories/${activeTopic}/`;
+          allLink.textContent = `${targetChip.dataset.name} 글 ${targetChip.dataset.count}편 모두 보기 →`;
         } else {
           allLink.href = "/blog/";
           allLink.textContent = allText;
         }
       }
+
+      if (syncUrl) {
+        const url = new URL(window.location.href);
+        if (activeTopic) url.searchParams.set("topic", activeTopic);
+        else url.searchParams.delete("topic");
+        window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+      }
+    };
+
+    chips.hidden = false;
+    const initialTopic = new URLSearchParams(window.location.search).get("topic") ?? "";
+    if (initialTopic) applyTopic(initialTopic, false);
+
+    chips.addEventListener("click", (event) => {
+      const chip = (event.target as Element).closest<HTMLButtonElement>("[data-topic-filter]");
+      if (!chip) return;
+      applyTopic(chip.dataset.topicFilter ?? "", true);
     });
   }
 </script>

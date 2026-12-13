@@ -28,10 +28,14 @@ test("Ctrl+K 빠른 검색은 한국어 부분 일치로 글을 찾고 Enter로 
   await expect(page).toHaveURL(/\/blog\/jpa\/persistence-context\//);
 });
 
-test("헤더 검색 버튼은 빠른 검색을 열고 Esc로 닫힌다", async ({ page }) => {
+test("헤더 검색 버튼과 / 단축키는 빠른 검색을 열고 Esc로 닫힌다", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "검색 (Ctrl+K)" }).click();
   const dialog = page.getByRole("dialog", { name: "빠른 검색" });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press("/");
   await expect(dialog).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();

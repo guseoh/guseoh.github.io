@@ -244,6 +244,7 @@ function renderPost(post: SearchIndexItem, reasons: string[], query: string) {
   metaEl.className = "post-item__meta";
   const categorySlug = normalizeCategory(post.category);
   const categoryLink = document.createElement("a");
+  categoryLink.className = "post-item__category";
   categoryLink.href = `/categories/${categorySlug}/`;
   categoryLink.textContent = post.category;
   metaEl.append(categoryLink, separator(), textSpan(post.readingTime));

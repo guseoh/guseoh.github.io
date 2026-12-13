@@ -20,6 +20,7 @@ threadsUrl.searchParams.set(provider === "giscus" ? "discussions_q" : "q", comme
 ---
 
 <section
+  id="comments"
   class="comments-wrap"
   aria-label="댓글"
   data-comment-provider={provider}
@@ -63,7 +64,7 @@ threadsUrl.searchParams.set(provider === "giscus" ? "discussions_q" : "q", comme
           src: "https://giscus.app/client.js",
           origin: "https://giscus.app",
           frameSelector: "iframe.giscus-frame",
-          theme: () => (isDark() ? "dark" : "light"),
+          theme: () => (isDark() ? "transparent_dark" : "light"),
           attributes: () => ({
             "data-repo": wrapper.dataset.commentRepository,
             "data-repo-id": wrapper.dataset.giscusRepoId,

@@ -6,6 +6,7 @@ import "../../styles/article-extras.css";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import CategoryIcon from "../../components/CategoryIcon.astro";
 import PostComments from "../../components/PostComments.astro";
+import PostDocNav from "../../components/post/PostDocNav.astro";
 import PostFootnotes from "../../components/post/PostFootnotes.astro";
 import PostCodeEnhancer from "../../components/post/PostCodeEnhancer.astro";
 import PostHeadingEnhancer from "../../components/post/PostHeadingEnhancer.astro";
@@ -107,9 +108,17 @@ const nextSeriesPost = isSeriesSequence && learningPathIndex < learningPathPosts
   ? learningPathPosts[learningPathIndex + 1]
   : undefined;
 const { newerPost, olderPost } = getAdjacentPosts(allPosts, post.id);
-const learningPathPostIds = new Set(learningPathPosts.map((entry) => entry.id));
-const relatedCandidates = allPosts.filter((entry) => !learningPathPostIds.has(entry.id));
+
+// Exclude series posts AND adjacent prev/next posts so the same post never
+// repeats directly below in "함께 읽으면 좋은 글".
+const excludedRelatedIds = new Set<string>([
+  ...learningPathPosts.map((entry) => entry.id),
+  ...(!isSeriesSequence && olderPost ? [olderPost.id] : []),
+  ...(!isSeriesSequence && newerPost ? [newerPost.id] : [])
+]);
+const relatedCandidates = allPosts.filter((entry) => !excludedRelatedIds.has(entry.id));
 const relatedPosts = getRelatedPosts(post, relatedCandidates, { limit: 3 });
+
 const siteUrl = Astro.site ?? new URL(SITE.siteUrl);
 const postUrl = getPostUrl(post, siteUrl);
 const postImagePath = getPostOgImagePath(post);
@@ -192,7 +201,7 @@ const breadcrumbStructuredData = {
     robots="noindex,follow"
   >
     <section class="hero post-alias-notice" aria-labelledby="alias-title">
-      <p class="eyebrow">Moved</p>
+      <p class="eyebrow eyebrow--mono">Moved</p>
       <h1 id="alias-title">게시글 주소가 변경되었습니다.</h1>
       <p>
         이 주소{aliasPath ? `(${aliasPath})` : ""}는 이전 게시글 경로입니다.
@@ -216,13 +225,15 @@ const breadcrumbStructuredData = {
 >
   <PostReadingProgress />
 
-  <div class:list={["post-view", tocHeadings.length === 0 && "post-view--single"]}>
+  <div class:list={["post-view", tocHeadings.length === 0 && "post-view--no-toc"]}>
+    <PostDocNav current={post} />
+
     <div class="post-column">
       <article class="post">
         <nav class="post-breadcrumb" aria-label="현재 위치">
           <ol>
-            <li><a href="/">홈</a></li>
-            <li><a href={`/categories/${categorySlug}/`}>{categoryName}</a></li>
+            <li><a href="/">~</a></li>
+            <li><a href={`/categories/${categorySlug}/`}>{categorySlug}</a></li>
           </ol>
         </nav>
 
@@ -278,7 +289,7 @@ const breadcrumbStructuredData = {
         {isSeriesSequence && seriesMetadata && (
           <details class="post-series-banner">
             <summary>
-              <span class="post-series-banner__label">시리즈</span>
+              <span class="post-series-banner__label">SERIES</span>
               <strong>{seriesTitle}</strong>
               <span class="post-series-banner__count">{learningPathIndex + 1} / {learningPathPosts.length}</span>
             </summary>
@@ -341,48 +352,44 @@ const breadcrumbStructuredData = {
           {isSeriesSequence && seriesMetadata ? (
             <nav class="post-adjacent" aria-label="시리즈 이전 글과 다음 글">
               {previousSeriesPost ? (
-                <a class="post-adjacent__card" href={getPostPath(previousSeriesPost)}>
+                <a class="post-adjacent__item" href={getPostPath(previousSeriesPost)}>
                   <span>← 시리즈 이전 글</span>
                   <strong>{previousSeriesPost.data.title}</strong>
                 </a>
               ) : (
-                <a class="post-adjacent__card" href={`/series/${seriesMetadata.id}/`}>
-                  <span>시리즈</span>
+                <a class="post-adjacent__item" href={`/series/${seriesMetadata.id}/`}>
+                  <span>SERIES</span>
                   <strong>{seriesTitle} 전체 보기</strong>
                 </a>
               )}
 
               {nextSeriesPost ? (
-                <a class="post-adjacent__card post-adjacent__card--next" href={getPostPath(nextSeriesPost)}>
+                <a class="post-adjacent__item post-adjacent__item--next" href={getPostPath(nextSeriesPost)}>
                   <span>시리즈 다음 글 →</span>
                   <strong>{nextSeriesPost.data.title}</strong>
                 </a>
               ) : (
-                <a class="post-adjacent__card post-adjacent__card--next" href={`/series/${seriesMetadata.id}/`}>
-                  <span>시리즈 완독</span>
+                <a class="post-adjacent__item post-adjacent__item--next" href={`/series/${seriesMetadata.id}/`}>
+                  <span>SERIES</span>
                   <strong>{seriesTitle} 목록 보기</strong>
                 </a>
               )}
             </nav>
-          ) : (
+          ) : (olderPost || newerPost) && (
             <nav class="post-adjacent" aria-label="이전 글과 다음 글">
               {olderPost ? (
-                <a class="post-adjacent__card" href={getPostPath(olderPost)}>
+                <a class="post-adjacent__item" href={getPostPath(olderPost)}>
                   <span>← 이전 글</span>
                   <strong>{olderPost.data.title}</strong>
                 </a>
-              ) : (
-                <span class="post-adjacent__card post-adjacent__card--empty">첫 글입니다.</span>
-              )}
+              ) : <div aria-hidden="true"></div>}
 
               {newerPost ? (
-                <a class="post-adjacent__card post-adjacent__card--next" href={getPostPath(newerPost)}>
+                <a class="post-adjacent__item post-adjacent__item--next" href={getPostPath(newerPost)}>
                   <span>다음 글 →</span>
                   <strong>{newerPost.data.title}</strong>
                 </a>
-              ) : (
-                <span class="post-adjacent__card post-adjacent__card--empty post-adjacent__card--next">가장 최근 글입니다.</span>
-              )}
+              ) : <div aria-hidden="true"></div>}
             </nav>
           )}
 
@@ -401,6 +408,7 @@ const breadcrumbStructuredData = {
               {showEditLink && editUrl && (
                 <a href={editUrl} target="_blank" rel="noopener noreferrer">원본 수정</a>
               )}
+              <button type="button" class="post-colophon__top" data-post-back-to-top aria-label="맨 위로 이동">↑ 맨 위로</button>
             </div>
           </div>
         </footer>

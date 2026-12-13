@@ -9,20 +9,39 @@
 
     const languageLabels = new Map([
       ["java", "Java"],
+      ["kotlin", "Kotlin"],
+      ["kt", "Kotlin"],
+      ["gradle", "Gradle"],
+      ["groovy", "Groovy"],
+      ["sql", "SQL"],
+      ["bash", "Bash"],
+      ["sh", "Bash"],
+      ["shell", "Shell"],
+      ["yaml", "YAML"],
+      ["yml", "YAML"],
+      ["toml", "TOML"],
+      ["properties", "Properties"],
+      ["dockerfile", "Dockerfile"],
+      ["docker", "Dockerfile"],
+      ["nginx", "Nginx"],
+      ["http", "HTTP"],
+      ["json", "JSON"],
+      ["xml", "XML"],
+      ["diff", "Diff"],
       ["js", "JavaScript"],
       ["javascript", "JavaScript"],
       ["ts", "TypeScript"],
       ["typescript", "TypeScript"],
-      ["sql", "SQL"],
-      ["bash", "Bash"],
-      ["sh", "Bash"],
-      ["yaml", "YAML"],
-      ["yml", "YAML"],
+      ["python", "Python"],
+      ["py", "Python"],
+      ["go", "Go"],
+      ["rust", "Rust"],
       ["html", "HTML"],
       ["css", "CSS"],
-      ["json", "JSON"],
-      ["xml", "XML"],
-      ["properties", "Properties"],
+      ["graphql", "GraphQL"],
+      ["protobuf", "Protobuf"],
+      ["proto", "Protobuf"],
+      ["mermaid", "Mermaid"],
       ["text", "Code"],
       ["plaintext", "Code"]
     ]);
@@ -124,7 +143,6 @@
       meta.append(language);
 
       const codeTitle = getMetaValue(pre, code, metaMarker, "codeTitle").trim();
-      // Text diagrams opt into a semantic presentation without changing Shiki or code copy.
       const isDiagram = getLanguageKey(pre).trim().toLowerCase() === "diagram";
       if (isDiagram) {
         wrapper.classList.add("code-block--diagram");
@@ -207,9 +225,11 @@
 
       const lineElements = code?.querySelectorAll(":scope > .line");
       const lineCount = lineElements?.length || (code?.textContent ?? pre.textContent ?? "").split(/\r?\n/).length;
+      let bottomToggle = null;
       if (lineCount > 20) {
         wrapper.classList.add("code-block--collapsible", "is-collapsed");
         if (!pre.id) pre.id = `code-content-${index}`;
+        const hiddenLines = lineCount - 20;
 
         const toggle = document.createElement("button");
         toggle.type = "button";
@@ -217,12 +237,24 @@
         toggle.setAttribute("aria-controls", pre.id);
         toggle.setAttribute("aria-expanded", "false");
         toggle.textContent = "전체 보기";
-        toggle.addEventListener("click", () => {
-          const expanding = wrapper.classList.contains("is-collapsed");
+
+        bottomToggle = document.createElement("button");
+        bottomToggle.type = "button";
+        bottomToggle.className = "code-block__expand-bottom";
+        bottomToggle.setAttribute("aria-controls", pre.id);
+        bottomToggle.setAttribute("aria-expanded", "false");
+        bottomToggle.textContent = `전체 보기 (+${hiddenLines}줄 더 보기)`;
+
+        const setExpanded = (expanding) => {
           wrapper.classList.toggle("is-collapsed", !expanding);
           toggle.setAttribute("aria-expanded", String(expanding));
           toggle.textContent = expanding ? "접기" : "전체 보기";
-        });
+          bottomToggle.setAttribute("aria-expanded", String(expanding));
+          bottomToggle.hidden = expanding;
+        };
+
+        toggle.addEventListener("click", () => setExpanded(wrapper.classList.contains("is-collapsed")));
+        bottomToggle.addEventListener("click", () => setExpanded(true));
 
         const actions = document.createElement("div");
         actions.className = "code-block__actions";
@@ -233,8 +265,18 @@
       }
 
       wrapper.append(header, pre);
+      if (bottomToggle) wrapper.append(bottomToggle);
       applyLineMetadata(wrapper, pre, code, metaMarker);
       metaMarker?.remove();
+
+      const syncHorizontalCue = () => {
+        const canScroll = pre.scrollWidth > pre.clientWidth + 2;
+        const atEnd = pre.scrollLeft + pre.clientWidth >= pre.scrollWidth - 2;
+        wrapper.classList.toggle("has-scroll-right", canScroll && !atEnd);
+      };
+      pre.addEventListener("scroll", syncHorizontalCue, { passive: true });
+      if ("ResizeObserver" in window) new ResizeObserver(syncHorizontalCue).observe(pre);
+      syncHorizontalCue();
 
       const copyText = async (text) => {
         if (window.navigator?.clipboard && window.isSecureContext) {
@@ -309,8 +351,7 @@
       });
     }
 
-    // A contiguous set of fenced code blocks with the same tabGroup forms one
-    // accessible tabs widget. Ordinary code fences and code copy stay unchanged.
+    // Contiguous fenced code blocks with the same tabGroup form an accessible tabs widget.
     const candidates = Array.from(document.querySelectorAll(".post__content .code-block[data-code-tab-group]"));
     const used = new Set();
     let groupId = 0;
@@ -375,8 +416,6 @@
       first.parentNode?.insertBefore(container, first);
       container.append(tabs, ...siblings);
 
-      // A bounded LCS marks only changed lines, without altering the code text
-      // used by the existing Copy button.
       const before = siblings.find((panel) => panel.classList.contains("code-block--diff-before"));
       const after = siblings.find((panel) => panel.classList.contains("code-block--diff-after"));
       if (before && after) {

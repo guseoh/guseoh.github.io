@@ -109,14 +109,17 @@ test("홈과 글 목록은 텍스트 중심 단일 리스트로 표시된다", a
   await expect(page.locator(".post-item__cover")).toHaveCount(0);
 });
 
-test("홈 카테고리 칩은 해당 카테고리의 글만 보여 주고 전체 보기 링크를 바꾼다", async ({ page }) => {
+test("홈 카테고리 칩은 해당 카테고리의 글만 보여 주고 URL에 필터 상태를 유지한다", async ({ page }) => {
   await page.goto("/");
   const chips = page.getByRole("group", { name: "카테고리로 거르기" });
   await chips.getByRole("button", { name: /^JPA/ }).click();
+  await expect(page).toHaveURL(/\?topic=jpa$/);
   const visible = page.locator("#home-latest-post-list > li:not([hidden])");
   await expect(visible).toHaveCount(2);
   for (const item of await visible.all()) await expect(item).toHaveAttribute("data-topic", "jpa");
   await expect(page.locator("[data-home-all-link]")).toHaveAttribute("href", "/categories/jpa/");
+  await page.reload();
+  await expect(visible).toHaveCount(2);
   await chips.getByRole("button", { name: /^전체/ }).click();
   await expect(visible).toHaveCount(6);
 });

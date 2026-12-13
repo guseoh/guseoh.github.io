@@ -28,7 +28,7 @@ const tags = post.data.tags
   <p class="post-item__description">{getPostDescription(post)}</p>
   <div class="post-item__foot">
     <p class="post-item__meta">
-      <a href={`/categories/${categorySlug}/`}>{categoryName}</a>
+      <a class="post-item__category" href={`/categories/${categorySlug}/`}>{categoryName}</a>
       <span aria-hidden="true">·</span>
       <span>{getReadingTime(post)}</span>
     </p>
