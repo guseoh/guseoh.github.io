@@ -14,7 +14,6 @@ type TagPageProps = {
   isAlias: boolean;
 };
 
-// One page per tag that a published post uses; aliases redirect to it.
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
 
@@ -48,7 +47,7 @@ const tagSummary = buildTagSummary(allPosts);
     robots="noindex,follow"
   >
     <section class="hero post-alias-notice" aria-labelledby="tag-alias-title">
-      <p class="library-hero__eyebrow">주소 변경</p>
+      <p class="eyebrow">주소 변경</p>
       <h1 id="tag-alias-title">태그 주소가 변경되었습니다.</h1>
       <p>같은 주제의 한글·영문 주소를 하나로 통합했습니다.</p>
       <a href={canonicalPath}>#{tagName} 태그로 이동</a>
@@ -73,12 +72,12 @@ const tagSummary = buildTagSummary(allPosts);
       ))}
     </nav>
 
-    <ul class="post-list post-collection" data-default-view="list" style="margin-top: 1rem;">
-        {posts.map((post) => (
-          <li>
-            <PostCard post={post} />
-          </li>
-        ))}
-      </ul>
+    <ul class="post-list">
+      {posts.map((post) => (
+        <li>
+          <PostCard post={post} />
+        </li>
+      ))}
+    </ul>
   </BaseLayout>
 )}

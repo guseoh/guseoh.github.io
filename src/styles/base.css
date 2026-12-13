@@ -3,10 +3,7 @@
 /*
  * Size-matched fallbacks: until the web fonts arrive, text is drawn in a local
  * font scaled to the web font's widths, so lines do not re-wrap (layout shift)
- * when Pretendard / JetBrains Mono swap in. Ratios measured against Malgun
- * Gothic and Consolas (Windows); elsewhere local() misses and the stack moves on.
- * Declaration order matters: the Hangul face is declared last so it wins in
- * its unicode-range.
+ * when Pretendard / JetBrains Mono swap in.
  */
 @font-face {
   font-family: "Pretendard Fallback";
@@ -27,7 +24,6 @@
   size-adjust: 109.1%;
 }
 
-
 *,
 *::before,
 *::after {
@@ -38,8 +34,6 @@ html {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
-  /* Reserve the scrollbar track on short pages too, so the header and page
-   * edges do not shift sideways when moving between short and long pages. */
   scrollbar-gutter: stable;
   scroll-behavior: smooth;
   text-size-adjust: 100%;
@@ -50,13 +44,12 @@ body {
   min-width: 320px;
   overflow-x: hidden;
   color: var(--ink);
-  background:
-    radial-gradient(circle at top left, var(--page-glow), transparent 26.74rem),
-    linear-gradient(180deg, var(--bg), var(--bg-deep));
+  background: var(--bg);
   font-family: var(--font-ui);
   font-size: var(--font-size-body);
   line-height: var(--line-height-ui);
-  transition: color 160ms ease, background-color 160ms ease;
+  -webkit-font-smoothing: antialiased;
+  transition: color 140ms ease, background-color 140ms ease;
 }
 
 @supports (overflow: clip) {
@@ -93,18 +86,16 @@ svg {
 
 :focus-visible {
   outline: 2px solid var(--focus-ring);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
-/* Scrollable rows clip anything drawn outside their box, so draw the ring inside. */
 :where(.top-nav, .table-scroll) :focus-visible {
   outline-offset: -2px;
 }
 
-/* Search matches: a tinted background that works in both themes. */
 mark {
   border-radius: 2px;
-  background: color-mix(in srgb, var(--accent) 28%, transparent);
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
   color: inherit;
   padding: 0 0.1em;
 }
@@ -134,7 +125,7 @@ h4 {
   font-family: var(--font-heading);
   font-weight: var(--weight-bold);
   line-height: var(--line-height-heading);
-  letter-spacing: 0;
+  letter-spacing: -0.015em;
 }
 
 p {

@@ -7,9 +7,10 @@ export interface TocHeading {
 
 interface Props {
   headings: TocHeading[];
+  variant: "desktop" | "mobile";
 }
 
-const { headings } = Astro.props as Props;
+const { headings, variant } = Astro.props as Props;
 let parentSlug = "";
 const desktopHeadings = headings.map((heading) => {
   if (heading.depth <= 2) parentSlug = heading.slug;
@@ -17,249 +18,215 @@ const desktopHeadings = headings.map((heading) => {
 });
 ---
 
-{
-  headings.length > 0 && (
-    <>
-      <section class="post-toc-mobile" aria-label="Document table of contents">
-        <button
-          id="post-toc-toggle"
-          class="post-toc-mobile__toggle"
-          type="button"
-          aria-expanded="false"
-          aria-controls="post-toc-mobile-panel"
-        >
-          <span>이 글의 목차</span>
-          <span class="post-toc-mobile__chevron" aria-hidden="true"></span>
-        </button>
-        <nav id="post-toc-mobile-panel" class="post-toc-mobile__panel" aria-label="접이식 글 목차" hidden>
-          <ul class="post-toc-mobile__list">
-            {headings.map((heading) => (
-              <li class:list={["post-toc-mobile__item", `depth-${heading.depth}`]}>
-                <a href={`#${heading.slug}`}>{heading.text}</a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </section>
+{headings.length > 0 && variant === "mobile" && (
+  <section class="post-toc-mobile" aria-label="Document table of contents">
+    <button
+      id="post-toc-toggle"
+      class="post-toc-mobile__toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="post-toc-mobile-panel"
+    >
+      <span>이 글의 목차</span>
+      <span class="post-toc-mobile__chevron" aria-hidden="true"></span>
+    </button>
+    <nav id="post-toc-mobile-panel" class="post-toc-mobile__panel" aria-label="접이식 글 목차" hidden>
+      <ul class="post-toc-mobile__list">
+        {headings.map((heading) => (
+          <li class:list={["post-toc-mobile__item", `depth-${heading.depth}`]}>
+            <a href={`#${heading.slug}`}>{heading.text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </section>
+)}
 
-      <aside id="post-toc" class="post-toc" aria-label="Document table of contents">
-        <div class="post-toc__head">
-          <p class="post-toc__title">이 글의 목차</p>
-          <button
-            type="button"
-            class="side-collapse"
-            data-side-toggle="toc"
-            aria-controls="post-toc"
-            aria-expanded="true"
-            aria-label="목차 접기"
-            title="목차 접기"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"></rect><path d="M14.5 4.5v15M8.5 10l2 2-2 2"></path></svg>
-          </button>
-        </div>
-        <button type="button" class="post-toc__expand" aria-expanded="false" hidden>하위 목차 모두 보기</button>
-        <ul class="post-toc__list">
-          {desktopHeadings.map((heading) => (
-            <li data-toc-parent={heading.parentSlug} class:list={["post-toc__item", `depth-${heading.depth}`]}>
-              <a href={`#${heading.slug}`}>{heading.text}</a>
-            </li>
-          ))}
-        </ul>
-      </aside>
+{headings.length > 0 && variant === "desktop" && (
+  <aside id="post-toc" class="post-toc" aria-label="Document table of contents">
+    <div class="post-toc__head">
+      <p class="post-toc__title">목차</p>
+      <button type="button" class="post-toc__expand" aria-expanded="false" hidden>전체 펼치기</button>
+    </div>
+    <ul class="post-toc__list">
+      {desktopHeadings.map((heading) => (
+        <li data-toc-parent={heading.parentSlug} class:list={["post-toc__item", `depth-${heading.depth}`]}>
+          <a href={`#${heading.slug}`}>{heading.text}</a>
+        </li>
+      ))}
+    </ul>
+    <button
+      type="button"
+      class="post-toc__top"
+      data-post-back-to-top
+      aria-label="페이지 맨 위로 이동"
+    >
+      ↑ 맨 위로
+    </button>
+  </aside>
+)}
 
-      <script>
-        // @ts-nocheck -- DOM enhancement kept as plain JavaScript.
-        (() => {
-          const initializeToc = () => {
-            const tocRoot = document.querySelector(".post-view");
-            if (!(tocRoot instanceof HTMLElement) || tocRoot.dataset.tocReady === "true") return;
-            tocRoot.dataset.tocReady = "true";
+{headings.length > 0 && variant === "desktop" && (
+  <script>
+    // @ts-nocheck -- DOM enhancement kept as plain JavaScript.
+    (() => {
+      const initializeToc = () => {
+        const tocRoot = document.querySelector(".post-view");
+        if (!(tocRoot instanceof HTMLElement) || tocRoot.dataset.tocReady === "true") return;
+        tocRoot.dataset.tocReady = "true";
 
-            const links = Array.from(
-              document.querySelectorAll(".post-toc__item a, .post-toc-mobile__item a")
-            );
-            if (links.length === 0) return;
-            const mobileToggle = document.getElementById("post-toc-toggle");
-            const mobilePanel = document.getElementById("post-toc-mobile-panel");
-            const compactMedia = window.matchMedia("(max-width: 1199px)");
+        const links = Array.from(
+          document.querySelectorAll(".post-toc__item a, .post-toc-mobile__item a")
+        );
+        if (links.length === 0) return;
+        const mobileToggle = document.getElementById("post-toc-toggle");
+        const mobilePanel = document.getElementById("post-toc-mobile-panel");
+        const compactMedia = window.matchMedia("(max-width: 1119px)");
 
-            const entries = links
-              .map((link) => {
-                if (!(link instanceof HTMLAnchorElement)) return null;
+        const entries = links
+          .map((link) => {
+            if (!(link instanceof HTMLAnchorElement)) return null;
+            const href = link.getAttribute("href") || "";
+            if (!href.startsWith("#")) return null;
+            const id = decodeURIComponent(href.slice(1));
+            const section = document.getElementById(id);
+            if (!(section instanceof HTMLElement)) return null;
+            return { link, section };
+          })
+          .filter((entry) => entry !== null);
 
-                const href = link.getAttribute("href") || "";
-                if (!href.startsWith("#")) return null;
+        if (entries.length === 0) return;
 
-                const id = decodeURIComponent(href.slice(1));
-                const section = document.getElementById(id);
-                if (!(section instanceof HTMLElement)) return null;
+        const sections = Array.from(new Set(entries.map((entry) => entry.section)));
+        const desktopToc = document.querySelector(".post-toc");
+        const motionMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let activeSection = null;
+        let showAllSubheadings = false;
+        const expandButton = desktopToc?.querySelector(".post-toc__expand");
+        const subheadings = Array.from(desktopToc?.querySelectorAll(".post-toc__item.depth-3") ?? []);
 
-                return { link, section };
-              })
-              .filter((entry) => entry !== null);
-
-            if (entries.length === 0) return;
-
-            const sections = Array.from(new Set(entries.map((entry) => entry.section)));
-            const desktopToc = document.querySelector(".post-toc");
-            const motionMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
-            let activeSection = null;
-            let showAllSubheadings = false;
-            const expandButton = desktopToc?.querySelector(".post-toc__expand");
-            const subheadings = Array.from(desktopToc?.querySelectorAll(".post-toc__item.depth-3") ?? []);
-            const updateSubheadings = () => {
-              if (!(desktopToc instanceof HTMLElement)) return;
-              const activeItem = entries.find((entry) => entry.section === activeSection && entry.link.closest(".post-toc"))?.link.closest(".post-toc__item");
-              const parent = activeItem instanceof HTMLElement ? activeItem.dataset.tocParent : "";
-              for (const item of subheadings) {
-                if (!(item instanceof HTMLElement)) continue;
-                item.hidden = !showAllSubheadings && Boolean(parent) && item.dataset.tocParent !== parent && !item.contains(document.activeElement);
-              }
-            };
-            if (expandButton instanceof HTMLButtonElement && subheadings.length > 0) {
-              expandButton.hidden = false;
-              expandButton.addEventListener("click", () => {
-                showAllSubheadings = !showAllSubheadings;
-                expandButton.setAttribute("aria-expanded", String(showAllSubheadings));
-                expandButton.textContent = showAllSubheadings ? "현재 섹션만 보기" : "하위 목차 모두 보기";
-                updateSubheadings();
-              });
-            }
-            let tocInteractionUntil = 0;
-
-            const markTocInteraction = () => {
-              tocInteractionUntil = Date.now() + 4000;
-            };
-
-            if (desktopToc instanceof HTMLElement) {
-              desktopToc.addEventListener("wheel", markTocInteraction, { passive: true });
-              desktopToc.addEventListener("touchstart", markTocInteraction, { passive: true });
-              desktopToc.addEventListener("touchmove", markTocInteraction, { passive: true });
-              desktopToc.addEventListener("pointerdown", markTocInteraction, { passive: true });
-              desktopToc.addEventListener("focusin", markTocInteraction);
-              desktopToc.addEventListener("keydown", (event) => {
-                if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(event.key)) {
-                  markTocInteraction();
-                }
-              });
-            }
-
-            const revealDesktopLink = (section) => {
-              if (!(desktopToc instanceof HTMLElement) || Date.now() < tocInteractionUntil) return;
-
-              const activeLink = entries.find((entry) =>
-                entry.section === section && entry.link.closest(".post-toc") === desktopToc
-              )?.link;
-              if (!(activeLink instanceof HTMLAnchorElement)) return;
-
-              const containerRect = desktopToc.getBoundingClientRect();
-              const linkRect = activeLink.getBoundingClientRect();
-              const outsideTop = linkRect.top < containerRect.top;
-              const outsideBottom = linkRect.bottom > containerRect.bottom;
-              if (!outsideTop && !outsideBottom) return;
-
-              const targetTop = activeLink.offsetTop - (desktopToc.clientHeight - activeLink.offsetHeight) / 2;
-              desktopToc.scrollTo({
-                top: Math.max(0, targetTop),
-                behavior: motionMedia.matches ? "auto" : "smooth"
-              });
-            };
-
-            const applyActive = () => {
-              const readingOffset = Math.min(220, Math.max(128, window.innerHeight * 0.24));
-              const currentY = window.scrollY + readingOffset;
-              const atPageEnd = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 2;
-              let nextSection = atPageEnd ? sections[sections.length - 1] : sections[0];
-
-              if (!atPageEnd) {
-                for (const section of sections) {
-                  if (section.offsetTop <= currentY) {
-                    nextSection = section;
-                  } else {
-                    break;
-                  }
-                }
-              }
-
-              if (activeSection === nextSection) return;
-              activeSection = nextSection;
-
-              for (const entry of entries) {
-                const isActive = entry.section === activeSection;
-                entry.link.classList.toggle("is-active", isActive);
-                if (isActive) {
-                  entry.link.setAttribute("aria-current", "location");
-                } else {
-                  entry.link.removeAttribute("aria-current");
-                }
-              }
-
-              updateSubheadings();
-              revealDesktopLink(activeSection);
-            };
-
-            let activeFrame = 0;
-            const scheduleActive = () => {
-              if (activeFrame) return;
-
-              activeFrame = window.requestAnimationFrame(() => {
-                activeFrame = 0;
-                applyActive();
-              });
-            };
-
-            const applyMobileTocState = (open, { restoreFocus = false } = {}) => {
-              if (
-                !(mobileToggle instanceof HTMLButtonElement) ||
-                !(mobilePanel instanceof HTMLElement)
-              ) {
-                return;
-              }
-
-              const shouldOpen = Boolean(open);
-              mobileToggle.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
-              mobilePanel.hidden = !shouldOpen;
-
-              if (restoreFocus) {
-                mobileToggle.focus();
-              }
-            };
-
-            if (mobileToggle instanceof HTMLButtonElement && mobilePanel instanceof HTMLElement) {
-              mobileToggle.addEventListener("click", () => {
-                applyMobileTocState(mobileToggle.getAttribute("aria-expanded") !== "true");
-              });
-
-              mobilePanel.addEventListener("click", (event) => {
-                if (event.target instanceof HTMLAnchorElement) {
-                  applyMobileTocState(false);
-                  window.setTimeout(scheduleActive, 0);
-                }
-              });
-
-              window.addEventListener("keydown", (event) => {
-                if (event.key === "Escape" && mobileToggle.getAttribute("aria-expanded") === "true") {
-                  event.preventDefault();
-                  applyMobileTocState(false, { restoreFocus: true });
-                }
-              });
-
-              compactMedia.addEventListener("change", () => applyMobileTocState(false));
-            }
-
-            applyActive();
-            window.addEventListener("scroll", scheduleActive, { passive: true });
-            window.addEventListener("resize", scheduleActive);
-            window.addEventListener("hashchange", scheduleActive);
-          };
-
-          if (document.readyState === "loading") {
-            document.addEventListener("DOMContentLoaded", initializeToc, { once: true });
-          } else {
-            initializeToc();
+        const updateSubheadings = () => {
+          if (!(desktopToc instanceof HTMLElement)) return;
+          const activeItem = entries.find((entry) => entry.section === activeSection && entry.link.closest(".post-toc"))?.link.closest(".post-toc__item");
+          const parent = activeItem instanceof HTMLElement ? activeItem.dataset.tocParent : "";
+          for (const item of subheadings) {
+            if (!(item instanceof HTMLElement)) continue;
+            item.hidden = !showAllSubheadings && Boolean(parent) && item.dataset.tocParent !== parent && !item.contains(document.activeElement);
           }
-        })();
-      </script>
-    </>
-  )
-}
+        };
+
+        if (expandButton instanceof HTMLButtonElement && subheadings.length > 0) {
+          expandButton.hidden = false;
+          expandButton.addEventListener("click", () => {
+            showAllSubheadings = !showAllSubheadings;
+            expandButton.setAttribute("aria-expanded", String(showAllSubheadings));
+            expandButton.textContent = showAllSubheadings ? "접기" : "전체 펼치기";
+            updateSubheadings();
+          });
+        }
+
+        let tocInteractionUntil = 0;
+        const markTocInteraction = () => {
+          tocInteractionUntil = Date.now() + 4000;
+        };
+
+        if (desktopToc instanceof HTMLElement) {
+          desktopToc.addEventListener("wheel", markTocInteraction, { passive: true });
+          desktopToc.addEventListener("touchstart", markTocInteraction, { passive: true });
+          desktopToc.addEventListener("pointerdown", markTocInteraction, { passive: true });
+          desktopToc.addEventListener("focusin", markTocInteraction);
+        }
+
+        const revealDesktopLink = (section) => {
+          if (!(desktopToc instanceof HTMLElement) || Date.now() < tocInteractionUntil) return;
+          const activeLink = entries.find((entry) =>
+            entry.section === section && entry.link.closest(".post-toc") === desktopToc
+          )?.link;
+          if (!(activeLink instanceof HTMLAnchorElement)) return;
+          const containerRect = desktopToc.getBoundingClientRect();
+          const linkRect = activeLink.getBoundingClientRect();
+          if (linkRect.top >= containerRect.top && linkRect.bottom <= containerRect.bottom) return;
+          const targetTop = activeLink.offsetTop - (desktopToc.clientHeight - activeLink.offsetHeight) / 2;
+          desktopToc.scrollTo({
+            top: Math.max(0, targetTop),
+            behavior: motionMedia.matches ? "auto" : "smooth"
+          });
+        };
+
+        const applyActive = () => {
+          const readingOffset = Math.min(220, Math.max(120, window.innerHeight * 0.24));
+          const currentY = window.scrollY + readingOffset;
+          const atPageEnd = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 2;
+          let nextSection = atPageEnd ? sections[sections.length - 1] : sections[0];
+
+          if (!atPageEnd) {
+            for (const section of sections) {
+              if (section.offsetTop <= currentY) nextSection = section;
+              else break;
+            }
+          }
+
+          if (activeSection === nextSection) return;
+          activeSection = nextSection;
+
+          for (const entry of entries) {
+            const isActive = entry.section === activeSection;
+            entry.link.classList.toggle("is-active", isActive);
+            if (isActive) entry.link.setAttribute("aria-current", "location");
+            else entry.link.removeAttribute("aria-current");
+          }
+
+          updateSubheadings();
+          revealDesktopLink(activeSection);
+        };
+
+        let activeFrame = 0;
+        const scheduleActive = () => {
+          if (activeFrame) return;
+          activeFrame = window.requestAnimationFrame(() => {
+            activeFrame = 0;
+            applyActive();
+          });
+        };
+
+        const applyMobileTocState = (open, { restoreFocus = false } = {}) => {
+          if (!(mobileToggle instanceof HTMLButtonElement) || !(mobilePanel instanceof HTMLElement)) return;
+          const shouldOpen = Boolean(open);
+          mobileToggle.setAttribute("aria-expanded", String(shouldOpen));
+          mobilePanel.hidden = !shouldOpen;
+          if (restoreFocus) mobileToggle.focus();
+        };
+
+        if (mobileToggle instanceof HTMLButtonElement && mobilePanel instanceof HTMLElement) {
+          mobileToggle.addEventListener("click", () => {
+            applyMobileTocState(mobileToggle.getAttribute("aria-expanded") !== "true");
+          });
+          mobilePanel.addEventListener("click", (event) => {
+            if (event.target instanceof HTMLAnchorElement) {
+              applyMobileTocState(false);
+              window.setTimeout(scheduleActive, 0);
+            }
+          });
+          window.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && mobileToggle.getAttribute("aria-expanded") === "true") {
+              event.preventDefault();
+              applyMobileTocState(false, { restoreFocus: true });
+            }
+          });
+          compactMedia.addEventListener("change", () => applyMobileTocState(false));
+        }
+
+        applyActive();
+        window.addEventListener("scroll", scheduleActive, { passive: true });
+        window.addEventListener("resize", scheduleActive);
+        window.addEventListener("hashchange", scheduleActive);
+      };
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initializeToc, { once: true });
+      } else {
+        initializeToc();
+      }
+    })();
+  </script>
+)}

@@ -51,8 +51,6 @@ if (
   input.value = params.get("q") ?? "";
   form.setAttribute("aria-busy", "true");
   if (status) status.textContent = "검색 데이터를 불러오는 중입니다.";
-  // The select options are still empty here. Preserve URL filters until they
-  // have been populated from the search index.
   const initialCategory = params.get("category") ?? "";
   const initialTag = params.get("tag") ?? "";
 
@@ -70,8 +68,6 @@ if (
       fillSelect(categorySelect, uniqueSorted(posts.map((post) => post.category)), initialCategory, "전체 카테고리");
       fillSelect(tagSelect, uniqueSorted(posts.flatMap((post) => post.tags)), initialTag, "전체 태그");
 
-      // Keystrokes in one burst should not rebuild every result card each time.
-      // Submitting or changing a filter still produces results immediately.
       let pendingInputRender: number | undefined;
       const render = () => {
         if (pendingInputRender !== undefined) {
@@ -197,16 +193,15 @@ function renderSearch(posts: SearchIndexItem[], navigationGroups: NavigationGrou
   updateUrl(activeGroup);
 }
 
-// Same markup as PostCard's list row (.post-item), so search results share
-// the list styles, the tag chips and the date format with every other list.
+// Same typography-first row markup as PostCard.astro.
 function renderPost(post: SearchIndexItem, reasons: string[], query: string) {
   const item = document.createElement("li");
   const article = document.createElement("article");
   article.className = "post-item";
   article.dataset.postSlug = post.slug;
 
-  const body = document.createElement("div");
-  body.className = "post-item__body";
+  const head = document.createElement("div");
+  head.className = "post-item__head";
 
   const heading = document.createElement("h2");
   heading.className = "post-item__title";
@@ -214,6 +209,13 @@ function renderPost(post: SearchIndexItem, reasons: string[], query: string) {
   link.href = getSearchTargetUrl(post, query);
   appendHighlightedText(link, post.title, query);
   heading.append(link);
+
+  const publishedDate = new Date(post.date);
+  const time = document.createElement("time");
+  time.className = "post-item__date";
+  time.dateTime = publishedDate.toISOString();
+  time.textContent = formatPostDate(publishedDate);
+  head.append(heading, time);
 
   const description = document.createElement("p");
   description.className = "post-item__description";
@@ -235,19 +237,17 @@ function renderPost(post: SearchIndexItem, reasons: string[], query: string) {
     description.append(" ", jump);
   }
 
-  const meta = document.createElement("p");
-  meta.className = "post-item__meta";
-  const publishedDate = new Date(post.date);
-  const time = document.createElement("time");
-  time.dateTime = publishedDate.toISOString();
-  time.textContent = formatPostDate(publishedDate);
+  const foot = document.createElement("div");
+  foot.className = "post-item__foot";
+
+  const metaEl = document.createElement("p");
+  metaEl.className = "post-item__meta";
   const categorySlug = normalizeCategory(post.category);
   const categoryLink = document.createElement("a");
   categoryLink.href = `/categories/${categorySlug}/`;
   categoryLink.textContent = post.category;
-  meta.append(time, separator(), textSpan(post.readingTime), separator(), categoryLink);
-
-  body.append(heading, description, meta);
+  metaEl.append(categoryLink, separator(), textSpan(post.readingTime));
+  foot.append(metaEl);
 
   const uniqueTags = post.tags.filter((tag) => resolveTagSlug(tag) !== categorySlug);
   if (uniqueTags.length > 0) {
@@ -262,8 +262,10 @@ function renderPost(post: SearchIndexItem, reasons: string[], query: string) {
       tagItem.append(tagLink);
       tagList.append(tagItem);
     }
-    body.append(tagList);
+    foot.append(tagList);
   }
+
+  article.append(head, description, foot);
 
   if (reasons.length > 0) {
     const reasonList = document.createElement("ul");
@@ -274,10 +276,9 @@ function renderPost(post: SearchIndexItem, reasons: string[], query: string) {
       reasonItem.textContent = reason;
       reasonList.append(reasonItem);
     }
-    body.append(reasonList);
+    article.append(reasonList);
   }
 
-  article.append(body);
   item.append(article);
   return item;
 }

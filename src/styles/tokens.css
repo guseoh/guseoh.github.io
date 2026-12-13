@@ -1,46 +1,48 @@
-/* Design tokens: colour, type, spacing for light and dark themes */
+/* Design tokens: colour, typography, layout, and spacing for light and dark themes */
 
 :root {
-  /* Type scale (16px root). Text never goes below 12px. */
-  --text-xs: 0.75rem;     /* 12px: labels, counts */
-  --text-sm: 0.8125rem;   /* 13px: meta, captions */
-  --text-ui: 0.875rem;    /* 14px: navigation, buttons */
-  --text-base: 1rem;      /* 16px: UI body */
+  /* Type scale (16px root, fixed across every route). Text never goes below 12px. */
+  --text-xs: 0.75rem;      /* 12px: labels, counts, kbd */
+  --text-sm: 0.8125rem;    /* 13px: meta, captions */
+  --text-ui: 0.875rem;     /* 14px: navigation, buttons */
+  --text-base: 1rem;       /* 16px: UI body */
   --text-prose: 1.0625rem; /* 17px: article body */
-  --text-lg: 1.25rem;     /* 20px: h3 */
-  --text-xl: 1.5rem;      /* 24px: h2 */
-  --text-2xl: 1.875rem;   /* 30px: page titles */
-  --text-3xl: 2.625rem;   /* 42px: home headline */
-  /* Layout: one container for the header, every page and the article grid.
-   * --gutter is the minimum space between the container and the viewport edge.
-   * Breakpoints (media queries cannot read custom properties, keep in sync):
-   *   1360px  article: three columns [panel | body | contents]
-   *   1200px  article: two columns [body | contents], panel becomes a drawer
-   *    980px  site shell switches to the compact header */
-  --container-max: 1600px;
-  --gutter: clamp(1.5rem, 4vw, 4rem);
-  /* Percent resolves where it is used: always on a full-width block, so the
-   * scrollbar is excluded and the header and page edges match exactly. */
-  --container: min(var(--container-max), 100% - 2 * var(--gutter));
+  --text-lg: 1.125rem;     /* 18px: h3, post titles */
+  --text-xl: 1.375rem;     /* 22px: h2, section headings */
+  --text-2xl: 1.875rem;    /* 30px: page titles, h1 */
+
+  /* Two-tier layout widths:
+   *   --shell    64rem (1024px) for header, footer, and 2-column article grid
+   *   --content  50rem (800px)  for home, archive, taxonomy, about, and search
+   * Breakpoints (keep in sync with media queries):
+   *   1120px  article switches between [prose | sticky TOC] and single column
+   *    760px  compact mobile header with single menu toggle */
+  --shell-max: 64rem;
+  --content-max: 50rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+  --shell: min(var(--shell-max), 100% - 2 * var(--gutter));
+  --content: min(var(--content-max), 100% - 2 * var(--gutter));
   --measure: 46rem;
-  /* Page title block shared by every list/archive page. */
+  --header-height: 3.5rem;
   --page-top: 2.5rem;
-  --page-title-size: var(--text-2xl);
-  /* Font weights: four steps only. */
+
+  /* Font families */
+  --font-ui: "Pretendard Variable", Pretendard, "Pretendard Fallback", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-heading: var(--font-ui);
+  --font-prose: var(--font-ui);
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, Menlo, Consolas, "Pretendard Variable", Pretendard, monospace;
+
+  /* Font weights & leading */
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
-  color-scheme: light;
-  /* Light and dark share one neutral (zinc) grey scale; teal is the only hue. */
-  --font-ui: "Pretendard Variable", Pretendard, "Pretendard Fallback", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-heading: "Pretendard Variable", Pretendard, "Pretendard Fallback", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-prose: "Pretendard Variable", Pretendard, "Pretendard Fallback", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --font-size-body: 1rem;
   --line-height-ui: 1.6;
-  --line-height-prose: 1.8;
-  --line-height-heading: 1.3;
-  /* Spacing: 4px steps. */
+  --line-height-prose: 1.78;
+  --line-height-heading: 1.32;
+
+  /* Spacing: 4px steps */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -50,130 +52,104 @@
   --space-8: 2rem;
   --space-10: 2.5rem;
   --space-12: 3rem;
-  --radius-control: 0.5rem;
-  --radius-surface: 0.6875rem;
-  /* Hangul is missing from the code fonts; let it fall back to Pretendard instead of a full-width system font. */
-  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", "JetBrains Mono Fallback", ui-monospace, SFMono-Regular, Menlo, Consolas, "Pretendard Variable", Pretendard, monospace;
-  --bg: #fafafa;
-  --bg-deep: #f4f4f5;
-  --surface: #ffffff;
+
+  /* Radius: three steps only */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+
+  color-scheme: light;
+
+  /* Light theme: clean neutral zinc + muted teal accent */
+  --bg: #ffffff;
+  --surface: #fafafa;
   --surface-2: #f4f4f5;
-  --surface-hover: #f1f5f5;
+  --surface-hover: #f4f4f5;
   --ink: #27272a;
   --heading: #18181b;
   --strong-text: #18181b;
-  --strong-bg: transparent;
-  --strong-outline: transparent;
-  --article-strong-color: var(--strong-text);
-  --article-strong-weight: 700;
-  --muted: #67676f;
+  --muted: #63636b;
   --muted-readable: #52525b;
   --accent: #0a7185;
   --accent-strong: #075766;
-  --accent-soft: rgba(10, 113, 133, 0.12);
+  --accent-soft: rgba(10, 113, 133, 0.09);
   --focus-ring: #0a7185;
-  --image-canvas: #ffffff;
-  --page-glow: transparent;
-  --home-glow: rgba(0, 0, 0, 0.025);
-  --home-hero-surface-mix: 57%;
   --link: #0a7185;
   --link-hover: #064e60;
-  --post-link: #0a7185;
-  --post-link-hover: #064e60;
-  --post-link-focus: #0a7185;
   --border: #e4e4e7;
-  --control-border: #8a8a93;
+  --control-border: #d4d4d8;
   --shadow: rgba(0, 0, 0, 0.12);
-  --header-bg: rgba(250, 250, 250, 0.92);
-  --card-bg: #ffffff;
-  --post-bg: #ffffff;
-  --tag-bg: #f4f4f5;
-  --tag-border: #e4e4e7;
-  --tag-text: #52525b;
+  --header-bg: rgba(255, 255, 255, 0.9);
+  --image-canvas: #ffffff;
+
+  /* Code & table surfaces */
   --code-inline-bg: #f4f4f5;
-  --code-inline-border: #e4e4e7;
   --code-inline-text: #27272a;
-  --code-card-header-bg: #f4f4f5;
   --code-block-bg: #fafafa;
+  --code-block-header-bg: #f4f4f5;
   --code-block-border: #e4e4e7;
-  --code-language-text: #52525b;
-  --code-copy-text: #0a7185;
   --table-head-bg: #f4f4f5;
+
+  /* Callout / alert semantics */
   --alert-note: #0f6cbf;
   --alert-tip: #15803d;
   --alert-important: #7c3aed;
   --alert-warning: #8a530b;
   --alert-caution: #b91c1c;
-  --alert-note-bg: #ecf3fa;
-  --alert-tip-bg: #ecf5ef;
-  --alert-important-bg: #f5effe;
-  --alert-warning-bg: #f6f1eb;
-  --alert-caution-bg: #f9eded;
-  --alert-surface: #ffffff;
+  --alert-note-bg: #f0f6fc;
+  --alert-tip-bg: #f0f9f3;
+  --alert-important-bg: #f7f3fe;
+  --alert-warning-bg: #faf5ee;
+  --alert-caution-bg: #fcf2f2;
   --alert-border-base: #e4e4e7;
   --alert-text: #27272a;
 }
 
-/* Neutral deep-black dark mode. */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #101010;
-  --bg-deep: #0d0d0d;
-  --surface: #161616;
-  --surface-2: #202020;
-  --surface-hover: #2a2a2a;
-  --ink: #dedede;
-  --heading: #f2f2f2;
-  --strong-text: #f2f2f2;
-  --strong-bg: transparent;
-  --strong-outline: transparent;
-  --article-strong-color: #f2f2f2;
-  --article-strong-weight: 700;
-  --muted: #989898;
-  --muted-readable: #b3b3b3;
+
+  /* Dark theme: deep neutral zinc + muted teal accent */
+  --bg: #0f0f10;
+  --surface: #161618;
+  --surface-2: #1e1e21;
+  --surface-hover: #222226;
+  --ink: #d4d4d8;
+  --heading: #f4f4f5;
+  --strong-text: #f4f4f5;
+  --muted: #94949e;
+  --muted-readable: #a1a1aa;
   --accent: #5fbfcc;
-  --accent-strong: #7ccdd8;
+  --accent-strong: #7fd0db;
   --accent-soft: rgba(95, 191, 204, 0.12);
   --focus-ring: #5fbfcc;
-  /* Transparent diagrams sit on a dimmed canvas to avoid glare on dark pages. */
-  --image-canvas: #e6e6e6;
-  --page-glow: transparent;
-  --home-glow: rgba(255, 255, 255, 0.035);
-  --home-hero-surface-mix: 35%;
   --link: #5fbfcc;
   --link-hover: #8ad3dd;
-  --post-link: #5fbfcc;
-  --post-link-hover: #8ad3dd;
-  --post-link-focus: #5fbfcc;
-  --border: #343434;
-  --control-border: #737373;
+  --border: #27272a;
+  --control-border: #3a3a40;
   --shadow: rgba(0, 0, 0, 0.55);
-  --header-bg: rgba(15, 15, 15, 0.96);
-  --card-bg: #1a1a1a;
-  --post-bg: #101010;
-  --tag-bg: #1c1c1c;
-  --tag-border: #3a3a3a;
-  --tag-text: #c4c4c4;
-  --code-inline-bg: #252525;
-  --code-inline-border: #343434;
-  --code-inline-text: #dedede;
-  --code-card-header-bg: #1c1c1c;
-  --code-block-bg: #181818;
-  --code-block-border: #373737;
-  --code-language-text: #b5b5b5;
-  --code-copy-text: #cfcfcf;
-  --table-head-bg: #222222;
-  --alert-note: #b7c9dc;
-  --alert-tip: #abd6b4;
-  --alert-important: #d2bfeb;
-  --alert-warning: #e2c99c;
-  --alert-caution: #e2a9a9;
-  --alert-note-bg: #24272b;
-  --alert-tip-bg: #222923;
-  --alert-important-bg: #29252e;
-  --alert-warning-bg: #2b2823;
-  --alert-caution-bg: #2b2323;
-  --alert-surface: #191919;
-  --alert-border-base: #464646;
-  --alert-text: #dedede;
+  --header-bg: rgba(15, 15, 16, 0.92);
+  /* Transparent diagrams sit on a softened opaque canvas so dark strokes stay readable. */
+  --image-canvas: #dcdcdc;
+
+  /* Code & table surfaces */
+  --code-inline-bg: #202024;
+  --code-inline-text: #e4e4e7;
+  --code-block-bg: #151517;
+  --code-block-header-bg: #1b1b1e;
+  --code-block-border: #27272a;
+  --table-head-bg: #1b1b1e;
+
+  /* Callout / alert semantics */
+  --alert-note: #93c5fd;
+  --alert-tip: #86efac;
+  --alert-important: #c4b5fd;
+  --alert-warning: #fcd34d;
+  --alert-caution: #fca5a5;
+  --alert-note-bg: #171c24;
+  --alert-tip-bg: #151f19;
+  --alert-important-bg: #1c1826;
+  --alert-warning-bg: #221d15;
+  --alert-caution-bg: #241717;
+  --alert-border-base: #2f2f35;
+  --alert-text: #d4d4d8;
 }

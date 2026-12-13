@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import PostYearList from "../../components/PostYearList.astro";
-import PostViewToggle from "../../components/PostViewToggle.astro";
 import Pagination from "../../components/Pagination.astro";
 import { getPublishedPostsSorted } from "../../utils/content/posts";
 import { getPostSlug, POSTS_PER_PAGE, SITE_DESCRIPTION } from "../../utils/posts";
@@ -20,17 +19,13 @@ const totalPages = getPageCount(posts.length, POSTS_PER_PAGE);
     data-published-post-count={posts.length}
     data-latest-post-slug={posts[0] ? getPostSlug(posts[0]) : ""}
   >
-    <div class="blog-list-head">
-      <div>
-        <h1 class="blog-list-head__title">전체 글</h1>
-        <p class="blog-list-head__description">글 {posts.length}편을 최신순으로 보여줍니다.</p>
-      </div>
-      <PostViewToggle />
-    </div>
+    <header class="hero">
+      <h1>전체 글</h1>
+      <p>글 {posts.length}편을 최신순으로 보여줍니다.</p>
+    </header>
 
     <PostYearList posts={pagePosts} id="blog-post-list" />
 
     <Pagination currentPage={1} totalPages={totalPages} basePath="/blog" />
   </section>
 </BaseLayout>
-
