@@ -1,25 +1,110 @@
 {
+  "Blog frontmatter": {
+    "scope": "markdown",
+    "prefix": "frontmatter",
+    "description": "블로그 게시글 기본 YAML Frontmatter",
+    "body": [
+      "---",
+      "title: \"${1:글 제목}\"",
+      "description: \"${2:이 글이 답하는 질문이나 다루는 범위를 한두 문장으로}\"",
+      "date: ${CURRENT_YEAR}-${CURRENT_MONTH}-${CURRENT_DATE}",
+      "category: \"${3:Category}\"",
+      "tags:",
+      "  - ${4:Topic}",
+      "draft: true",
+      "---",
+      "",
+      "${0}"
+    ]
+  },
   "More callout": {
     "scope": "markdown",
     "prefix": "more",
+    "description": "Obsidian 접이식 more 콜아웃",
     "body": [
       "> [!more]- ${1:상세 설명}",
       "> ${0}"
     ]
   },
-  "Note callout": {
+  "Callout": {
     "scope": "markdown",
     "prefix": "callout",
+    "description": "기본 콜아웃 (NOTE/TIP/IMPORTANT/WARNING/CAUTION)",
     "body": [
-      "> [!NOTE] ${1:제목}",
+      "> [!${1|NOTE,TIP,IMPORTANT,WARNING,CAUTION|}] ${2:제목}",
+      "> ${0}"
+    ]
+  },
+  "Collapsible callout": {
+    "scope": "markdown",
+    "prefix": "callout-fold",
+    "description": "접이식 콜아웃 (- 접힘, + 펼침)",
+    "body": [
+      "> [!${1|tip,note,info,warning,example|}]${2|-,+|} ${3:제목}",
       "> ${0}"
     ]
   },
   "Java fence": {
     "scope": "markdown",
     "prefix": "java",
+    "description": "Java 코드 블록",
     "body": [
       "```java",
+      "${0}",
+      "```"
+    ]
+  },
+  "SQL fence": {
+    "scope": "markdown",
+    "prefix": "sql",
+    "description": "SQL 코드 블록",
+    "body": [
+      "```sql",
+      "${0}",
+      "```"
+    ]
+  },
+  "HTTP fence": {
+    "scope": "markdown",
+    "prefix": "http",
+    "description": "HTTP 요청/응답 코드 블록",
+    "body": [
+      "```http",
+      "${1|GET,POST,PUT,PATCH,DELETE|} ${2:/api/resource} HTTP/1.1",
+      "Host: ${3:example.com}",
+      "${0}",
+      "```"
+    ]
+  },
+  "JSON fence": {
+    "scope": "markdown",
+    "prefix": "json",
+    "description": "JSON 코드 블록",
+    "body": [
+      "```json",
+      "{",
+      "  \"${1:key}\": \"${2:value}\"",
+      "}",
+      "```",
+      "${0}"
+    ]
+  },
+  "Bash fence": {
+    "scope": "markdown",
+    "prefix": "bash",
+    "description": "Bash 셸 코드 블록",
+    "body": [
+      "```bash",
+      "${0}",
+      "```"
+    ]
+  },
+  "PowerShell fence": {
+    "scope": "markdown",
+    "prefix": "pwsh",
+    "description": "PowerShell 코드 블록",
+    "body": [
+      "```powershell",
       "${0}",
       "```"
     ]
@@ -27,29 +112,50 @@
   "Mermaid fence": {
     "scope": "markdown",
     "prefix": "mermaid",
+    "description": "Mermaid 다이어그램 블록",
     "body": [
       "```mermaid",
-      "${0}",
+      "${1|flowchart LR,flowchart TD,sequenceDiagram,classDiagram,erDiagram|}",
+      "  ${0}",
       "```"
+    ]
+  },
+  "WikiLink": {
+    "scope": "markdown",
+    "prefix": "wikilink",
+    "description": "내부 게시글 WikiLink",
+    "body": [
+      "[[${1:글 제목 또는 경로}|${2:표시 이름}]]${0}"
     ]
   },
   "Wiki image": {
     "scope": "markdown",
     "prefix": "wikiimg",
+    "description": "Obsidian 위키 이미지",
     "body": [
       "![[${1:image.png}]]",
+      "${0}"
+    ]
+  },
+  "Wiki image with caption and size": {
+    "scope": "markdown",
+    "prefix": "wikiimg-cap",
+    "description": "캡션과 너비 지정 위키 이미지",
+    "body": [
+      "![[${1:image.png}|${2:이미지 설명}|${3:350}]]",
       "${0}"
     ]
   },
   "Image Grid": {
     "scope": "markdown",
     "prefix": "imagegrid",
+    "description": "Obsidian Image Grid 블록",
     "body": [
       "```image-grid",
-      "columns: 2",
-      "gap: 8",
-      "![[${1:image1.svg}|${2:설명}|350]]",
-      "![[${3:image2.svg}|${4:설명}|350]]",
+      "columns: ${1:2}",
+      "gap: ${2:8}",
+      "![[${3:image1.svg}|${4:설명}|${5:350}]]",
+      "![[${6:image2.svg}|${7:설명}|${8:350}]]",
       "```",
       "${0}"
     ]
@@ -57,11 +163,13 @@
   "Card link": {
     "scope": "markdown",
     "prefix": "cardlink",
+    "description": "Obsidian Card Link YAML 블록",
     "body": [
       "```cardlink",
       "url: ${1:https://example.com}",
       "title: ${2:제목}",
-      "description: ${3:설명}",
+      "host: ${3:example.com}",
+      "description: ${4:설명}",
       "```",
       "${0}"
     ]
@@ -69,6 +177,7 @@
   "Details": {
     "scope": "markdown",
     "prefix": "details",
+    "description": "HTML details 접기 블록",
     "body": [
       "<details>",
       "<summary>${1:상세 설명}</summary>",
@@ -76,6 +185,25 @@
       "${0}",
       "",
       "</details>"
+    ]
+  },
+  "Footnote definition": {
+    "scope": "markdown",
+    "prefix": "footnote",
+    "description": "각주 정의",
+    "body": [
+      "[^${1:1}]: ${0:각주 설명}"
+    ]
+  },
+  "References section": {
+    "scope": "markdown",
+    "prefix": "refs",
+    "description": "선택적 참고 자료 섹션",
+    "body": [
+      "## 참고 자료",
+      "",
+      "- [${1:공식 문서 제목}](${2:https://})",
+      "${0}"
     ]
   }
 }

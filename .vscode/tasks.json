@@ -5,12 +5,20 @@
       "label": "Blog: preview",
       "type": "shell",
       "command": "npm run dev",
+      "isBackground": true,
       "problemMatcher": []
     },
     {
-      "label": "Blog: content check",
+      "label": "Blog: new post",
       "type": "shell",
-      "command": "npm run content:check",
+      "command": "npm",
+      "args": [
+        "run",
+        "new",
+        "--",
+        "${input:postPath}",
+        "${input:postTitle}"
+      ],
       "problemMatcher": []
     },
     {
@@ -24,6 +32,59 @@
         "${relativeFile}"
       ],
       "problemMatcher": []
+    },
+    {
+      "label": "Blog: format all posts",
+      "type": "shell",
+      "command": "npm run format",
+      "problemMatcher": []
+    },
+    {
+      "label": "Blog: content check",
+      "type": "shell",
+      "command": "npm run content:check",
+      "problemMatcher": []
+    },
+    {
+      "label": "Blog: astro check",
+      "type": "shell",
+      "command": "npm run check",
+      "problemMatcher": []
+    },
+    {
+      "label": "Blog: unit tests",
+      "type": "shell",
+      "command": "npm test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Blog: build",
+      "type": "shell",
+      "command": "npm run build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Blog: full verify",
+      "dependsOrder": "sequence",
+      "dependsOn": [
+        "Blog: content check",
+        "Blog: astro check",
+        "Blog: unit tests",
+        "Blog: build"
+      ],
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "postPath",
+      "type": "promptString",
+      "description": "게시글 경로 (예: jpa/fetch-join)"
+    },
+    {
+      "id": "postTitle",
+      "type": "promptString",
+      "description": "게시글 제목 (예: 페치 조인은 왜 필요할까?)"
     }
   ]
 }

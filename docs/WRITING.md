@@ -14,8 +14,9 @@ npm run content:check                                      # 규칙 검사(CI와
 - 제목 번호, 목록 종류, YAML 키 순서와 코드 언어는 자동 강제하지 않습니다.
 - `npm run format -- jpa/fetch-join`은 제목·표 주위 간격, 연속 빈 줄과 끝 줄바꿈을 정리합니다. 강조/목록 표기는 Markdown AST가 같고 들여쓰기 폭이 유지되는 경우에만 통일합니다. 안전하지 않은 변경은 건너뜁니다.
 - YAML과 중첩 코드·HTML·인용문은 보존합니다. 의미 있는 Markdown 강제 줄바꿈도 보존합니다.
-- 저장 시 자동 포맷은 사용하지 않습니다. VS Code의 `Blog: format current post` 작업 또는 CLI를 직접 실행하세요.
+- 저장 시 자동 포맷과 자동 수정(`source.fixAll`, Prettier, markdownlint fix)은 사용하지 않습니다. VS Code의 `Blog: format current post` 작업 또는 CLI를 직접 실행하세요.
 - CI는 글 형식과 메타데이터, 링크·이미지 품질을 검사합니다.
+- 이미지는 게시글과 같은 폴더에 두고 VS Code 내장 붙여넣기(`Ctrl+V`)나 드래그 앤 드롭으로 첨부할 수 있습니다. 일반 Markdown 이미지는 `alt`를 반드시 입력하고, 크기·캡션이 필요하면 `![[파일.png|설명|350]]` 문법을 사용합니다.
 
 ## frontmatter
 
