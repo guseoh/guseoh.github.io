@@ -106,7 +106,7 @@ npm run new -- jpa/fetch-join "페치 조인은 왜 필요할까?"
 
 초안(`draft: true`)과 UI 점검용 글(`ui-preview/`)은 `npm run dev`에서만 보입니다.
 
-제목 번호·목록 기호·빈 줄·frontmatter 순서는 포맷터가 맞춥니다. 작성 규칙과 선택 항목은 [docs/WRITING.md](docs/WRITING.md)에 있습니다.
+VS Code에서 Obsidian과 호환되는 Markdown 문법으로 작성할 수 있습니다. 포맷터는 제목 번호와 frontmatter를 보존하고 안전한 기호·간격만 정리합니다. [작성 규칙](docs/WRITING.md) · [Obsidian 호환 문법과 플러그인 범위](docs/OBSIDIAN-COMPATIBILITY.md).
 
 ```bash
 npm run format -- jpa/fetch-join   # 경로를 빼면 전체 글
