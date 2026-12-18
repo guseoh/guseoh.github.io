@@ -9,7 +9,7 @@
 3. **단일 포맷터 원칙**: Markdown 포맷팅은 `npm run format -- <경로>`(`scripts/format-posts.mjs`)만 사용한다. Prettier나 markdownlint 자동 수정(`source.fixAll`)으로 Markdown을 재포맷하지 않는다.
 4. **이미지 규칙**:
    - 이미지는 게시글과 같은 디렉터리(`src/content/blog/<카테고리>/`)에 둔다.
-   - 일반 Markdown 이미지(`![설명](file.png)`)에는 비어 있지 않은 `alt`가 필수다(`npm run content:check` 검사 대상).
+   - 일반 Markdown 이미지 문법을 사용할 때는 비어 있지 않은 `alt`가 필수다(`npm run content:check` 검사 대상).
    - Obsidian 위키 이미지(`![[file.png]]`, `![[file.png|설명|350]]`)와 `image-grid` 문법을 지원한다.
 5. **URL·댓글 계약 보존**: 이미 발행된 글의 파일 경로와 `slug`를 임의로 변경하지 않는다.
 6. **근거 기반 기술 서술**: 코드, 테스트, 설정, 로그, 공식 문서를 근거로 작성하며 후속 글 예고 문구와 비공식 위키 출처(`wikipedia.org`, `namu.wiki`, `wikidocs.net`)를 피한다.

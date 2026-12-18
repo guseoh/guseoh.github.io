@@ -23,7 +23,7 @@ VS Code에서 Markdown을 작성하고 Astro로 최종 미리보기한다. 기�
 | `pomdtr.excalidraw-editor` | **선택** | `.excalidraw`/`.excalidraw.svg` 편집이 필요할 때만 설치. 일상 글쓰기 필수 항목은 아니다. |
 | `esbenp.prettier-vscode` | **범위 분리** | JS/TS/CSS/JSON 포맷팅은 유지하되, Markdown은 `.prettierignore`(`**/*.md`)와 `[markdown]` 설정으로 완전히 제외해 `format-posts.mjs` 및 Obsidian Linter와의 충돌을 방지한다. |
 | `shd101wyy.markdown-preview-enhanced` | **비권장** | 기본값 `hideDefaultVSCodeMarkdownPreviewButtons: true`가 VS Code 기본 미리보기 버튼을 숨겨 `.vscode/markdown-preview.css` 사용을 방해하고, `imageFolderPath: "/assets"` 및 `useGitHubStylePipedLink: false`가 블로그·Obsidian 규칙과 충돌한다. 전역 설치 사용자를 위해 `.vscode/settings.json`에 안전 우회 설정을 함께 두었다. |
-| `mushan.vscode-paste-image` | **비권장** | 2019년 이후 유지보수가 중단되었으며, 기본 `![](file.png)` 삽입은 빈 `alt`로 인해 `npm run content:check` CI를 실패시킨다. VS Code 내장 이미지 붙여넣기로 대체한다. 전역 설치 사용자를 위해 `.vscode/settings.json`에서 `![[${imageFilePath}]]` 패턴으로 안전 보정했다. |
+| `mushan.vscode-paste-image` | **비권장** | 2019년 이후 유지보수가 중단되었으며, 기본 삽입 패턴이 빈 `alt`를 만들어 `npm run content:check` CI를 실패시킨다. VS Code 내장 이미지 붙여넣기로 대체한다. 전역 설치 사용자를 위해 `.vscode/settings.json`에서 `![[${imageFilePath}]]` 패턴으로 안전 보정했다. |
 
 ## 워크스페이스 설정의 역할
 
@@ -38,7 +38,7 @@ VS Code에서 Markdown을 작성하고 Astro로 최종 미리보기한다. 기�
 
 - **저장 경로**: `src/content/blog/**` 아래 글에 붙여넣으면 현재 글과 같은 폴더(`${documentDirName}/${fileName}`)에 저장된다.
 - **중복 방지**: `markdown.copyFiles.overwriteBehavior: "nameIncrementally"`로 같은 이름이 있으면 `image-1.png`처럼 자동 증분된다.
-- **대체 텍스트 및 위키 문법**: 일반 Markdown 이미지 `![설명](image.png)`는 `alt`를 반드시 채워야 하며, 캡션·크기가 필요하면 `![[image.png|설명|350]]` 또는 `image-grid` 블록으로 작성한다. SVG도 같은 폴더에 두고 동일하게 참조한다.
+- **대체 텍스트 및 위키 문법**: 일반 Markdown 이미지 문법을 쓸 때는 `alt` 텍스트를 반드시 채워야 하며, 캡션·크기가 필요하면 `![[image.png|설명|350]]` 또는 `image-grid` 블록으로 작성한다. SVG도 같은 폴더에 두고 동일하게 참조한다.
 - **검증**: `npm run build`의 `audit-images.mjs`가 누락 이미지, 미사용 고아 이미지, WebP 최적화를 자동 검사한다.
 
 ## 미리보기 역할 분리
@@ -123,7 +123,7 @@ flowchart LR
 
 - **저장 시 Markdown이 바뀌는 경우**: 사용자 전역 설정에 `editor.formatOnSave`나 `editor.codeActionsOnSave`가 켜져 있더라도 워크스페이스 `.vscode/settings.json`이 `[markdown]`에 대해 이를 덮어쓴다. 다중 루트 워크스페이스로 열었다면 블로그 폴더를 루트로 열었는지 확인한다.
 - **VS Code 기본 미리보기 버튼이 보이지 않는 경우**: `markdown-preview-enhanced`가 전역 설치되어 있으면 기본 버튼을 숨길 수 있다. `.vscode/settings.json`의 `markdown-preview-enhanced.hideDefaultVSCodeMarkdownPreviewButtons: false`가 적용되도록 창을 다시 로드(`Developer: Reload Window`)한다.
-- **이미지 붙여넣기 후 `content:check`가 실패하는 경우**: `![](file.png)`처럼 `alt`가 비어 있으면 CI가 실패한다. `![설명](file.png)`로 채우거나 `![[file.png]]` 문법을 사용한다.
+- **이미지 붙여넣기 후 `content:check`가 실패하는 경우**: 일반 Markdown 이미지의 `alt`가 비어 있으면 CI가 실패한다. 대체 텍스트를 채우거나 `![[file.png]]` 위키 이미지 문법을 사용한다.
 - **미지원 기능**: Obsidian 전용 플러그인 UI, Dataview 동적 쿼리, 자동 URL 메타데이터 크롤링, `.excalidraw.md` 직접 렌더링은 지원하지 않는다.
 
 ## 검증
