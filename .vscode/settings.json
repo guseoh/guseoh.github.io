@@ -1,0 +1,14 @@
+{
+  "[markdown]": {
+    "editor.formatOnSave": false,
+    "editor.wordWrap": "on",
+    "editor.quickSuggestions": {
+      "other": "on",
+      "comments": "off",
+      "strings": "off"
+    }
+  },
+  "markdown.styles": [
+    ".vscode/markdown-preview.css"
+  ]
+}
