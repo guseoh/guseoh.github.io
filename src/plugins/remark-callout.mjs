@@ -135,6 +135,21 @@ export function remarkCallout() {
   const transformAlerts = remarkAlert();
 
   return (tree) => {
+    walk(tree, (node) => {
+      if (node.type !== "blockquote") return;
+      const first = node.children?.[0];
+      const text = first?.children?.[0];
+      if (first?.type !== "paragraph" || text?.type !== "text") return;
+      const marker = text.value.match(/^\[!([\w-]+)\]([+-])?/);
+      if (!marker || (!marker[2] && marker[1].toLowerCase() !== "more")) return;
+      const { titleNodes, bodyNodes } = splitFirstLine(first.children, marker[0]);
+      node.data = { ...node.data, hName: "details", hProperties: { className: ["obsidian-more"], ...(marker[2] === "+" ? { open: true } : {}) } };
+      node.children = [
+        { type: "paragraph", data: { hName: "summary" }, children: hasTitleText(titleNodes) ? titleNodes : [{ type: "text", value: marker[1] }] },
+        ...(bodyNodes.length ? [{ type: "paragraph", children: bodyNodes }] : []),
+        ...node.children.slice(1)
+      ];
+    });
     captureCustomTitles(tree);
     transformAlerts(tree);
     restoreCustomTitles(tree);
