@@ -1,14 +1,52 @@
 {
   "[markdown]": {
+    "editor.defaultFormatter": null,
     "editor.formatOnSave": false,
+    "editor.formatOnPaste": false,
+    "editor.formatOnType": false,
+    "editor.codeActionsOnSave": {
+      "source.fixAll": "never",
+      "source.fixAll.markdownlint": "never"
+    },
     "editor.wordWrap": "on",
     "editor.quickSuggestions": {
       "other": "on",
       "comments": "off",
       "strings": "off"
-    }
+    },
+    "editor.snippetSuggestions": "top",
+    "files.trimTrailingWhitespace": false
   },
   "markdown.styles": [
     ".vscode/markdown-preview.css"
-  ]
+  ],
+  "markdown.suggest.paths.enabled": true,
+  "markdown.editor.pasteUrlAsFormattedLink.enabled": "smartWithSelection",
+  "markdown.editor.filePaste.enabled": "smart",
+  "markdown.editor.filePaste.copyIntoWorkspace": "mediaFiles",
+  "markdown.editor.drop.enabled": "smart",
+  "markdown.editor.drop.copyIntoWorkspace": "mediaFiles",
+  "markdown.copyFiles.destination": {
+    "/src/content/blog/**/*": "${documentDirName}/${fileName}",
+    "/docs/**/*": "${documentDirName}/images/${fileName}"
+  },
+  "markdown.copyFiles.overwriteBehavior": "nameIncrementally",
+  "markdown.extension.toc.updateOnSave": false,
+  "markdown.extension.tableFormatter.enabled": false,
+  "markdown.extension.completion.enabled": false,
+  "markdown.extension.italic.indicator": "*",
+  "markdown.extension.bold.indicator": "**",
+  "markdown.extension.list.indentationSize": "adaptive",
+  "markdown.extension.orderedList.autoRenumber": true,
+  "markdown.extension.orderedList.marker": "ordered",
+  "markdown-preview-enhanced.hideDefaultVSCodeMarkdownPreviewButtons": false,
+  "markdown-preview-enhanced.useGitHubStylePipedLink": true,
+  "pasteImage.path": "${currentFileDir}",
+  "pasteImage.basePath": "${currentFileDir}",
+  "pasteImage.defaultName": "YMMDD-HHmmss",
+  "pasteImage.encodePath": "none",
+  "pasteImage.insertPattern": "![[${imageFilePath}]]",
+  "cSpell.enabledFileTypes": {
+    "markdown": false
+  }
 }

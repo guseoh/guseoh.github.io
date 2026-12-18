@@ -2,6 +2,10 @@
   "recommendations": [
     "yzhang.markdown-all-in-one",
     "bierner.markdown-mermaid",
-    "pomdtr.excalidraw-editor"
+    "astro-build.astro-vscode"
+  ],
+  "unwantedRecommendations": [
+    "shd101wyy.markdown-preview-enhanced",
+    "mushan.vscode-paste-image"
   ]
 }

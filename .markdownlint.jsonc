@@ -1,0 +1,46 @@
+{
+  // Aligned with Obsidian Linter (.obsidian/plugins/obsidian-linter/data.json)
+  // and scripts/format-posts.mjs. Diagnostics only — auto-fix on save is disabled.
+  "default": true,
+  // Obsidian Linter header-increment is disabled; blog allows ###### small-step headings.
+  "MD001": false,
+  // Preserve intentional 2-space Markdown hard line breaks while flagging stray trailing spaces.
+  "MD009": {
+    "br_spaces": 2,
+    "strict": false
+  },
+  // Korean prose, tables, and long URLs exceed 80 columns.
+  "MD013": false,
+  // Allow same subheading under different parent sections.
+  "MD024": {
+    "siblings_only": true
+  },
+  // Frontmatter title is the page h1; body should not add another h1.
+  "MD025": true,
+  // Obsidian Linter remove-trailing-punctuation-in-heading is disabled (e.g. '?' in headings).
+  "MD026": false,
+  // Matches Obsidian Linter ordered-list-style: ascending (1., 2., 3.).
+  "MD029": {
+    "style": "ordered"
+  },
+  // Obsidian Linter empty-line-around-code-fences is disabled.
+  "MD031": false,
+  // Blog uses <details>, <summary>, <img>, and <br /> where appropriate.
+  "MD033": false,
+  // Obsidian Linter default-language-for-code-fences is disabled; plain fences are allowed.
+  "MD040": false,
+  // Posts start with YAML frontmatter and ## (or intro paragraph); README starts with HTML.
+  "MD041": false,
+  // Keep fenced code blocks consistently.
+  "MD046": {
+    "style": "fenced"
+  },
+  // Allow consistent fences (``` normally, ~~~ for nested examples).
+  "MD048": {
+    "style": "consistent"
+  },
+  // Korean heading anchors differ across markdownlint and GitHub/Astro sluggers.
+  "MD051": false,
+  // Obsidian Linter align-table-columns is disabled; compact tables are valid.
+  "MD060": false
+}
