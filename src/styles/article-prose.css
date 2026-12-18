@@ -5,15 +5,15 @@
 
 .post .post__content {
   --prose-size: var(--text-prose);
-  --prose-leading: var(--line-height-prose);
-  --flow: 1.15em;
-  --flow-tight: 0.5em;
+  --prose-leading: 1.7;
+  --flow: 1em;
+  --flow-tight: 0.2em;
   --flow-block: 1.55em;
-  --flow-h2: 2.7em;
-  --flow-h3: 2em;
+  --flow-h2: 34px;
+  --flow-h3: 28px;
   --flow-h4: 1.5em;
   --flow-heading: 0.7em;
-  --list-item-gap: 0.3em;
+  --list-item-gap: 0.16em;
 }
 
 .post .post__content > :is(p, ul, ol, blockquote, .markdown-alert, details) {
@@ -27,7 +27,7 @@
 }
 
 .post .post__content :is(ul, ol) li {
-  line-height: var(--prose-leading);
+  line-height: 1.58;
 }
 
 .post .post__content :is(ul, ol) li + li,
@@ -135,3 +135,9 @@
 .post .post__content .code-block--diagram pre code {
   color: var(--ink);
 }
+
+.post .post__content strong { font-weight: 750; }
+.post .post__content > :is(ul, ol) + p { margin-top: .9em; }
+.post .post__content .obsidian-more { border: 0; background: transparent; }
+.post .post__content .obsidian-more > summary { cursor: pointer; }
+.post .post__content .obsidian-more > :not(summary) { margin-left: 20px; }
