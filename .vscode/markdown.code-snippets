@@ -1,0 +1,44 @@
+{
+  "More callout": {
+    "scope": "markdown",
+    "prefix": "more",
+    "body": [
+      "> [!more]- ${1:상세 설명}",
+      "> ${0}"
+    ]
+  },
+  "Note callout": {
+    "scope": "markdown",
+    "prefix": "callout",
+    "body": [
+      "> [!NOTE] ${1:제목}",
+      "> ${0}"
+    ]
+  },
+  "Java fence": {
+    "scope": "markdown",
+    "prefix": "java",
+    "body": [
+      "```java",
+      "${0}",
+      "```"
+    ]
+  },
+  "Mermaid fence": {
+    "scope": "markdown",
+    "prefix": "mermaid",
+    "body": [
+      "```mermaid",
+      "${0}",
+      "```"
+    ]
+  },
+  "Wiki image": {
+    "scope": "markdown",
+    "prefix": "wikiimg",
+    "body": [
+      "![[${1:image.png}]]",
+      "${0}"
+    ]
+  }
+}
