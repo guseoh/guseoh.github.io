@@ -74,6 +74,9 @@ jobs:
       - name: Install Chromium for browser quality checks
         run: npx playwright install --with-deps chromium
 
+      - name: Check Obsidian syntax in a real browser
+        run: npm run test:obsidian-browser
+
       - name: Run browser and accessibility checks
         run: npm run test:e2e
 

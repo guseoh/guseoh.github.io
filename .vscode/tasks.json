@@ -12,6 +12,18 @@
       "type": "shell",
       "command": "npm run content:check",
       "problemMatcher": []
+    },
+    {
+      "label": "Blog: format current post",
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "run",
+        "format",
+        "--",
+        "${relativeFile}"
+      ],
+      "problemMatcher": []
     }
   ]
 }

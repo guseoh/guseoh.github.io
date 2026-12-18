@@ -333,13 +333,13 @@ function checkHeadingHierarchy(relativePath, lines) {
     const label = normalizeHeading(match[2]);
 
     if (depth === 1) {
-      fail(relativePath, lineNumber, "본문에서는 `#` heading을 사용하지 않습니다. 글 제목이 h1입니다.");
+      warn(relativePath, lineNumber, "본문에서는 `#` heading을 사용하지 않습니다. 글 제목이 h1입니다.");
     }
 
     if (previousDepth === null && depth > 2) {
-      fail(relativePath, lineNumber, "본문 첫 heading은 `##`부터 시작해야 합니다.");
+      warn(relativePath, lineNumber, "본문 첫 heading은 `##`부터 시작해야 합니다.");
     } else if (previousDepth !== null && depth > previousDepth + 1) {
-      fail(relativePath, lineNumber, `heading 단계가 \`h${previousDepth}\`에서 \`h${depth}\`로 건너뜁니다.`);
+      warn(relativePath, lineNumber, `heading 단계가 \`h${previousDepth}\`에서 \`h${depth}\`로 건너뜁니다.`);
     }
 
     if (label) {

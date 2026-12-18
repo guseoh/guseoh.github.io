@@ -8,6 +8,7 @@ import { codeMetaShikiTransformer, remarkCodeMeta } from "./src/plugins/remark-c
 import { remarkLinkMention } from "./src/plugins/remark-link-mention.mjs";
 import { remarkWikilinks } from "./src/plugins/remark-wikilinks.mjs";
 import { remarkTableCaptions } from "./src/plugins/remark-table-captions.mjs";
+import { obsidianDarkTheme } from "./src/plugins/obsidian-dark-theme.mjs";
 import { SITE } from "./src/config/site.ts";
 
 function remarkDemoteContentH1() {
@@ -57,12 +58,12 @@ export default defineConfig({
     }),
     syntaxHighlight: {
       type: "shiki",
-      excludeLangs: ["diagram"]
+      excludeLangs: ["diagram", "mermaid"]
     },
     shikiConfig: {
       themes: {
         light: "github-light-high-contrast",
-        dark: "github-dark-default"
+        dark: obsidianDarkTheme
       },
       defaultColor: false,
       transformers: [codeMetaShikiTransformer()]

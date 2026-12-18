@@ -1,4 +1,8 @@
 import path from "node:path";
+import { unified } from "unified";
+import remarkParse from "remark-parse";
+import { parseImageGrid } from "../src/plugins/remark-wikilinks.mjs";
+import { visit } from "unist-util-visit";
 
 const imageSuffix = /\.(?:png|jpe?g|gif|webp|avif)$/i;
 
@@ -17,6 +21,19 @@ export function collectImageReferences(source) {
   }
 
   return [...references];
+}
+
+export function collectWikiImageTargets(source) {
+  const body = source.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, "");
+  const tree = unified().use(remarkParse).parse(body);
+  const targets = new Set();
+  visit(tree, "text", node => {
+    for (const match of node.value.matchAll(/!\[\[([^|\]]+)(?:\|[^\]]+)?\]\]/g)) targets.add(match[1]);
+  });
+  visit(tree, "code", node => {
+    if (node.lang === "image-grid") for (const item of parseImageGrid(node.value).images) targets.add(item.target);
+  });
+  return [...targets];
 }
 
 export function resolveLocalImageReference(reference, markdownFile, blogRoot) {

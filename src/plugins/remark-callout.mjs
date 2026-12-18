@@ -1,6 +1,10 @@
 import { remarkAlert } from "remark-github-blockquote-alert";
 
 const calloutTitle = Symbol("calloutTitle");
+const aliases = { abstract: "NOTE", summary: "NOTE", tldr: "NOTE", info: "NOTE", todo: "NOTE",
+  hint: "TIP", success: "TIP", check: "TIP", done: "TIP", question: "WARNING", help: "WARNING",
+  faq: "WARNING", attention: "WARNING", failure: "CAUTION", fail: "CAUTION", missing: "CAUTION",
+  danger: "CAUTION", error: "CAUTION", bug: "CAUTION", example: "IMPORTANT", quote: "NOTE", cite: "NOTE" };
 const calloutMarker = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/i;
 
 function walk(node, visitor) {
@@ -141,9 +145,18 @@ export function remarkCallout() {
       const text = first?.children?.[0];
       if (first?.type !== "paragraph" || text?.type !== "text") return;
       const marker = text.value.match(/^\[!([\w-]+)\]([+-])?/);
-      if (!marker || (!marker[2] && marker[1].toLowerCase() !== "more")) return;
+      if (!marker) return;
+      const kind = marker[1].toLowerCase();
+      if (!marker[2] && kind !== "more") {
+        const alias = aliases[kind];
+        if (alias) {
+          const rest = text.value.slice(marker[0].length);
+          text.value = "[!" + alias + "]" + (rest.startsWith("\n") || !rest.trim() ? " " + kind + rest : rest);
+        }
+        return;
+      }
       const { titleNodes, bodyNodes } = splitFirstLine(first.children, marker[0]);
-      node.data = { ...node.data, hName: "details", hProperties: { className: ["obsidian-more"], ...(marker[2] === "+" ? { open: true } : {}) } };
+      node.data = { ...node.data, hName: "details", hProperties: { className: [kind === "more" ? "obsidian-more" : "obsidian-fold"], ...(marker[2] !== "-" ? { open: true } : {}) } };
       node.children = [
         { type: "paragraph", data: { hName: "summary" }, children: hasTitleText(titleNodes) ? titleNodes : [{ type: "text", value: marker[1] }] },
         ...(bodyNodes.length ? [{ type: "paragraph", children: bodyNodes }] : []),
