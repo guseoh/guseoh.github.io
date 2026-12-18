@@ -67,7 +67,7 @@ flowchart LR
 
 ## 디자인 기준
 
-`guseoh/cs`의 `.obsidian/snippets/obsidian-readability-style-settings.css`, `table-style.css`, `more-callout.css` 기본값을 기준으로 본문에 한정해 이식했다. 다크 코드는 Vault 팔레트의 Shiki 테마를 적용하되 IntelliJ와 Obsidian의 토큰 분석 방식 차이 때문에 동일 픽셀 색상은 보장하지 않는다. 밝은 테마와 사이트 레이아웃은 유지한다.
+`guseoh/cs`의 `.obsidian/snippets/obsidian-readability-style-settings.css`, `table-style.css`, `more-callout.css` 기본값을 기준으로 본문에 한정해 이식했다. 다크 코드는 Vault 팔레트의 Shiki 테마를 적용하되 IntelliJ와 Obsidian의 토큰 분석 방식 차이 때문에 동일 픽셀 색상은 보장하지 않는다. 어두운 코드 주석 색은 WCAG 본문 대비를 확보하기 위해 원본보다 밝게 조정했다. 밝은 테마와 사이트 레이아웃은 유지한다.
 
 ## 검증
 
