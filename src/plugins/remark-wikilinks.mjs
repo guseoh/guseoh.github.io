@@ -91,7 +91,8 @@ export function remarkWikilinks(options = {}) {
         if (bang) {
           const url = resolveImage(index, target, noteDirectory);
           if (url) {
-            children.push({ type: "image", url, alt: (label ?? path.basename(target, path.extname(target))).trim() });
+            const size = label?.trim().match(/^(\d{1,4})(?:x(\d{1,4}))?$/);
+            children.push({ type: "image", url, alt: (size ? path.basename(target, path.extname(target)) : label ?? path.basename(target, path.extname(target))).trim(), ...(size ? { data: { hProperties: { width: Number(size[1]), ...(size[2] ? { height: Number(size[2]) } : {}) } } } : {}) });
             continue;
           }
         } else {
