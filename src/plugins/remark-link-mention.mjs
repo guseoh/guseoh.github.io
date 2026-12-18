@@ -1,3 +1,4 @@
+import { parse } from "yaml";
 import { visit } from "unist-util-visit";
 
 const directivePattern = /^::link-mention\s*\{\s*([\s\S]*?)\s*\}$/;
@@ -155,6 +156,20 @@ export function remarkLinkMention(options = {}) {
   };
 
   return (tree) => {
+    visit(tree, "code", (node, index, parent) => {
+      if (node.lang !== "cardlink" || !parent || typeof index !== "number") return;
+      let fields;
+      try { fields = parse(node.value, { maxAliasCount: 0 }); } catch { return; }
+      if (!fields || typeof fields !== "object" || typeof fields.url !== "string") return;
+      const url = normalizeUrl(fields.url, settings.site);
+      if (!url) return;
+      const string = key => typeof fields[key] === "string" ? fields[key].trim() : "";
+      parent.children[index] = { type: "html", value: renderLinkMention({
+        ...url, title: string("title") || url.host, description: string("description"),
+        source: string("host") || url.host, icon: normalizeImageUrl(string("favicon"), settings.site),
+        image: normalizeImageUrl(string("image"), settings.site)
+      }) };
+    });
     visit(tree, "paragraph", (node, index, parent) => {
       if (!parent || typeof index !== "number") return;
 

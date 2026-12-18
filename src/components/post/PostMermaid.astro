@@ -1,0 +1,35 @@
+<script>
+  // Import the renderer only on articles containing a Mermaid fence.
+  async function renderDiagrams() {
+    const blocks = Array.from(document.querySelectorAll<HTMLElement>(".post__content pre > code.language-mermaid, .post__content pre[data-language='mermaid'] > code"));
+    if (!blocks.length) return;
+    const { default: mermaid } = await import("mermaid");
+    mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "neutral", maxTextSize: 50000 });
+    for (const [index, code] of blocks.entries()) {
+      const pre = code.closest("pre");
+      if (!pre) continue;
+      const source = code.textContent ?? "";
+      try {
+        // Reject author directives/frontmatter that could override the fixed renderer configuration.
+        if (/%%\s*\{|^\s*---/m.test(source)) continue;
+        const { svg } = await mermaid.render("post-mermaid-" + index, source);
+        const figure = document.createElement("figure");
+        figure.className = "post-mermaid";
+        figure.setAttribute("aria-label", "Mermaid 다이어그램");
+        figure.innerHTML = svg;
+        const container = pre.closest(".code-block") ?? pre;
+        container.before(figure);
+        // Keep original source accessible and copyable.
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = "Mermaid 원본";
+        details.append(summary);
+        container.replaceWith(details);
+        details.append(container);
+      } catch {
+        // Invalid diagrams keep their source visible.
+      }
+    }
+  }
+  renderDiagrams().catch(() => { /* Source remains visible if the renderer cannot load. */ });
+</script>

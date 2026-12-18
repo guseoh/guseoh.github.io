@@ -1,0 +1,29 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Blog: preview",
+      "type": "shell",
+      "command": "npm run dev",
+      "problemMatcher": []
+    },
+    {
+      "label": "Blog: content check",
+      "type": "shell",
+      "command": "npm run content:check",
+      "problemMatcher": []
+    },
+    {
+      "label": "Blog: format current post",
+      "type": "shell",
+      "command": "npm",
+      "args": [
+        "run",
+        "format",
+        "--",
+        "${relativeFile}"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}

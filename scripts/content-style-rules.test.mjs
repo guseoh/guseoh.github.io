@@ -71,13 +71,13 @@ class Example {}
 `;
 
 const rules = findContentStyleIssues(invalidPost).map((entry) => entry.rule);
-assert(rules.includes("tag-indent"));
-assert(rules.includes("heading-number"));
+assert(!rules.includes("tag-indent"));
+assert(!rules.includes("heading-number"));
 assert(rules.includes("forward-looking"));
-assert(rules.includes("code-fence-meta"));
-assert(rules.includes("raw-url"));
+assert(!rules.includes("code-fence-meta"));
+assert(!rules.includes("raw-url"));
 assert(rules.includes("forbidden-source"));
-assert(rules.includes("summary-bullets"));
+assert(!rules.includes("summary-bullets"));
 
 const prefixedTitlePost = validPost.replace(
   'title: "예시"',

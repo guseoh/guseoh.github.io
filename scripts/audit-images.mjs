@@ -1,7 +1,9 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { collectImageReferences, resolveLocalImageReference } from "./image-usage.mjs";
+import { collectImageReferences, collectWikiImageTargets, resolveLocalImageReference } from "./image-usage.mjs";
+
+import { buildWikilinkIndex, resolveImage } from "../src/plugins/remark-wikilinks.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const blogRoot = path.join(root, "src/content/blog");
@@ -16,11 +18,16 @@ const markdown = (await walk(blogRoot)).filter((file) =>
 );
 const assets = (await walk(blogRoot)).filter((file) => imageSuffix.test(file));
 const used = new Set();
+const wikiIndex = buildWikilinkIndex(blogRoot);
 let publishedPostsWithImages = 0;
 
 for (const file of markdown) {
   const source = await readFile(file, "utf8");
   const refs = collectImageReferences(source);
+  for (const target of collectWikiImageTargets(source)) {
+    const resolved = resolveImage(wikiIndex, target, path.dirname(file));
+    if (resolved) refs.push(resolved);
+  }
 
   let localImageCount = 0;
   for (const reference of refs) {

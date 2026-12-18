@@ -1,0 +1,81 @@
+{
+  "More callout": {
+    "scope": "markdown",
+    "prefix": "more",
+    "body": [
+      "> [!more]- ${1:상세 설명}",
+      "> ${0}"
+    ]
+  },
+  "Note callout": {
+    "scope": "markdown",
+    "prefix": "callout",
+    "body": [
+      "> [!NOTE] ${1:제목}",
+      "> ${0}"
+    ]
+  },
+  "Java fence": {
+    "scope": "markdown",
+    "prefix": "java",
+    "body": [
+      "```java",
+      "${0}",
+      "```"
+    ]
+  },
+  "Mermaid fence": {
+    "scope": "markdown",
+    "prefix": "mermaid",
+    "body": [
+      "```mermaid",
+      "${0}",
+      "```"
+    ]
+  },
+  "Wiki image": {
+    "scope": "markdown",
+    "prefix": "wikiimg",
+    "body": [
+      "![[${1:image.png}]]",
+      "${0}"
+    ]
+  },
+  "Image Grid": {
+    "scope": "markdown",
+    "prefix": "imagegrid",
+    "body": [
+      "```image-grid",
+      "columns: 2",
+      "gap: 8",
+      "![[${1:image1.svg}|${2:설명}|350]]",
+      "![[${3:image2.svg}|${4:설명}|350]]",
+      "```",
+      "${0}"
+    ]
+  },
+  "Card link": {
+    "scope": "markdown",
+    "prefix": "cardlink",
+    "body": [
+      "```cardlink",
+      "url: ${1:https://example.com}",
+      "title: ${2:제목}",
+      "description: ${3:설명}",
+      "```",
+      "${0}"
+    ]
+  },
+  "Details": {
+    "scope": "markdown",
+    "prefix": "details",
+    "body": [
+      "<details>",
+      "<summary>${1:상세 설명}</summary>",
+      "",
+      "${0}",
+      "",
+      "</details>"
+    ]
+  }
+}

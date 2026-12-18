@@ -56,13 +56,33 @@ function resolvePost(index, target) {
   return byName.length === 1 ? byName[0] : undefined;
 }
 
-function resolveImage(index, target, noteDirectory) {
-  const name = target.trim();
+export function resolveImage(index, target, noteDirectory) {
+  const name = target.trim().replace(/\\/g, "/");
   const local = index.images.find((file) => path.resolve(noteDirectory, name) === path.resolve(file));
   if (local) return name.replace(/\\/g, "/");
-  const matches = index.images.filter((file) => path.basename(file) === path.basename(name));
+  const matches = index.images.filter((file) => name.includes("/") ? file.split(path.sep).join("/").endsWith("/" + name) : path.basename(file) === name);
   if (matches.length !== 1 || !noteDirectory) return undefined;
   return path.relative(noteDirectory, matches[0]).replace(/\\/g, "/");
+}
+
+export function parseImageGrid(source) {
+  let columns = 3, gap = 4;
+  const images = [];
+  for (const line of source.split(/\r?\n/).map(line => line.trim()).filter(Boolean)) {
+    const option = line.match(/^(columns|gap):\s*(\d+)$/);
+    if (option) {
+      if (option[1] === "columns") columns = Math.max(1, Math.min(6, Number(option[2])));
+      else gap = Math.min(48, Number(option[2]));
+      continue;
+    }
+    const entry = line.match(/^!\[\[([^\]]+)\]\]$/);
+    if (!entry) throw new Error("Invalid image-grid line: " + line);
+    const [target, ...args] = entry[1].split("|").map(part => part.trim());
+    const width = /^\d{1,4}$/.test(args.at(-1) ?? "") ? Number(args.pop()) : undefined;
+    if (!target || args.length > 1) throw new Error("Invalid image-grid entry: " + line);
+    images.push({ target, caption: args[0] ?? "", width });
+  }
+  return { columns, gap, images };
 }
 
 export function remarkWikilinks(options = {}) {
@@ -72,6 +92,7 @@ export function remarkWikilinks(options = {}) {
   return (tree, file) => {
     let hasWikilink = false;
     visit(tree, "text", (node) => { if (node.value.includes("[[")) hasWikilink = true; });
+    visit(tree, "code", node => { if (node.lang === "image-grid") hasWikilink = true; });
     if (!hasWikilink) return;
     // Rebuilt per file that uses wikilinks, so new posts show up in the dev server.
     index = options.index ?? buildWikilinkIndex(contentRoot);
@@ -79,8 +100,25 @@ export function remarkWikilinks(options = {}) {
     const isDraft = file?.data?.astro?.frontmatter?.draft === true;
     const unresolved = [];
 
+    visit(tree, "code", (node, position, parent) => {
+      if (node.lang !== "image-grid" || !parent || position === undefined) return;
+      const { columns, gap, images } = parseImageGrid(node.value);
+      const figures = images.map(({ target, caption, width }) => {
+        const url = resolveImage(index, target, noteDirectory);
+        if (!url) {
+          unresolved.push(target);
+          return { type: "paragraph", children: [{ type: "text", value: target }] };
+        }
+        const image = { type: "image", url, alt: caption || path.basename(target), data: { hProperties: width ? { width } : {} } };
+        return { type: "paragraph", data: { hName: "figure", hProperties: { className: ["obsidian-grid-item"] } },
+          children: [image, ...(caption ? [{ type: "paragraph", data: { hName: "figcaption" }, children: [{ type: "text", value: caption }] }] : [])] };
+      });
+      parent.children[position] = { type: "blockquote", data: { hName: "div", hProperties: {
+        className: ["obsidian-image-grid"], style: `--grid-cols:${columns};--grid-gap:${gap}px` } }, children: figures };
+    });
+
     visit(tree, "text", (node, position, parent) => {
-      if (!parent || position === undefined || !node.value.includes("[[")) return;
+      if (!parent || parent.type === "link" || position === undefined || !node.value.includes("[[")) return;
       const children = [];
       let last = 0;
       for (const match of node.value.matchAll(WIKILINK)) {
@@ -91,7 +129,10 @@ export function remarkWikilinks(options = {}) {
         if (bang) {
           const url = resolveImage(index, target, noteDirectory);
           if (url) {
-            children.push({ type: "image", url, alt: (label ?? path.basename(target, path.extname(target))).trim() });
+            const parts = label?.split("|") ?? [];
+            const size = parts.at(-1)?.trim().match(/^(\d{1,4})(?:x(\d{1,4}))?$/);
+            const caption = (size ? parts.slice(0, -1).join("|") : label ?? "").trim();
+            children.push({ type: "image", url, alt: caption || path.basename(target, path.extname(target)), ...(caption ? { title: "caption: " + caption } : {}), ...(size ? { data: { hProperties: { width: Number(size[1]), ...(size[2] ? { height: Number(size[2]) } : {}) } } } : {}) });
             continue;
           }
         } else {
