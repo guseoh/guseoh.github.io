@@ -1,0 +1,4 @@
+*.test.cjs
+host-*.cjs
+package-lock.json
+node_modules/**

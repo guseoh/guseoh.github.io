@@ -48,5 +48,6 @@
   "pasteImage.insertPattern": "![[${imageFilePath}]]",
   "cSpell.enabledFileTypes": {
     "markdown": false
-  }
+  },
+  "blogObsidian.shortcuts.enabled": true
 }

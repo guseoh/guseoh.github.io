@@ -1,0 +1,183 @@
+{
+  "name": "blog-obsidian-shortcuts",
+  "displayName": "Blog Obsidian Shortcuts",
+  "publisher": "guseoh",
+  "version": "0.1.0",
+  "description": "Obsidian-inspired editing commands scoped to the technical blog workspace.",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.cjs",
+  "activationEvents": [
+    "onLanguage:markdown",
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": false
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/guseoh/guseoh.github.io.git"
+  },
+  "contributes": {
+    "configuration": {
+      "title": "Blog Obsidian Shortcuts",
+      "properties": {
+        "blogObsidian.shortcuts.enabled": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "Opt in to Obsidian shortcuts for src/content/blog Markdown files."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "blogObsidian.integrate",
+        "title": "Add quote level",
+        "category": "Blog Obsidian"
+      },
+      {
+        "command": "blogObsidian.unintegrate",
+        "title": "Remove quote level",
+        "category": "Blog Obsidian"
+      },
+      {
+        "command": "blogObsidian.inline",
+        "title": "Toggle inline code",
+        "category": "Blog Obsidian"
+      },
+      {
+        "command": "blogObsidian.codeblock",
+        "title": "Insert code block",
+        "category": "Blog Obsidian"
+      },
+      {
+        "command": "blogObsidian.details",
+        "title": "Insert details template",
+        "category": "Blog Obsidian"
+      },
+      {
+        "command": "blogObsidian.more",
+        "title": "Insert collapsible More callout",
+        "category": "Blog Obsidian"
+      },
+      {
+        "command": "blogObsidian.lint",
+        "title": "Format current post",
+        "category": "Blog Obsidian"
+      },
+      {
+        "command": "blogObsidian.preview",
+        "title": "Toggle Markdown preview",
+        "category": "Blog Obsidian"
+      },
+      {
+        "command": "blogObsidian.source",
+        "title": "Return to Markdown source",
+        "category": "Blog Obsidian"
+      },
+      {
+        "command": "blogObsidian.scrollUp",
+        "title": "Scroll up one line",
+        "category": "Blog Obsidian"
+      },
+      {
+        "command": "blogObsidian.scrollDown",
+        "title": "Scroll down one line",
+        "category": "Blog Obsidian"
+      },
+      {
+        "command": "blogObsidian.sidebar",
+        "title": "Toggle primary sidebar",
+        "category": "Blog Obsidian"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "blogObsidian.integrate",
+        "key": "ctrl+x",
+        "mac": "cmd+x",
+        "when": "config.blogObsidian.shortcuts.enabled && isWorkspaceTrusted && editorLangId == markdown && resourceScheme == file && blogObsidian.editorActive && editorTextFocus && !editorReadonly && !suggestWidgetVisible && !inSnippetMode"
+      },
+      {
+        "command": "blogObsidian.inline",
+        "key": "ctrl+e",
+        "mac": "cmd+e",
+        "when": "config.blogObsidian.shortcuts.enabled && isWorkspaceTrusted && editorLangId == markdown && resourceScheme == file && blogObsidian.editorActive && editorTextFocus && !editorReadonly && !suggestWidgetVisible && !inSnippetMode"
+      },
+      {
+        "command": "blogObsidian.codeblock",
+        "key": "ctrl+alt+e",
+        "mac": "cmd+alt+e",
+        "when": "config.blogObsidian.shortcuts.enabled && isWorkspaceTrusted && editorLangId == markdown && resourceScheme == file && blogObsidian.editorActive && editorTextFocus && !editorReadonly && !suggestWidgetVisible && !inSnippetMode"
+      },
+      {
+        "command": "blogObsidian.details",
+        "key": "ctrl+alt+d",
+        "mac": "cmd+alt+d",
+        "when": "config.blogObsidian.shortcuts.enabled && isWorkspaceTrusted && editorLangId == markdown && resourceScheme == file && blogObsidian.editorActive && editorTextFocus && !editorReadonly && !suggestWidgetVisible && !inSnippetMode"
+      },
+      {
+        "command": "blogObsidian.lint",
+        "key": "ctrl+alt+l",
+        "mac": "cmd+alt+l",
+        "when": "config.blogObsidian.shortcuts.enabled && isWorkspaceTrusted && editorLangId == markdown && resourceScheme == file && blogObsidian.editorActive && editorTextFocus && !editorReadonly && !suggestWidgetVisible && !inSnippetMode"
+      },
+      {
+        "command": "blogObsidian.preview",
+        "key": "ctrl+q",
+        "mac": "cmd+q",
+        "when": "config.blogObsidian.shortcuts.enabled && isWorkspaceTrusted && editorLangId == markdown && resourceScheme == file && blogObsidian.editorActive && editorTextFocus"
+      },
+      {
+        "command": "blogObsidian.preview",
+        "key": "ctrl+q",
+        "mac": "cmd+q",
+        "when": "blogObsidian.previewActive && config.blogObsidian.shortcuts.enabled"
+      },
+      {
+        "command": "blogObsidian.source",
+        "key": "ctrl+alt+q",
+        "mac": "cmd+alt+q",
+        "when": "config.blogObsidian.shortcuts.enabled && isWorkspaceTrusted && editorLangId == markdown && resourceScheme == file && blogObsidian.editorActive && editorTextFocus"
+      },
+      {
+        "command": "blogObsidian.source",
+        "key": "ctrl+alt+q",
+        "mac": "cmd+alt+q",
+        "when": "blogObsidian.previewActive && config.blogObsidian.shortcuts.enabled"
+      },
+      {
+        "command": "blogObsidian.scrollUp",
+        "key": "ctrl+up",
+        "mac": "cmd+up",
+        "when": "config.blogObsidian.shortcuts.enabled && isWorkspaceTrusted && editorLangId == markdown && resourceScheme == file && blogObsidian.editorActive && editorTextFocus"
+      },
+      {
+        "command": "blogObsidian.scrollDown",
+        "key": "ctrl+down",
+        "mac": "cmd+down",
+        "when": "config.blogObsidian.shortcuts.enabled && isWorkspaceTrusted && editorLangId == markdown && resourceScheme == file && blogObsidian.editorActive && editorTextFocus"
+      },
+      {
+        "command": "blogObsidian.sidebar",
+        "key": "ctrl+shift+a",
+        "mac": "cmd+shift+a",
+        "when": "config.blogObsidian.shortcuts.enabled && isWorkspaceTrusted && editorLangId == markdown && resourceScheme == file && blogObsidian.editorActive && editorTextFocus"
+      }
+    ]
+  },
+  "scripts": {
+    "test:host": "node host-runner.cjs"
+  },
+  "devDependencies": {
+    "@vscode/test-electron": "4.0.0"
+  }
+}

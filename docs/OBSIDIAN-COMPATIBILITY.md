@@ -46,6 +46,53 @@ VS Code에서 Markdown을 작성하고 Astro로 최종 미리보기한다. 기�
 - **VS Code 기본 미리보기**: 빠른 글쓰기, 제목·문단 간격, 표, 코드 블록, 이미지, `bierner.markdown-mermaid`를 통한 Mermaid 구조 확인용이다. `.vscode/markdown-preview.css`가 적용된다.
 - **Astro 개발 서버 (`Blog: preview` / `npm run dev`)**: 최종 렌더링의 정본이다. WikiLink, 이미지 크기·캡션, Image Grid, 접이식 Callout, Card Link, Mermaid, Light/Dark Mode, 블로그 전체 레이아웃을 검증한다.
 
+## Obsidian 단축키
+
+Vault의 `.obsidian/hotkeys.json` (2026-12-19 확인) 기준 사용자 지정 단축키 10개를
+로컬 VS Code 확장 `guseoh.blog-obsidian-shortcuts`로 제공한다. 블로그 루트 터미널에서 최초 1회:
+
+```powershell
+npm ci
+npm run shortcuts:install
+```
+
+VS Code 창을 `Developer: Reload Window`로 다시 로드한다. VS Code CLI가 PATH에 없다면
+`npm run shortcuts:package` 실행 후 확장 탭의 **Install from VSIX...**에서
+`.vscode/blog-obsidian-shortcuts.vsix`를 설치한다. 확장 업데이트 시 설치 명령을 다시 실행한다.
+설치 명령은 VSIX 패키징 도구(vsce)를 npm에서 내려받는다. Marketplace 등록은 하지 않는다.
+
+| Obsidian (Windows) | VS Code 동작 |
+| --- | --- |
+| Ctrl+X | Callout Integrator: 선택한 줄 또는 현재 줄에 `> ` 추가. 반복 시 중첩 |
+| Ctrl+E | 인라인 코드 감싸기/해제 |
+| Ctrl+Alt+E | 코드 펜스 삽입 |
+| Ctrl+Alt+D | Templater의 HTML details 템플릿 삽입 |
+| Ctrl+Alt+L | 저장소 전용 포맷터를 현재 편집 버퍼에 적용 (자동 저장 없음) |
+| Ctrl+Q | 기본 Markdown 미리보기 열기 / 해당 미리보기에서 소스로 복귀 |
+| Ctrl+Alt+Q | 해당 미리보기에서 소스로 복귀. 소스 편집 중에는 이미 소스이므로 그대로 유지 |
+| Ctrl+↑ / Ctrl+↓ | 커서 이동 없이 한 줄 스크롤 |
+| Ctrl+Shift+A | 기본 사이드바 표시/숨김 |
+
+`Ctrl+X`는 `[!more]` 헤더를 생성하는 명령이 아니라 기존 줄을 인용문으로 만드는 명령이다.
+접이식 콜아웃은 `more` 스니펫 또는 명령 팔레트의 `Blog Obsidian: Insert collapsible More callout`으로 삽입한다.
+한 단계 인용 해제는 `Blog Obsidian: Remove quote level` 명령이다. 원래 Vault에 해당 두 명령의 별도 단축키가 없으므로 임의 키를 추가하지 않는다.
+
+예: `내용` → Ctrl+X → `> 내용` → Ctrl+X → `> > 내용`.
+
+**충돌 방지:** 신뢰된 블로그 워크스페이스의 `src/content/blog/**/*.md`에서만 단축키가 활성화된다.
+다른 저장소와 파일, 터미널, 읽기 전용 편집기, 스니펫/자동완성 중에는 편집 단축키가 개입하지 않는다.
+블로그 Markdown에서 Ctrl+X는 잘라내기를 의도적으로 대체하므로, 잘라내기는 메뉴(Edit > Cut) 또는 명령 팔레트를 사용한다.
+기존 사용자 keybindings.json은 수정하지 않는다. 사용자 정의 단축키가 우선 적용되어 충돌하는 경우
+`Developer: Toggle Keyboard Shortcuts Troubleshooting`으로 실제 처리 명령을 확인하고, 충돌 키만 수정한다.
+전체 해제는 워크스페이스 설정 `blogObsidian.shortcuts.enabled: false` 또는 확장의 Disable (Workspace)로 한다.
+
+Obsidian의 Live Preview와 VS Code의 원문/별도 미리보기는 구조가 다르다. Ctrl+Alt+Q의 동작은 원문으로 복귀하는 방식으로 대체하고,
+Scroll Line 애니메이션과 Linter의 내부 구현 역시 동일하지 않다. 블로그 Linter는 기존 Markdown 포맷터를 재사용한다.
+Mac에서는 Mod를 Cmd로 매핑하지만 OS 예약 단축키는 운영체제가 우선할 수 있다. 최종 렌더링은 Astro에서 확인한다.
+
+자동 검증: `npm run test:shortcuts`. 실제 VS Code에서 Ctrl+X를 눌러 인용문·중첩·Undo를 확인하고,
+README.md 또는 다른 워크스페이스에서 Ctrl+X가 기존 잘라내기인지 확인한다.
+
 ## 스니펫과 VS Code Tasks
 
 `.vscode/markdown.code-snippets` 주요 접두사:
