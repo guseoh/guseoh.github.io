@@ -68,8 +68,18 @@ function activate(context){
     if(!editor || !rootFor(editor.document.uri))return;
     if(forceSource) return; // Source is already the editable VS Code representation.
     source=editor.document.uri;
-    await vscode.commands.executeCommand("markdown.showPreview",source);
-    previewTab=vscode.window.tabGroups.activeTabGroup.activeTab;
+    previewTab=undefined;
+    // Lock the preview to this post so it cannot silently follow another
+    // editor while our preview-specific shortcut context is active.
+    await vscode.commands.executeCommand("markdown.showPreview",source,undefined,{locked:true});
+    for(let i=0;i<20;i++){
+      const tab=vscode.window.tabGroups.activeTabGroup.activeTab;
+      if(tab?.input instanceof vscode.TabInputWebview && /markdown\.preview/i.test(tab.input.viewType)){
+        previewTab=tab;
+        break;
+      }
+      await new Promise(resolve=>setTimeout(resolve,25));
+    }
     await refresh();
   }
   const scoped=(fn)=>()=>{if (rootFor(vscode.window.activeTextEditor?.document.uri)) return fn();};

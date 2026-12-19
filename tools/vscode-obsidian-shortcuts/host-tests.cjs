@@ -32,6 +32,10 @@ async function run(){
     assert.equal(doc.getText(),"내용\n다음\n");
     assert.equal(doc.isDirty,true);
     await vscode.commands.executeCommand("workbench.action.files.revert");
+    await command("preview");
+    assert.ok(vscode.window.tabGroups.activeTabGroup.activeTab?.input instanceof vscode.TabInputWebview,"Markdown preview opened");
+    await command("source");
+    assert.equal(vscode.window.activeTextEditor?.document.uri.fsPath,filename,"Source command returns to the correct post");
     const other=await vscode.workspace.openTextDocument(outside);
     await vscode.window.showTextDocument(other);
     await command("integrate");
