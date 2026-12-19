@@ -118,3 +118,22 @@ jobs:
           fi
 
           SMOKE_BASE_URL="http://127.0.0.1:4322" npm run smoke
+
+  vscode-shortcuts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tools/vscode-obsidian-shortcuts/package-lock.json
+      - run: npm ci
+      - run: npm ci --prefix tools/vscode-obsidian-shortcuts
+      - name: Test commands in VS Code extension host
+        run: xvfb-run -a npm --prefix tools/vscode-obsidian-shortcuts run test:host
+      - name: Package installable VSIX
+        run: npm run shortcuts:package

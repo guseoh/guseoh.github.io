@@ -17,6 +17,7 @@
 ## VS Code 워크스페이스 설정 원칙
 
 - `.vscode/settings.json`은 `[markdown]`에 대해 자동 포맷/자동 수정을 차단하고(`editor.defaultFormatter: null`, `editor.formatOnSave/Paste/Type: false`, `source.fixAll: "never"`), 사용자 전역 설정을 건드리지 않는다.
+- 로컬 확장 `tools/vscode-obsidian-shortcuts`의 단축키는 블로그 Markdown에서만 활성화한다. 사용자 전역 keybindings.json을 변경하지 않는다. Vault 단축키 변경 시 확장 매핑과 테스트·문서를 함께 갱신한다.
 - `.prettierignore`로 `**/*.md`를 Prettier 대상에서 제외하고, JS/TS/Astro/CSS/JSON 포맷팅은 유지한다.
 - `.markdownlint.jsonc`는 진단 전용이며 Obsidian Linter(`guseoh/cs/.obsidian/plugins/obsidian-linter/data.json`)와 충돌하는 규칙만 조정한다.
 

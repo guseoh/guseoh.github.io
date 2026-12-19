@@ -16,7 +16,7 @@
     "content:check": "node scripts/format-posts.mjs --check && node scripts/check-tag-metadata.mjs && node scripts/check-content.mjs && node scripts/check-content-style.mjs",
     "content:style": "node scripts/check-content-style.mjs",
     "links:check": "node scripts/check-links.mjs",
-    "test": "node scripts/check-korea-date.mjs && node scripts/check-blog-contracts.mjs && node scripts/content-style-rules.test.mjs && node --experimental-strip-types scripts/check-taxonomy-order.mjs && node scripts/image-usage.test.mjs && node --experimental-strip-types scripts/check-pagination-contracts.mjs && node scripts/document-image-usage.test.mjs && node --experimental-strip-types scripts/check-inline-json.mjs && node scripts/security-boundaries.test.mjs && node scripts/wikilinks.test.mjs && node scripts/format-posts.test.mjs && node scripts/obsidian-compat.test.mjs",
+    "test": "node scripts/check-korea-date.mjs && node scripts/check-blog-contracts.mjs && node scripts/content-style-rules.test.mjs && node --experimental-strip-types scripts/check-taxonomy-order.mjs && node scripts/image-usage.test.mjs && node --experimental-strip-types scripts/check-pagination-contracts.mjs && node scripts/document-image-usage.test.mjs && node --experimental-strip-types scripts/check-inline-json.mjs && node scripts/security-boundaries.test.mjs && node scripts/wikilinks.test.mjs && node scripts/format-posts.test.mjs && node scripts/obsidian-compat.test.mjs && npm run test:shortcuts",
     "test:e2e": "playwright test",
     "lighthouse": "lhci autorun",
     "smoke": "node scripts/smoke-test.mjs",
@@ -24,7 +24,10 @@
     "scripts:check": "node scripts/check-js-syntax.mjs",
     "delivery:audit": "node scripts/audit-delivery.mjs",
     "hosting:audit": "node scripts/audit-hosting.mjs",
-    "test:obsidian-browser": "node scripts/obsidian-browser.test.mjs"
+    "test:obsidian-browser": "node scripts/obsidian-browser.test.mjs",
+    "test:shortcuts": "node --test tools/vscode-obsidian-shortcuts/edits.test.cjs",
+    "shortcuts:package": "cd tools/vscode-obsidian-shortcuts && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out ../../.vscode/blog-obsidian-shortcuts.vsix",
+    "shortcuts:install": "npm run shortcuts:package && code --install-extension .vscode/blog-obsidian-shortcuts.vsix --force"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.2",
