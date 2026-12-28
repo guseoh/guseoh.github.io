@@ -64,8 +64,8 @@
 - 실제 Chromium에서 데스크톱/390px 모바일 정렬 컨트롤·날짜·결과를 캡처하고 가로 overflow 없음 확인. 다중 검색 `JPA @ManyToOne`의 상세 글 이동 후 `.post-search-hit`가 실제 `JPA에서는 @ManyToOne으로 표현한다.` 문단에 적용됨을 확인했다.
 - 원격 최초 [CI 52297694470](https://github.com/guseoh/guseoh.github.io/actions/runs/52297694470)는 67/68 browser 통과, 새 필터 검사에서 결과 태그 목록의 동일 aria-label과 select를 혼동했다. 테스트를 정확한 combobox role로 한정했다(제품 코드 변경 없음).
 - 최종 PR head `fc34684eab20ba91e6f32ad6dfbb7f496407cf8c`의 [CI 52298132196](https://github.com/guseoh/guseoh.github.io/actions/runs/52298132196) validate/vscode-shortcuts 모두 성공. 전체 테스트, 실제 Obsidian browser, browser/accessibility E2E 68/68, Lighthouse, 스모크 15 route 모두 통과. 원격 검증으로 로컬 loopback 연결 제한을 보완했다.
-- diff와 PR head/base SHA 확인 후 squash 병합: `ac547c5a3366c0312ee5554e69e4c5a9081dea0c`. [main 배포 CI 52298580690](https://github.com/guseoh/guseoh.github.io/actions/runs/52298580690)는 진행 중이다.
+- diff와 PR head/base SHA 확인 후 squash 병합: `ac547c5a3366c0312ee5554e69e4c5a9081dea0c`. [main 배포 CI 52298580690](https://github.com/guseoh/guseoh.github.io/actions/runs/52298580690)는 변경 감지·검증·프로덕션 빌드·GitHub Pages 배포 모두 성공. 게시글 변경 파일이 없어 Discord 게시글 배포 알림을 생략했으며 실제 새 게시글 공개 발행은 없다.
 
 ## 5. 종료 기준
 
-Stage 3 기능, 실제 코퍼스 검색 품질, 합성 확장 성능 및 회귀 검사 완료. 코드 배포 결과는 후속 기록한다. 실제 공개 글 발행, 기존 로컬 미커밋 작업 동기화, Stage 4 확장은 본 작업 대상이 아니다.
+Stage 3 기능, 실제 코퍼스 검색 품질, 합성 확장 성능 및 회귀 검사 완료. 코드 배포 완료. 기존과 개선 후 공개 6편 인덱스(격리 fixture 제외)의 직렬화 SHA-256이 동일함을 확인했다(`22ae38f58338ee9bdf4778b1d27278f3eb50c2030cc0e5626792babf19593cc8`). 원본 로컬 Blog `b2b946a`의 기존 미커밋 파일 목록과 Studio `b86ef35`는 그대로 보존했다. 실제 공개 글 발행, 기존 로컬 미커밋 작업 동기화, Stage 4 확장은 본 작업 대상이 아니다.
