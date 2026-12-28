@@ -1,5 +1,12 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { ARTICLE } from "./helpers";
+
+// 글을 발행할 때마다 개수가 달라지므로, 화면이 밝힌 전체 글 수와 표시 한도로 기댓값을 정한다.
+async function homeList(page: Page) {
+  const limit = Number(await page.locator("#home-latest-post-list").getAttribute("data-limit"));
+  const total = Number(await page.locator('[data-topic-filter=""]').getAttribute("data-count"));
+  return { limit, total };
+}
 
 test("글 목록 → 상세 글 → 카테고리 → 태그로 이동할 수 있다", async ({ page }) => {
   await page.goto("/blog/");
@@ -102,7 +109,9 @@ test("모바일 헤더는 단일 메뉴 버튼으로 내비게이션을 열고 E
 
 test("홈과 글 목록은 텍스트 중심 단일 리스트로 표시된다", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".post-item")).toHaveCount(6);
+  const { limit, total } = await homeList(page);
+  expect(total).toBeGreaterThan(0);
+  await expect(page.locator(".post-item:visible")).toHaveCount(Math.min(total, limit));
   await expect(page.locator(".post-item__cover")).toHaveCount(0);
   await page.goto("/blog/");
   await expect(page.locator(".post-item").first()).toBeVisible();
@@ -112,14 +121,18 @@ test("홈과 글 목록은 텍스트 중심 단일 리스트로 표시된다", a
 test("홈 카테고리 칩은 해당 카테고리의 글만 보여 주고 URL에 필터 상태를 유지한다", async ({ page }) => {
   await page.goto("/");
   const chips = page.getByRole("group", { name: "카테고리로 거르기" });
-  await chips.getByRole("button", { name: /^JPA/ }).click();
+  const { limit, total } = await homeList(page);
+  const jpa = chips.getByRole("button", { name: /^JPA/ });
+  const jpaCount = Math.min(Number(await jpa.getAttribute("data-count")), limit);
+  expect(jpaCount).toBeGreaterThan(0);
+  await jpa.click();
   await expect(page).toHaveURL(/\?topic=jpa$/);
   const visible = page.locator("#home-latest-post-list > li:not([hidden])");
-  await expect(visible).toHaveCount(2);
+  await expect(visible).toHaveCount(jpaCount);
   for (const item of await visible.all()) await expect(item).toHaveAttribute("data-topic", "jpa");
   await expect(page.locator("[data-home-all-link]")).toHaveAttribute("href", "/categories/jpa/");
   await page.reload();
-  await expect(visible).toHaveCount(2);
+  await expect(visible).toHaveCount(jpaCount);
   await chips.getByRole("button", { name: /^전체/ }).click();
-  await expect(visible).toHaveCount(6);
+  await expect(visible).toHaveCount(Math.min(total, limit));
 });
