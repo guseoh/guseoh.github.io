@@ -20,6 +20,7 @@ assert.equal(findCategoryTagConflict("JPA", [" jPa "], metadata), " jPa ");
 assert.equal(findCategoryTagConflict("JPA", ["Hibernate", "EntityManager"], metadata), undefined);
 assert.equal(findCategoryTagConflict("Spring Security", ["JPA"], metadata), undefined);
 assert.equal(findCategoryTagConflict("Data Structure", ["자료구조"], metadata), "자료구조");
+assert.equal(findCategoryTagConflict("자료구조", ["자료구조"], metadata), "자료구조");
 assert.equal(findCategoryTagConflict("Data Structure", ["data_structure"], metadata), "data_structure");
 assert.equal(findCategoryTagConflict("", ["JPA"], metadata), undefined);
 

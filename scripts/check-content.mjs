@@ -245,7 +245,7 @@ export function findCategoryTagConflict(category, tags, metadata) {
   const categorySlug = normalizeTaxonomySlug(category ?? "");
   if (!categorySlug) return undefined;
   const resolveTagSlug = createTagSlugResolver(metadata);
-  return tags.find((tag) => resolveTagSlug(tag) === categorySlug);
+  return tags.find((tag) => normalizeTaxonomySlug(tag) === categorySlug || resolveTagSlug(tag) === categorySlug);
 }
 
 function checkTags(relativePath, lines, frontmatter, tagMetadata) {

@@ -42,6 +42,7 @@ test("글에 쓰인 모든 태그는 태그 페이지를 가진다", async ({ pa
   expect([...new Set(hrefs)].sort()).toEqual(expected);
   for (const post of posts) {
     const category = normalizeTaxonomySlug(post.category);
+    expect(post.tags.map(normalizeTaxonomySlug)).not.toContain(category);
     expect(post.tags.map(resolveTagSlug)).not.toContain(category);
   }
   for (const href of hrefs) {
