@@ -4,6 +4,8 @@
 // `post` is a path inside src/content/blog. Answers { id, html } or { id, error }.
 // `<!--line:N-->` before each block names its line in `source`. Image addresses
 // stay as written, relative to the post. Ends when its input closes.
+import { spawn } from "node:child_process";
+import { statSync } from "node:fs";
 import path from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -13,6 +15,12 @@ const contentDir = path.join(rootDir, "src", "content", "blog");
 process.chdir(rootDir);
 // Only answers may go to stdout.
 console.log = console.warn;
+
+// Studio's form reads the front matter entries from a file that Astro writes.
+const changedAt = (file) => statSync(path.join(rootDir, file), { throwIfNoEntry: false })?.mtimeMs ?? 0;
+if (changedAt(".astro/collections/blog.schema.json") < changedAt("src/content.config.ts")) {
+  spawn(process.execPath, [path.join(rootDir, "node_modules/astro/bin/astro.mjs"), "sync"], { cwd: rootDir, stdio: "ignore", windowsHide: true }).unref();
+}
 
 const { markdownConfig } = await import("../src/config/markdown.mjs");
 const { processor, ...shared } = markdownConfig({ remarkPlugins: [remarkBlockLines], rehypePlugins: [rehypeKeepImages] });
