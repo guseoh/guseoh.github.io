@@ -337,9 +337,11 @@ function cleanAlt(value) {
 function checkHeadingHierarchy(relativePath, lines) {
   let previousDepth = null;
   const seen = new Map();
+  // A comment in the front matter also starts with "#".
+  const bodyStart = lines[0]?.trim() === "---" ? lines.findIndex((line, index) => index > 0 && line.trim() === "---") + 1 : 0;
 
   forEachContentLine(lines, (line, lineNumber) => {
-    const match = line.match(headingPattern);
+    const match = lineNumber > bodyStart && line.match(headingPattern);
     if (!match) return;
 
     const depth = match[1].length;
