@@ -212,6 +212,30 @@
   color: currentColor;
 }
 
+/* Category-level question curation, using the shared article rows. */
+.category-post-section + .category-post-section {
+  margin-top: var(--space-6);
+}
+
+.category-post-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.category-post-section__head h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+}
+
+.category-post-section__head a {
+  font-size: var(--text-sm);
+}
+
 /* Typography-first technical post list shared everywhere */
 .post-list {
   list-style: none;

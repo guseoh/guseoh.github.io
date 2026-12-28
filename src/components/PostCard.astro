@@ -9,9 +9,10 @@ import { formatTagName, getTagHref, resolveTagSlug } from "../utils/tags";
 interface Props {
   post: CollectionEntry<"blog">;
   headingLevel?: 2 | 3;
+  question?: string;
 }
 
-const { post, headingLevel = 2 } = Astro.props as Props;
+const { post, headingLevel = 2, question } = Astro.props as Props;
 const Heading = headingLevel === 3 ? "h3" : "h2";
 const categorySlug = getCategorySlug(post);
 const categoryName = getCategoryName(post);
@@ -22,7 +23,7 @@ const tags = post.data.tags
 
 <article class="post-item" data-post-slug={getPostSlug(post)} data-topic={categorySlug}>
   <div class="post-item__head">
-    <Heading class="post-item__title"><a href={getPostPath(post)}>{post.data.title}</a></Heading>
+    <Heading class="post-item__title"><a href={getPostPath(post)}>{question ?? post.data.title}</a></Heading>
     <time class="post-item__date" datetime={post.data.date.toISOString()}>{formatPostDate(post.data.date)}</time>
   </div>
   <p class="post-item__description">{getPostDescription(post)}</p>
