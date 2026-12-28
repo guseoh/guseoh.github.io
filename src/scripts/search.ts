@@ -1,4 +1,4 @@
-import { getSearchSnippet, getSearchTargetUrl, normalizeSearchText, scoreSearchItem, sortSearchResults, type SearchIndexItem } from "../utils/search";
+import { getSearchSnippet, getSearchTargetUrl, normalizeSearchText, parseSearchSort, scoreSearchItem, sortSearchResults, type SearchIndexItem, type SearchSort } from "../utils/search";
 import { normalizeCategory } from "../utils/categories";
 import { formatTagName, getTagHref, resolveTagSlug } from "../utils/tags";
 import { formatPostDate } from "../utils/posts";
@@ -26,6 +26,7 @@ const form = document.querySelector("[data-search-form]");
 const input = document.getElementById("search-page-input");
 const categorySelect = document.querySelector("[data-search-category]");
 const tagSelect = document.querySelector("[data-search-tag]");
+const sortSelect = document.querySelector("[data-search-sort]");
 const list = document.querySelector("[data-search-list]");
 const meta = document.querySelector("[data-search-meta]");
 const empty = document.querySelector("[data-search-empty]");
@@ -40,6 +41,7 @@ if (
   input instanceof HTMLInputElement &&
   categorySelect instanceof HTMLSelectElement &&
   tagSelect instanceof HTMLSelectElement &&
+  sortSelect instanceof HTMLSelectElement &&
   list instanceof HTMLElement &&
   meta instanceof HTMLElement &&
   empty instanceof HTMLElement
@@ -49,6 +51,7 @@ if (
   const navigationGroups = parseNavigationGroups(navigationGroupsElement);
 
   input.value = params.get("q") ?? "";
+  sortSelect.value = parseSearchSort(params.get("sort"));
   form.setAttribute("aria-busy", "true");
   if (status) status.textContent = "검색 데이터를 불러오는 중입니다.";
   const initialCategory = params.get("category") ?? "";
@@ -69,12 +72,13 @@ if (
       fillSelect(tagSelect, uniqueSorted(posts.flatMap((post) => post.tags)), initialTag, "전체 태그");
 
       let pendingInputRender: number | undefined;
+      let composing = false;
       const render = () => {
         if (pendingInputRender !== undefined) {
           window.clearTimeout(pendingInputRender);
           pendingInputRender = undefined;
         }
-        renderSearch(posts, navigationGroups, activeGroup);
+        if (!composing) renderSearch(posts, navigationGroups, activeGroup);
       };
       const scheduleInputRender = () => {
         if (pendingInputRender !== undefined) window.clearTimeout(pendingInputRender);
@@ -83,13 +87,26 @@ if (
 
       form.addEventListener("submit", (event) => {
         event.preventDefault();
+        if (composing) return;
         saveRecentSearch(input.value);
         renderRecentSearches();
         render();
       });
-      input.addEventListener("input", scheduleInputRender);
+      input.addEventListener("compositionstart", () => {
+        composing = true;
+        if (pendingInputRender !== undefined) window.clearTimeout(pendingInputRender);
+        pendingInputRender = undefined;
+      });
+      input.addEventListener("compositionend", () => {
+        composing = false;
+        scheduleInputRender();
+      });
+      input.addEventListener("input", (event) => {
+        if (!composing && !(event instanceof InputEvent && event.isComposing)) scheduleInputRender();
+      });
       categorySelect.addEventListener("change", render);
       tagSelect.addEventListener("change", render);
+      sortSelect.addEventListener("change", render);
 
       renderRecentSearches();
       if (input.value.trim()) {
@@ -147,6 +164,7 @@ function renderSearch(posts: SearchIndexItem[], navigationGroups: NavigationGrou
     !(input instanceof HTMLInputElement) ||
     !(categorySelect instanceof HTMLSelectElement) ||
     !(tagSelect instanceof HTMLSelectElement) ||
+    !(sortSelect instanceof HTMLSelectElement) ||
     !(list instanceof HTMLElement) ||
     !(meta instanceof HTMLElement) ||
     !(empty instanceof HTMLElement)
@@ -174,11 +192,10 @@ function renderSearch(posts: SearchIndexItem[], navigationGroups: NavigationGrou
 
     return matchesCategory && matchesTag && matchesGroup;
   });
-  const filtered = normalizedQuery
-    ? sortSearchResults(groupFiltered, normalizedQuery)
-    : groupFiltered.map((post) => ({ post, match: scoreSearchItem(post, "") }));
+  const sort = parseSearchSort(sortSelect.value);
+  const filtered = sortSearchResults(groupFiltered, normalizedQuery, sort);
 
-  list.replaceChildren(...filtered.map(({ post, match }) => renderPost(post, match.reasons, query)));
+  list.replaceChildren(...filtered.map(({ post, match }) => renderPost(post, match.reasons, query, sort)));
   list.removeAttribute("aria-busy");
   empty.hidden = filtered.length > 0;
   meta.hidden = false;
@@ -194,7 +211,7 @@ function renderSearch(posts: SearchIndexItem[], navigationGroups: NavigationGrou
 }
 
 // Same typography-first row markup as PostCard.astro.
-function renderPost(post: SearchIndexItem, reasons: string[], query: string) {
+function renderPost(post: SearchIndexItem, reasons: string[], query: string, sort: SearchSort) {
   const item = document.createElement("li");
   const article = document.createElement("article");
   article.className = "post-item";
@@ -206,15 +223,17 @@ function renderPost(post: SearchIndexItem, reasons: string[], query: string) {
   const heading = document.createElement("h2");
   heading.className = "post-item__title";
   const link = document.createElement("a");
-  link.href = getSearchTargetUrl(post, query);
+  const jumpUrl = getSearchTargetUrl(post, query);
+  link.href = jumpUrl;
   appendHighlightedText(link, post.title, query);
   heading.append(link);
 
-  const publishedDate = new Date(post.date);
+  const displayedDate = new Date(sort === "updated" ? post.updated ?? post.date : post.date);
   const time = document.createElement("time");
   time.className = "post-item__date";
-  time.dateTime = publishedDate.toISOString();
-  time.textContent = formatPostDate(publishedDate);
+  time.dateTime = displayedDate.toISOString();
+  const dateLabel = sort === "updated" ? (post.updated ? "수정 " : "작성 ") : "";
+  time.textContent = dateLabel + formatPostDate(displayedDate);
   head.append(heading, time);
 
   const description = document.createElement("p");
@@ -228,7 +247,6 @@ function renderPost(post: SearchIndexItem, reasons: string[], query: string) {
     description.append(contextLabel);
   }
   appendHighlightedText(description, snippet.text, query);
-  const jumpUrl = getSearchTargetUrl(post, query);
   if (jumpUrl !== post.url) {
     const jump = document.createElement("a");
     jump.href = jumpUrl;
@@ -297,7 +315,7 @@ function separator() {
 }
 
 function updateUrl(activeGroup: string) {
-  if (!(input instanceof HTMLInputElement) || !(categorySelect instanceof HTMLSelectElement) || !(tagSelect instanceof HTMLSelectElement)) {
+  if (!(input instanceof HTMLInputElement) || !(categorySelect instanceof HTMLSelectElement) || !(tagSelect instanceof HTMLSelectElement) || !(sortSelect instanceof HTMLSelectElement)) {
     return;
   }
 
@@ -308,6 +326,8 @@ function updateUrl(activeGroup: string) {
   if (query) nextParams.set("q", query);
   if (categorySelect.value) nextParams.set("category", categorySelect.value);
   if (tagSelect.value) nextParams.set("tag", tagSelect.value);
+  const sort = parseSearchSort(sortSelect.value);
+  if (sort !== "relevance") nextParams.set("sort", sort);
 
   const nextUrl = `${window.location.pathname}${nextParams.toString() ? `?${nextParams}` : ""}`;
   window.history.replaceState(null, "", nextUrl);

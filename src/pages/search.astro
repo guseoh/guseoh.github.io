@@ -6,10 +6,10 @@ import { SITE_DESCRIPTION } from "../utils/posts";
 <BaseLayout title="devjune.dev | 검색" description={`검색과 필터 - ${SITE_DESCRIPTION}`}>
   <section class="hero hero--plain search-hero">
     <h1>검색</h1>
-    <p class="search-sort-note">제목, 본문, 코드에서 글을 찾습니다. 검색어가 없으면 최신순으로 표시합니다.</p>
+    <p class="search-sort-note">제목, 본문, 코드에서 글을 찾습니다. 검색어가 없으면 최신 작성순으로 표시합니다.</p>
     <p id="search-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true">검색 데이터를 불러오는 중입니다.</p>
 
-    <form class="search-page-form" action="/search/" method="get" role="search" data-search-form aria-busy="true">
+    <form id="search-page-form" class="search-page-form" action="/search/" method="get" role="search" data-search-form aria-busy="true">
       <label class="sr-only" for="search-page-input">검색어</label>
       <input id="search-page-input" name="q" type="search" placeholder="예: JPA, Spring Security, Flyway" autocomplete="off" />
 
@@ -36,7 +36,15 @@ import { SITE_DESCRIPTION } from "../utils/posts";
     <div class="search-recent__list" data-search-recent-list></div>
   </section>
 
-  <div class="search-results-meta" data-search-meta role="status" aria-live="polite">검색 데이터를 불러오는 중입니다.</div>
+  <div class="search-results-toolbar">
+    <div class="search-results-meta" data-search-meta role="status" aria-live="polite">검색 데이터를 불러오는 중입니다.</div>
+    <label class="search-order-label" for="search-order">정렬</label>
+    <select id="search-order" class="search-order-select" name="sort" form="search-page-form" data-search-sort>
+      <option value="relevance">관련도순</option>
+      <option value="published">최신 작성순</option>
+      <option value="updated">최근 수정순</option>
+    </select>
+  </div>
   <ul class="post-list search-results" data-search-list aria-live="polite" aria-busy="true"></ul>
   <section class="section-empty search-empty" data-search-empty role="region" aria-label="검색 결과 없음" aria-live="polite" aria-atomic="true" hidden>
     <h2 class="search-empty__title">조건에 맞는 글이 없습니다.</h2>
