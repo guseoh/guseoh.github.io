@@ -1,9 +1,12 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildWikilinkIndex } from "../src/plugins/remark-wikilinks.mjs";
+import { findBrokenPostLinks } from "./post-links.mjs";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contentDir = path.join(rootDir, "src", "content", "blog");
+const siteUrl = "https://guseoh.github.io";
 const markdownImagePattern = /!\[([^\]]*)\]\(([^)]*)\)/g;
 const htmlImagePattern = /<img\b[^>]*>/gi;
 const headingPattern = /^(#{1,6})\s+(.+?)\s*#*\s*$/;
@@ -17,6 +20,7 @@ const aliasLocations = new Map();
 /** Runs every content rule once and returns `{ file, line, rule, message }` entries. */
 export async function checkContent() {
   const files = await listMarkdownFiles(contentDir);
+  const posts = [];
 
   for (const file of files) {
     const relativePath = toRepoPath(file);
@@ -33,11 +37,16 @@ export async function checkContent() {
     checkDates(relativePath, frontmatter);
     checkRequiredFrontmatter(relativePath, lines, frontmatter);
     checkTags(relativePath, lines, frontmatter);
-    collectSlugAndAliases(relativePath, lines, frontmatter);
+    const { slug, aliases } = collectSlugAndAliases(relativePath, lines, frontmatter);
+    posts.push({ file: relativePath, path: file, source, draft: frontmatter.get("draft")?.value === "true", slug, aliases });
     checkImages(relativePath, lines);
     checkHeadingHierarchy(relativePath, lines);
   }
   checkSlugCollisions();
+  // The build only warns about links in drafts, too.
+  for (const { file, line, message, draft } of findBrokenPostLinks(posts, buildWikilinkIndex(contentDir), siteUrl)) {
+    (draft ? warn : fail)(file, line, message, "link");
+  }
 
   return { files: files.map(toRepoPath), failures, warnings };
 }
@@ -248,11 +257,11 @@ function collectSlugAndAliases(relativePath, lines, frontmatter) {
   addLocation(slugLocations, normalizeBlogPath(slugValue), relativePath, slug?.line ?? 1);
 
   const aliases = frontmatter.get("aliases");
-  if (!aliases) return;
+  const aliasPaths = aliases ? readStringList(lines, aliases.line).map(normalizeBlogPath) : [];
+  for (const alias of aliasPaths) addLocation(aliasLocations, alias, relativePath, aliases.line);
 
-  for (const alias of readStringList(lines, aliases.line)) {
-    addLocation(aliasLocations, normalizeBlogPath(alias), relativePath, aliases.line);
-  }
+  const toSlug = (blogPath) => blogPath.slice("/blog/".length);
+  return { slug: toSlug(normalizeBlogPath(slugValue)), aliases: aliasPaths.map(toSlug) };
 }
 
 function checkSlugCollisions() {

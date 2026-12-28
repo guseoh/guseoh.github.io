@@ -55,11 +55,11 @@ try {
   assert.match(readFileSync(post, "utf8"), /^title: "계약 \\"확인\\""$/m);
   writeFileSync(post, [
     "---", 'title: "계약"', 'description: "설명"', "date: 2026-13-40", "category: JPA", "tags:", "  - JPA", "series: 없는-시리즈", "---",
-    "", "## 제목", "", "[[없는 글]] ![그림](missing.png) ![[missing-wiki.png]] ![](image.png)", "* 하나", "", "다음 글에서 다룬다.", ""
+    "", "## 제목", "", "[[없는 글]] ![그림](missing.png) ![[missing-wiki.png]] ![](image.png)", "* 하나", "", "다음 글에서 다룬다.", "", "[글](/blog/none/)", "[제목](/blog/jpa/persistence-context/#none)", ""
   ].join("\n"));
   const found = check().issues.filter((issue) => issue.file.endsWith("studio-contract.md"));
   const summary = found.map((issue) => `${issue.line} ${issue.rule} ${issue.severity}`);
-  for (const expected of ["4 frontmatter block", "8 frontmatter block", "13 wikilink block", "13 image-missing block", "13 image-alt block", "16 forward-looking block"]) {
+  for (const expected of ["4 frontmatter block", "8 frontmatter block", "13 wikilink block", "13 image-missing block", "13 image-alt block", "16 forward-looking block", "18 link block", "19 link block"]) {
     assert.ok(summary.includes(expected), `${expected} 항목이 없습니다: ${summary.join(", ")}`);
   }
   for (const issue of found) assert.deepEqual([typeof issue.file, typeof issue.line, typeof issue.message], ["string", "number", "string"]);
