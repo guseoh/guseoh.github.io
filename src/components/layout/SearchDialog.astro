@@ -87,6 +87,7 @@
   let index: SearchIndexItem[] | null = null;
   let loading: Promise<SearchIndexItem[]> | null = null;
   let active = -1;
+  let composing = false;
 
   const loadIndex = () => {
     loading ??= fetch("/search-index.json")
@@ -110,7 +111,7 @@
   };
 
   const render = () => {
-    if (!list || !input || !status || !allLink) return;
+    if (!list || !input || !status || !allLink || composing) return;
     const query = input.value.trim();
     allLink.href = query ? `/search/?q=${encodeURIComponent(query)}` : "/search/";
     list.replaceChildren();
@@ -174,13 +175,19 @@
       });
   };
 
-  input?.addEventListener("input", render);
+  input?.addEventListener("compositionstart", () => { composing = true; });
+  input?.addEventListener("compositionend", () => { composing = false; render(); });
+  input?.addEventListener("input", (event) => {
+    if (!(event instanceof InputEvent && event.isComposing)) render();
+  });
   input?.addEventListener("keydown", (event) => {
+    if (event.isComposing || composing) return;
     if (event.key === "ArrowDown") { event.preventDefault(); setActive(active + 1); }
     if (event.key === "ArrowUp") { event.preventDefault(); setActive(active - 1); }
   });
   form?.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (composing) return;
     const target = options()[active] ?? options()[0];
     if (input) saveRecent(input.value);
     if (target) window.location.href = target.href;
