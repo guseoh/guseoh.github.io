@@ -1,6 +1,6 @@
 import type { CollectionEntry } from "astro:content";
 import tagMetadata from "../data/tags.json";
-import { normalizeTaxonomySlug } from "./taxonomySlug";
+import { createTagSlugResolver, normalizeTaxonomySlug } from "./taxonomySlug";
 
 // tags.json only fixes display names (e.g. "MySQL") and merges spelling
 // variants through aliases. Every tag used by a published post gets a page.
@@ -18,22 +18,14 @@ export type TagSummary = {
 
 const TAG_METADATA_LIST = tagMetadata as TagMetadata[];
 const TAG_METADATA = new Map(TAG_METADATA_LIST.map((entry) => [entry.slug, entry]));
-const TAG_ALIAS_TO_SLUG = new Map<string, string>();
-
-for (const entry of TAG_METADATA_LIST) {
-  TAG_ALIAS_TO_SLUG.set(entry.slug, entry.slug);
-  for (const alias of entry.aliases ?? []) {
-    TAG_ALIAS_TO_SLUG.set(normalizeTag(alias), entry.slug);
-  }
-}
+const resolveFromMetadata = createTagSlugResolver(TAG_METADATA_LIST);
 
 export function normalizeTag(tag: string) {
   return normalizeTaxonomySlug(tag);
 }
 
 export function resolveTagSlug(tag: string) {
-  const normalized = normalizeTag(tag);
-  return TAG_ALIAS_TO_SLUG.get(normalized) ?? normalized;
+  return resolveFromMetadata(tag);
 }
 
 export function formatTagName(tag: string) {

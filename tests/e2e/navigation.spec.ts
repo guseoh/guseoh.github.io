@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ARTICLE } from "./helpers";
+import { readFile } from "node:fs/promises";
+import { createTagSlugResolver, normalizeTaxonomySlug } from "../../src/utils/taxonomySlug";
 
 // 글을 발행할 때마다 개수가 달라지므로, 화면이 밝힌 전체 글 수와 표시 한도로 기댓값을 정한다.
 async function homeList(page: Page) {
@@ -30,13 +32,25 @@ test("글에 쓰인 모든 태그는 태그 페이지를 가진다", async ({ pa
   await page.goto("/tags/");
   const hrefs = await page.locator("main a[href^='/tags/']").evaluateAll((links) =>
     links.map((link) => link.getAttribute("href") ?? ""));
-  expect(hrefs.length).toBeGreaterThan(5);
+  const response = await request.get("/search-index.json");
+  expect(response.ok()).toBe(true);
+  const posts: { category: string; tags: string[] }[] = await response.json();
+  const metadata = JSON.parse(await readFile(new URL("../../src/data/tags.json", import.meta.url), "utf8"));
+  const resolveTagSlug = createTagSlugResolver(metadata);
+  const expected = [...new Set(posts.flatMap((post) => post.tags.map(resolveTagSlug)).filter(Boolean).map((slug) => `/tags/${slug}/`))].sort();
+  expect(expected.length).toBeGreaterThan(0);
+  expect([...new Set(hrefs)].sort()).toEqual(expected);
+  for (const post of posts) {
+    const category = normalizeTaxonomySlug(post.category);
+    expect(post.tags.map(normalizeTaxonomySlug)).not.toContain(category);
+    expect(post.tags.map(resolveTagSlug)).not.toContain(category);
+  }
   for (const href of hrefs) {
     expect((await request.get(href)).status(), href).toBe(200);
   }
-  // Category names are not repeated as tags, and empty taxonomy pages are not built.
-  expect(hrefs).not.toContain("/tags/jpa/");
-  expect((await request.get("/categories/os/")).status()).toBe(404);
+  // Unused taxonomy routes do not exist; a tag may be shared across categories.
+  expect((await request.get("/categories/zz-test-unregistered-taxonomy/")).status()).toBe(404);
+  expect((await request.get("/tags/zz-test-unregistered-taxonomy/")).status()).toBe(404);
 });
 
 test("헤더 내비게이션의 모든 링크가 열린다", async ({ page, request }) => {

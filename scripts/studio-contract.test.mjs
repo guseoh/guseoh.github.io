@@ -20,7 +20,7 @@ for (const key of ["contentDir", "snippets", "series", "tags"]) {
 // Work on a copy so a failing test never leaves files in the real content folder.
 const copy = mkdtempSync(path.join(tmpdir(), "studio-contract-"));
 try {
-  for (const entry of ["studio.config.json", "package.json", "scripts", "src/config", "src/plugins", "src/data", "src/content"]) {
+  for (const entry of ["studio.config.json", "package.json", "scripts", "src/config", "src/plugins", "src/data", "src/utils", "src/content"]) {
     cpSync(path.join(rootDir, entry), path.join(copy, entry), { recursive: true });
   }
   symlinkSync(path.join(rootDir, "node_modules"), path.join(copy, "node_modules"), "junction");
@@ -64,10 +64,16 @@ try {
   ].join("\n"));
   const found = check().issues.filter((issue) => issue.file.endsWith("studio-contract.md"));
   const summary = found.map((issue) => `${issue.line} ${issue.rule} ${issue.severity}`);
-  for (const expected of ["4 frontmatter block", "8 frontmatter block", "13 wikilink block", "13 image-missing block", "13 image-alt block", "16 forward-looking block", "18 link block", "19 link block"]) {
+  for (const expected of ["4 frontmatter block", "6 taxonomy block", "8 frontmatter block", "13 wikilink block", "13 image-missing block", "13 image-alt block", "16 forward-looking block", "18 link block", "19 link block"]) {
     assert.ok(summary.includes(expected), `${expected} 항목이 없습니다: ${summary.join(", ")}`);
   }
   for (const issue of found) assert.deepEqual([typeof issue.file, typeof issue.line, typeof issue.message], ["string", "number", "string"]);
+
+  // The same JPA tag can be used in a different category.
+  const invalid = readFileSync(post, "utf8");
+  writeFileSync(post, invalid.replace("category: JPA", "category: Spring Security"));
+  assert.ok(!check().issues.some((issue) => issue.file.endsWith("studio-contract.md") && issue.rule === "taxonomy"));
+  writeFileSync(post, invalid);
 
   // Problems in the published files stop `verify` before the slow build starts.
   const rejected = run("verify", [`${config.contentDir}/jpa/studio-contract.md`]);
