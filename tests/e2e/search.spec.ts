@@ -75,8 +75,8 @@ test("정렬과 필터를 함께 변경하고 URL에서 복원한다", async ({ 
   await page.reload();
   await expect(rows).toHaveCount(dates("published").length);
   expect(await order()).toEqual(dates("published"));
-  await expect(page.getByLabel("카테고리", { exact: true })).toHaveValue("Spring Security");
-  await expect(page.getByLabel("태그", { exact: true })).toHaveValue("Authentication");
+  await expect(page.getByRole("combobox", { name: "카테고리", exact: true })).toHaveValue("Spring Security");
+  await expect(page.getByRole("combobox", { name: "태그", exact: true })).toHaveValue("Authentication");
   await page.getByLabel("정렬", { exact: true }).selectOption("relevance");
   await expect.poll(() => new URL(page.url()).searchParams.has("sort")).toBe(false);
 });
