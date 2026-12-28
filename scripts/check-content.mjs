@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildWikilinkIndex } from "../src/plugins/remark-wikilinks.mjs";
 import { findBrokenPostLinks } from "./post-links.mjs";
-import { normalizeTaxonomySlug } from "../src/utils/taxonomySlug.ts";
+import { createTagSlugResolver, normalizeTaxonomySlug } from "../src/utils/taxonomySlug.ts";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contentDir = path.join(rootDir, "src", "content", "blog");
@@ -244,15 +244,8 @@ function checkRequiredFrontmatter(relativePath, lines, frontmatter) {
 export function findCategoryTagConflict(category, tags, metadata) {
   const categorySlug = normalizeTaxonomySlug(category ?? "");
   if (!categorySlug) return undefined;
-  const aliases = new Map();
-  for (const entry of metadata) {
-    aliases.set(entry.slug, entry.slug);
-    for (const alias of entry.aliases ?? []) aliases.set(normalizeTaxonomySlug(alias), entry.slug);
-  }
-  return tags.find((tag) => {
-    const slug = normalizeTaxonomySlug(tag);
-    return (aliases.get(slug) ?? slug) === categorySlug;
-  });
+  const resolveTagSlug = createTagSlugResolver(metadata);
+  return tags.find((tag) => resolveTagSlug(tag) === categorySlug);
 }
 
 function checkTags(relativePath, lines, frontmatter, tagMetadata) {
