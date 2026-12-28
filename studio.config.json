@@ -11,6 +11,7 @@
     "check": ["node", "scripts/studio-check.mjs"],
     "verify": ["node", "scripts/studio-verify.mjs"],
     "format": ["node", "scripts/format-posts.mjs", "--stdin"],
-    "newPost": ["node", "scripts/new-post.mjs", "--json"]
+    "newPost": ["node", "scripts/new-post.mjs", "--json"],
+    "render": ["node", "scripts/studio-render.mjs"]
   }
 }

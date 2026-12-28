@@ -211,16 +211,19 @@ function checkDates(relativePath, frontmatter) {
 }
 
 function checkRequiredFrontmatter(relativePath, lines, frontmatter) {
+  // A new draft starts without these.
+  const unfinished = frontmatter.get("draft")?.value === "true" ? warn : fail;
+
   for (const key of ["title", "description", "date", "category"]) {
     const entry = frontmatter.get(key);
     if (!entry || String(entry.value ?? "").trim().length === 0) {
-      fail(relativePath, 1, `frontmatter에 \`${key}\`가 필요합니다.`);
+      (entry && key === "description" ? unfinished : fail)(relativePath, 1, `frontmatter에 \`${key}\`가 필요합니다.`);
     }
   }
 
   const tags = frontmatter.get("tags");
   if (!tags || readStringList(lines, tags.line).length === 0) {
-    fail(relativePath, 1, "frontmatter에 `tags`가 필요합니다.");
+    (tags ? unfinished : fail)(relativePath, 1, "frontmatter에 `tags`가 필요합니다.");
   }
 
   const draft = frontmatter.get("draft");
