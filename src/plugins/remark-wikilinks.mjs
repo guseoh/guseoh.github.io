@@ -12,7 +12,7 @@ import path from "node:path";
 import GithubSlugger from "github-slugger";
 import { visit } from "unist-util-visit";
 
-const WIKILINK = /(!?)\[\[([^\]|#]+?)(#[^\]|]+?)?(?:\|([^\]]+?))?\]\]/g;
+export const WIKILINK = /(!?)\[\[([^\]|#]+?)(#[^\]|]+?)?(?:\|([^\]]+?))?\]\]/g;
 const IMAGE_EXTENSIONS = /\.(png|jpe?g|webp|gif|avif|svg)$/i;
 
 function walk(dir) {
@@ -48,7 +48,7 @@ export function buildWikilinkIndex(contentRoot) {
   return { posts, images };
 }
 
-function resolvePost(index, target) {
+export function resolvePost(index, target) {
   const key = target.trim().replace(/\.md$/i, "").toLowerCase();
   const byTitle = index.posts.filter((post) => post.title.toLowerCase() === key);
   if (byTitle.length === 1) return byTitle[0];
