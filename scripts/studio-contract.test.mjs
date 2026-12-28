@@ -48,6 +48,9 @@ try {
   assert.equal(again.status, 1);
   assert.match(JSON.parse(again.stdout).error, /이미 있는 파일/);
 
+  // The template's front matter has comments, which are not headings.
+  assert.deepEqual(check().issues.filter((issue) => issue.file.endsWith("studio-contract.md") && issue.rule === "heading"), []);
+
   const post = path.join(copy, config.contentDir, "jpa/studio-contract.md");
   assert.match(readFileSync(post, "utf8"), /^title: "계약 \\"확인\\""$/m);
   writeFileSync(post, [
