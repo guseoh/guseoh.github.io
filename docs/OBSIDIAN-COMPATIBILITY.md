@@ -39,7 +39,7 @@ VS Code에서 Markdown을 작성하고 Astro로 최종 미리보기한다. 기�
 - **저장 경로**: `src/content/blog/**` 아래 글에 붙여넣으면 현재 글과 같은 폴더(`${documentDirName}/${fileName}`)에 저장된다.
 - **중복 방지**: `markdown.copyFiles.overwriteBehavior: "nameIncrementally"`로 같은 이름이 있으면 `image-1.png`처럼 자동 증분된다.
 - **대체 텍스트 및 위키 문법**: 일반 Markdown 이미지 문법을 쓸 때는 `alt` 텍스트를 반드시 채워야 하며, 캡션·크기가 필요하면 `![[image.png|설명|350]]` 또는 `image-grid` 블록으로 작성한다. SVG도 같은 폴더에 두고 동일하게 참조한다.
-- **검증**: `npm run build`의 `audit-images.mjs`가 누락 이미지, 미사용 고아 이미지, WebP 최적화를 자동 검사한다.
+- **검증**: `npm run build`의 `audit-images.mjs`가 누락 이미지, 미사용 고아 이미지, WebP 최적화를 자동 검사한다. `audit-rendered-posts.mjs`는 렌더링 오류로 본문이 비어 있는 공개 글이 있으면 빌드를 실패시킨다.
 
 ## 미리보기 역할 분리
 

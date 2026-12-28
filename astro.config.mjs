@@ -42,7 +42,8 @@ export default defineConfig({
       // Korean labels for GFM footnotes ([^1]).
       remarkRehype: { footnoteLabel: "각주", footnoteBackLabel: "본문으로 돌아가기" },
       remarkPlugins: [
-        // Broken [[wikilinks]] in published posts fail `astro build`, only warn in dev.
+        // Broken [[wikilinks]] in published posts fail `npm run build` (via
+        // scripts/audit-rendered-posts.mjs), only warn in dev.
         [remarkWikilinks, { failOnMissing: process.argv.includes("build") }],
         remarkDemoteContentH1,
         remarkTableCaptions,

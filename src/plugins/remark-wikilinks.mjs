@@ -4,8 +4,9 @@
 //   ![[image.png]]   → a normal Markdown image (same folder, or a unique file
 //                      name anywhere under src/content/blog)
 // Targets match a post title, its URL slug, or its file name. Unresolved links
-// stay as plain text with a warning while writing; a production build fails
-// for published posts so broken links never ship.
+// stay as plain text with a warning while writing; a production build throws
+// for published posts. Astro only logs that error, so scripts/audit-rendered-posts.mjs
+// turns the resulting empty page into a failed `npm run build`.
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import GithubSlugger from "github-slugger";
