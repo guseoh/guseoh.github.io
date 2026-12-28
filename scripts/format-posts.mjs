@@ -93,7 +93,10 @@ export function formatPost(source) {
 
 // CLI
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) {
+if (isMain && process.argv.includes("--stdin")) {
+  // Formats an unsaved buffer: Markdown in, formatted Markdown out.
+  process.stdout.write(formatPost(readFileSync(0, "utf8")));
+} else if (isMain) {
   const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
   const blogDir = path.join(rootDir, "src", "content", "blog");
   const args = process.argv.slice(2);

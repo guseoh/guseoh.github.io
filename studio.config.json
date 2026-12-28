@@ -1,0 +1,15 @@
+{
+  "protocol": 1,
+  "contentDir": "src/content/blog",
+  "publishable": ["src/content/blog/", "src/data/series.json", "src/data/tags.json"],
+  "snippets": ".vscode/markdown.code-snippets",
+  "schema": ".astro/collections/blog.schema.json",
+  "series": "src/data/series.json",
+  "tags": "src/data/tags.json",
+  "deployMeta": "https://guseoh.github.io/deploy-meta.json",
+  "commands": {
+    "check": ["node", "scripts/studio-check.mjs"],
+    "format": ["node", "scripts/format-posts.mjs", "--stdin"],
+    "newPost": ["node", "scripts/new-post.mjs", "--json"]
+  }
+}

@@ -40,7 +40,8 @@ export function buildWikilinkIndex(contentRoot) {
       return {
         title: value("title") ?? "",
         slug: (value("slug") ?? pathSlug(relative)).replace(/^\/+|\/+$/g, ""),
-        name: path.basename(file, ".md").toLowerCase()
+        name: path.basename(file, ".md").toLowerCase(),
+        path: relative.split(path.sep).join("/")
       };
     });
   const images = files.filter((file) => IMAGE_EXTENSIONS.test(file));
@@ -158,6 +159,7 @@ export function remarkWikilinks(options = {}) {
     });
 
     if (unresolved.length === 0) return;
+    if (options.onMissing) return void options.onMissing(unresolved);
     const message = `[wikilinks] ${file?.path ?? "markdown"}: 연결할 수 없는 링크 ${unresolved.join(", ")}`;
     if (options.failOnMissing && !isDraft) throw new Error(message);
     console.warn(message);
