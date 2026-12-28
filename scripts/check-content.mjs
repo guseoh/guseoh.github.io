@@ -11,47 +11,60 @@ const markerPattern = /\s*\{(?:no-dark-filter|theme-safe|data-theme-safe|no-ligh
 
 const failures = [];
 const warnings = [];
-const files = await listMarkdownFiles(contentDir);
 const slugLocations = new Map();
 const aliasLocations = new Map();
 
-for (const file of files) {
-  const relativePath = toRepoPath(file);
-  const source = await readFile(file, "utf8");
-  const lines = source.split(/\r?\n/);
-  const frontmatter = readFrontmatter(lines);
+/** Runs every content rule once and returns `{ file, line, rule, message }` entries. */
+export async function checkContent() {
+  const files = await listMarkdownFiles(contentDir);
 
-  if (!frontmatter) {
-    fail(relativePath, 1, "frontmatter가 없습니다.");
-    continue;
+  for (const file of files) {
+    const relativePath = toRepoPath(file);
+    const source = await readFile(file, "utf8");
+    const lines = source.split(/\r?\n/);
+    const frontmatter = readFrontmatter(lines);
+
+    if (!frontmatter) {
+      fail(relativePath, 1, "frontmatter가 없습니다.");
+      continue;
+    }
+
+    checkFrontmatterIndentation(relativePath, lines);
+    checkDates(relativePath, frontmatter);
+    checkRequiredFrontmatter(relativePath, lines, frontmatter);
+    checkTags(relativePath, lines, frontmatter);
+    collectSlugAndAliases(relativePath, lines, frontmatter);
+    checkImages(relativePath, lines);
+    checkHeadingHierarchy(relativePath, lines);
+  }
+  checkSlugCollisions();
+
+  return { files: files.map(toRepoPath), failures, warnings };
+}
+
+// CLI
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const { files } = await checkContent();
+  const print = (prefix, entry) => `[${prefix}] ${entry.file}:${entry.line} ${entry.message}`;
+
+  for (const warning of warnings) {
+    console.warn(print("content:warn", warning));
   }
 
-  checkFrontmatterIndentation(relativePath, lines);
-  checkDates(relativePath, frontmatter);
-  checkRequiredFrontmatter(relativePath, lines, frontmatter);
-  checkTags(relativePath, lines, frontmatter);
-  collectSlugAndAliases(relativePath, lines, frontmatter);
-  checkImages(relativePath, lines);
-  checkHeadingHierarchy(relativePath, lines);
-}
-checkSlugCollisions();
+  if (failures.length > 0) {
+    for (const failure of failures) {
+      console.error(print("content:check", failure));
+    }
 
-for (const warning of warnings) {
-  console.warn(warning);
-}
-
-if (failures.length > 0) {
-  for (const failure of failures) {
-    console.error(failure);
+    console.error(`Content check failed with ${failures.length} issue(s).`);
+    process.exit(1);
   }
 
-  console.error(`Content check failed with ${failures.length} issue(s).`);
-  process.exit(1);
-}
-
-console.log(`Content check passed for ${files.length} post(s).`);
-if (warnings.length > 0) {
-  console.log(`Content check completed with ${warnings.length} warning(s).`);
+  console.log(`Content check passed for ${files.length} post(s).`);
+  if (warnings.length > 0) {
+    console.log(`Content check completed with ${warnings.length} warning(s).`);
+  }
 }
 
 async function listMarkdownFiles(dir) {
@@ -246,20 +259,20 @@ function checkSlugCollisions() {
   for (const [slug, locations] of slugLocations) {
     if (locations.length > 1) {
       for (const location of locations) {
-        fail(location.file, location.line, `중복된 slug입니다: ${slug}`);
+        fail(location.file, location.line, `중복된 slug입니다: ${slug}`, "slug");
       }
     }
 
     const aliasConflicts = aliasLocations.get(slug) ?? [];
     for (const location of aliasConflicts) {
-      fail(location.file, location.line, `alias가 게시글 slug와 충돌합니다: ${slug}`);
+      fail(location.file, location.line, `alias가 게시글 slug와 충돌합니다: ${slug}`, "slug");
     }
   }
 
   for (const [alias, locations] of aliasLocations) {
     if (locations.length > 1) {
       for (const location of locations) {
-        fail(location.file, location.line, `중복된 alias입니다: ${alias}`);
+        fail(location.file, location.line, `중복된 alias입니다: ${alias}`, "slug");
       }
     }
   }
@@ -302,7 +315,7 @@ function checkImages(relativePath, lines) {
     for (const match of line.matchAll(markdownImagePattern)) {
       const alt = cleanAlt(match[1]);
       if (alt.length === 0) {
-        fail(relativePath, lineNumber, `Markdown 이미지 alt가 비어 있습니다: ${match[2]}`);
+        fail(relativePath, lineNumber, `Markdown 이미지 alt가 비어 있습니다: ${match[2]}`, "image-alt");
       }
     }
 
@@ -311,7 +324,7 @@ function checkImages(relativePath, lines) {
       const tag = match[0];
       const altMatch = tag.match(/\balt=(["'])(.*?)\1/i);
       if (!altMatch || cleanAlt(altMatch[2]).length === 0) {
-        fail(relativePath, lineNumber, "HTML 이미지에는 비어 있지 않은 alt가 필요합니다.");
+        fail(relativePath, lineNumber, "HTML 이미지에는 비어 있지 않은 alt가 필요합니다.", "image-alt");
       }
     }
   });
@@ -383,12 +396,12 @@ function forEachContentLine(lines, callback) {
   });
 }
 
-function fail(relativePath, line, message) {
-  failures.push(`[content:check] ${relativePath}:${line} ${message}`);
+function fail(file, line, message, rule = "frontmatter") {
+  failures.push({ file, line, rule, message });
 }
 
-function warn(relativePath, line, message) {
-  warnings.push(`[content:warn] ${relativePath}:${line} ${message}`);
+function warn(file, line, message, rule = "heading") {
+  warnings.push({ file, line, rule, message });
 }
 
 function toRepoPath(file) {
