@@ -9,7 +9,7 @@
 
 - [Blog #147](https://github.com/guseoh/guseoh.github.io/pull/147)과 [Blog #152](https://github.com/guseoh/guseoh.github.io/pull/152)를 병합하지 않고 종료했다. 기존 브랜치는 삭제하지 않았다. test2를 공개하지 않았다.
 - [Studio #12](https://github.com/guseoh/developer-publishing-studio/pull/12): CodeMirror 파싱이 끝났지만 EditorState가 이전 tree를 참조할 수 있는 테스트 helper를 수정했다. 긴 목록 2,400개 회귀 테스트를 추가했으며 제품 코드를 변경하지 않았다. PR head `88b2974`의 [CI 52291027633](https://github.com/guseoh/developer-publishing-studio/actions/runs/52291027633) 6/6 job 성공.
-- #12를 squash 병합하여 Studio main `901a87a9515e2c1feddad9f00f20b7f096743c22`에 반영했다. [main CI 52292351921](https://github.com/guseoh/developer-publishing-studio/actions/runs/52292351921)도 6/6 job 성공. Stage 1의 기존 Windows 실패 및 두 PR 정리가 완료되었다.
+- #12를 squash 병합하여 Studio main `901a87a9515e2c1feddad9f00f20b7f096743c22`에 반영했다. [main CI 52292351921](https://github.com/guseoh/developer-publishing-studio/actions/runs/52292351921)의 최초 실행도 6/6 job 성공. Stage 1의 기존 Windows 실패 및 두 PR 정리가 완료되었다.
 
 ## 2. 검증 환경 및 변경 보호
 
@@ -22,7 +22,7 @@
 | Studio Git 전송 비의존 단위 검사 | 117개 실행: 116 성공, 1 skip, 0 실패 |
 | Studio 로컬 작성 브라우저 검사 | 21/21 통과 (한글 IME, 자동 저장, 비저장 복구, 외부 변경, 재시작, 종료, 미리보기) |
 | Studio 로컬 작성 편의·이미지·탭 브라우저 검사 | 21/21 통과: 비발행 browser E2E 합계 42/42 |
-| 실제 Blog 계약 | 기존 계약 1~7 통과 (바이트 보존, 한 줄 수정, 검사, 포맷, 스니펫, frontmatter, 렌더). 전체 계약의 symlink 및 Git 원격 fixture는 로컬 샌드박스가 차단했으나 Studio PR 및 main CI 6/6이 가짜 원격 발행을 포함한 전체 단위/브라우저/Blog 계약/Windows 앱을 통과했다. |
+| 실제 Blog 계약 | 기존 계약 1~7 통과 (바이트 보존, 한 줄 수정, 검사, 포맷, 스니펫, frontmatter, 렌더). 전체 계약의 symlink 및 Git 원격 fixture는 로컬 샌드박스가 차단했으나 Studio #12 PR 및 main 최초 CI 6/6이 가짜 원격 발행을 포함한 전체 단위/브라우저/Blog 계약/Windows 앱을 통과했다. |
 | Blog 계약 직접 실행 | 격리 사본 내부에서 fixture를 생성/정리하는 방식으로 기존 계약을 실행하여 check/verify/format/newPost/render 성공. 정식 계약 fixture는 PR에서 별도 검증. |
 
 첫 로컬 전체 단위 검사는 fixture의 Git 셸 전송 차단으로 실패했으며, 로컬 전체 계약의 junction 생성도 EPERM이었다. 제품 결함과 실행 환경 한계를 구분했다. 시스템 Chrome으로 실행한 비발행 E2E 42개는 성공하였다. Windows 앱의 실제 UI 자동화는 원격 CI 근거로 판단하였다.
@@ -68,14 +68,16 @@
 ### 원격 검증 및 병합 상태
 
 - Blog #156 최종 head `565ed36342e6e2c1df78f8b7b67fd9202b56fc9d`의 [CI 52292938631](https://github.com/guseoh/guseoh.github.io/actions/runs/52292938631)은 validate·vscode-shortcuts 모두 성공. 7개 코드/문서/테스트 파일만 변경되었음을 확인했다.
-- 사용자 승인 후 squash 병합 완료: Blog main `f9c636dd8aaac595d6acc80daffb6ab1cd95cfa1`. [main 배포 CI 52293502983](https://github.com/guseoh/guseoh.github.io/actions/runs/52293502983)는 시작 후 진행 중이다.
-- 최신 Blog main과의 통합 확인을 위해 Studio main의 [CI 52292351921](https://github.com/guseoh/developer-publishing-studio/actions/runs/52292351921) Windows Blog contract job 재실행 요청 성공. 재실행 결과는 진행 중이다.
+- 사용자 승인 후 squash 병합 완료: Blog main `f9c636dd8aaac595d6acc80daffb6ab1cd95cfa1`. [main 배포 CI 52293502983](https://github.com/guseoh/guseoh.github.io/actions/runs/52293502983)는 변경 감지·검증·프로덕션 빌드·GitHub Pages 배포 모두 성공. 게시글 변경 파일이 없어 Discord 게시글 배포 알림은 생략됐다.
+- 최신 Blog main과의 통합 확인을 위해 Studio main의 [CI 52292351921](https://github.com/guseoh/developer-publishing-studio/actions/runs/52292351921) Windows Blog contract job을 재실행했다. 9건 중 8건 통과, 실제 검사·빌드·격리 발행의 정상 경로 1건 실패. 기존 fixture의 `jpa/studio-publish.md`가 `tags: [JPA]`를 넣어 새 taxonomy block에 의해 차단되는 것이 원인이었다.
+- [Studio #13](https://github.com/guseoh/developer-publishing-studio/pull/13)에서는 `tests/blog/contract.test.ts`의 정상 발행용 태그 한 줄만 `EntityManager`로 변경했다. 프로덕션 로직 및 블로그 콘텐츠 변경 없이 새 정책을 그대로 유지한다. PR head `9689eec62d1a9b6b0b7c9c995651eac4c6204b76`의 [CI 52294093235](https://github.com/guseoh/developer-publishing-studio/actions/runs/52294093235) 6/6 job 성공, Windows 및 Ubuntu 각각 최신 Blog `f9c636d`의 계약 9/9 통과를 로그로 확인했다.
+- Studio #13 squash 병합 완료: Studio main `0baa250cdaad957afe885152c6ce16065797b60a`. [main CI 52294464674](https://github.com/guseoh/developer-publishing-studio/actions/runs/52294464674)에서 동일 Blog 커밋을 대상으로 Windows·Ubuntu 각각 계약 9/9 통과. 브라우저·Windows 앱 및 양 OS 단위 검사도 성공하여 총 6/6 job 성공.
 
 ## 5. 종료 기준 및 보류 범위
 
 - Stage 1 정상화: 완료.
 - Stage 2 **사용자가 승인한 격리 검증 범위**: 작성/저장/충돌/복구/이미지 참조/포맷/콘텐츠 검사/렌더/로컬 정적 빌드/탐색 및 발행 계약 검증을 완료했다.
 - 실제 GitHub에 기술 글 두 편을 공개하는 것은 요청에 따라 보류한다. 실제 글의 원격 PR·병합·공개 배포·사용자 로컬 동기화는 검증용 가짜 원격의 성공으로 대신 완료 처리하지 않는다.
-- 원격 배포는 코드 자체의 개선만 대상이며 시범 글은 포함하지 않는다. Studio 앱도 별도 릴리스/로컬 설치를 자동 변경하지 않았다.
+- 원격 배포는 코드 자체의 개선만 대상이며 시범 글은 포함하지 않는다. Studio 앱도 별도 릴리스/로컬 설치를 자동 변경하지 않았다. 최종 확인에서 원본 Blog `b2b946a`, Studio `b86ef35` checkout과 원본 미커밋 파일 목록을 그대로 유지했다.
 - Stage 2에서 제시했던 추가 편의 기능(미발행 상태, 휴지통, 기타 경고)은 이번 검증에서 실제 필요를 입증하지 않았으므로 무조건 구현하지 않는다.
 - Stage 3의 검색 정렬·품질 개선은 다음 작업 대상이며 본 단계에서는 시작하지 않았다.
