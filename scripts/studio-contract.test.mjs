@@ -11,6 +11,8 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const config = JSON.parse(readFileSync(path.join(rootDir, "studio.config.json"), "utf8"));
 
 assert.equal(config.protocol, 1);
+assert.ok(config.publishable.includes(`${config.contentDir}/`) && config.publishable.includes(config.series));
+assert.match(config.deployMeta, /^https:\/\/.+\/deploy-meta\.json$/);
 for (const key of ["contentDir", "snippets", "series", "tags"]) {
   assert.ok(existsSync(path.join(rootDir, config[key])), `${key}: ${config[key]} 경로가 없습니다.`);
 }
@@ -59,6 +61,11 @@ try {
   }
   for (const issue of found) assert.deepEqual([typeof issue.file, typeof issue.line, typeof issue.message], ["string", "number", "string"]);
 
+  // Problems in the published files stop `verify` before the slow build starts.
+  const rejected = run("verify", [`${config.contentDir}/jpa/studio-contract.md`]);
+  assert.notEqual(rejected.status, 0);
+  assert.match(rejected.stderr, /\[studio-verify\] content:check failed/);
+
   const formatted = run("format", [], "## 제목\n본문  \n\n\n\n끝 \n");
   assert.equal(formatted.status, 0, formatted.stderr);
   assert.equal(formatted.stdout, "## 제목\n\n본문  \n\n끝\n");
@@ -66,4 +73,4 @@ try {
   rmSync(copy, { recursive: true, force: true });
 }
 
-console.log("[studio-contract] Passed for check, format and newPost.");
+console.log("[studio-contract] Passed for check, verify, format and newPost.");

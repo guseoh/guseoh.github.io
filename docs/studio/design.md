@@ -76,9 +76,8 @@ WYSIWYG 편집, 여러 사용자, 외부 호스팅과 모바일 접속, 다른 �
   "snippets": ".vscode/markdown.code-snippets",
   "deployMeta": "https://guseoh.github.io/deploy-meta.json",
   "commands": {
-    "check": ["node", "scripts/check-content.mjs", "--json"],
-    "images": ["node", "scripts/audit-document-images.mjs", "--json"],
-    "links": ["node", "scripts/check-links.mjs", "--json"],
+    "check": ["node", "scripts/studio-check.mjs"],
+    "verify": ["node", "scripts/studio-verify.mjs"],
     "format": ["node", "scripts/format-posts.mjs", "--stdin"],
     "newPost": ["node", "scripts/new-post.mjs", "--json"]
   }
@@ -234,18 +233,18 @@ VS Code에서 쓰던 기능 중 글쓰기에 필요한 것을 옮긴다.
 
 **로컬 준비**
 1. 저장하고 스냅샷을 남긴다.
-2. `draft: true` 줄을 제거한다. **검사보다 먼저 한다.** 위키링크와 이미지 검사가 초안을 건너뛰기 때문이다.
-3. CI와 같은 기준으로 검사하고 빌드한다. `CONTENT_CHECK_CHANGED_FILES_FILE`로 해당 글을 엄격하게 보고 `IMAGE_AUDIT_STRICT=1`을 켠다.
-4. 만들어진 HTML에 본문이 있는지 확인한다.
+2. 최신 `origin/main`에 `draft: true` 줄을 지운 글과 이미지를 더한 커밋을 만들어 임시 worktree에 펼친다. 위키링크와 이미지 검사가 초안을 건너뛰므로 **검사보다 먼저 지운다.** 작업 폴더의 글은 아직 바꾸지 않는다.
+3. 그 worktree에서 블로그의 `check`와 `verify` 명령을 실행한다. `verify`는 CI와 같은 기준으로 검사하고 빌드한다(`CONTENT_CHECK_CHANGED_FILES_FILE`, `IMAGE_AUDIT_STRICT=1`).
+4. 빌드에 포함된 검사가 만들어진 HTML에 본문이 있는지 확인한다.
 5. 사용자가 diff를 확인하고 승인한다. **여기까지가 사람이 하는 마지막 확인이다.**
 
 **자동 진행**
 
-6. 최신 `origin/main` 위에 해당 글과 이미지만 담은 커밋을 만들어 `post/<글이름>-<날짜시각>` 브랜치로 푸시한다.
+6. 확인한 내용 그대로 커밋해 `post/<글이름>-<날짜시각>` 브랜치로 푸시하고, 로컬 글의 `draft: true` 줄을 지운다.
 7. PR을 만들고 `validate`를 기다린다.
-8. 통과하면 squash 병합한다. 검증한 커밋과 PR의 최신 커밋이 같을 때만 병합한다(`gh pr merge --match-head-commit`).
-9. 사이트의 `/deploy-meta.json`을 확인한다. 배포된 `sha`가 병합 커밋이거나 그 이후 커밋이면 완료로 보고 글 URL을 연다.
-10. Studio가 만든 원격 브랜치를 지우고 로컬 `main`을 맞춘다.
+8. 통과하면 squash 병합한다. 검증한 커밋과 PR의 최신 커밋이 같을 때만 병합한다(병합 요청에 커밋 `sha`를 함께 보낸다).
+9. Studio가 만든 원격 브랜치를 지우고 로컬 `main`을 맞춘다.
+10. 사이트의 `/deploy-meta.json`을 확인한다. 배포된 `sha`가 병합 커밋이거나 그 이후 커밋이고 글 주소가 열리면 완료로 보고 글 링크를 보여 준다.
 
 최근 기록을 더하면 PR 검증 2분 26초~3분 27초, 배포 2분 51초~4분 58초로 **대략 5~9분**이 걸린다. 진행 상황은 하단에 작게 표시하고 그동안 다른 글을 쓸 수 있다. 병합 후 10분이 지나도 확인되지 않으면 실패로 단정하지 않고 Actions 링크를 보여 준다.
 
@@ -255,7 +254,7 @@ VS Code에서 쓰던 기능 중 글쓰기에 필요한 것을 옮긴다.
 
 | 상황 | 처리 |
 |---|---|
-| 푸시 전 검사 실패 | 2번의 변경을 되돌리고 문제 목록을 보여 준다 |
+| 푸시 전 검사 실패 | 작업 폴더는 그대로 두고 문제 목록을 보여 준다 |
 | `validate` 실패 | 병합하지 않는다. `main`은 그대로다. 고친 뒤 같은 PR에 커밋을 추가한다 |
 | 다른 곳에서 같은 글이 이미 바뀜 | 덮어쓰지 않고 6번 전에 멈춘다 |
 | 병합 충돌 | 자동으로 풀지 않고 PR 링크를 연다 |
@@ -335,7 +334,7 @@ VS Code에서 쓰던 기능 중 글쓰기에 필요한 것을 옮긴다.
 | 편집기 기능이 계속 늘어 다시 무거워짐 | 원칙 4와 제외 목록 유지. 기능을 추가할 때마다 위의 메모리·시작 시간을 다시 잰다 |
 | Studio에 문제가 생겨 글을 못 씀 | 원본이 일반 Markdown 파일이므로 아무 편집기로나 이어서 쓸 수 있다 |
 | Astro Editor가 빈 영역을 채움 | 2단계 뒤 다시 비교하고, 더 만들지 정한다 |
-| `gh` 출력이나 저장소 규칙이 바뀜 | `--json` 출력만 사용하고, 실패하면 브라우저로 PR을 여는 경로로 전환 |
+| `gh` 출력이나 저장소 규칙이 바뀜 | `gh api`로 REST API만 사용하고, 실패하면 브라우저로 PR을 여는 경로로 전환 |
 | 블로그와 Studio의 버전이 어긋남 | `protocol` 확인, 블로그 테스트와 Studio 예약 실행으로 양쪽에서 확인. 형식을 바꿀 때는 Studio가 새 형식을 먼저 지원한 뒤 블로그를 바꾼다 |
 | 자동 저장이 개발 서버를 자주 갱신 | 입력 멈춤 뒤에만 저장, 자동 저장 끄기 제공 |
 
