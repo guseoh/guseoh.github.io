@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildWikilinkIndex } from "../src/plugins/remark-wikilinks.mjs";
 import { findBrokenPostLinks } from "./post-links.mjs";
+import { normalizeTaxonomySlug } from "../src/utils/taxonomySlug.ts";
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contentDir = path.join(rootDir, "src", "content", "blog");
@@ -20,6 +21,7 @@ const aliasLocations = new Map();
 /** Runs every content rule once and returns `{ file, line, rule, message }` entries. */
 export async function checkContent() {
   const files = await listMarkdownFiles(contentDir);
+  const tagMetadata = JSON.parse(await readFile(path.join(rootDir, "src", "data", "tags.json"), "utf8"));
   const posts = [];
 
   for (const file of files) {
@@ -36,7 +38,7 @@ export async function checkContent() {
     checkFrontmatterIndentation(relativePath, lines);
     checkDates(relativePath, frontmatter);
     checkRequiredFrontmatter(relativePath, lines, frontmatter);
-    checkTags(relativePath, lines, frontmatter);
+    checkTags(relativePath, lines, frontmatter, tagMetadata);
     const { slug, aliases } = collectSlugAndAliases(relativePath, lines, frontmatter);
     posts.push({ file: relativePath, path: file, source, draft: frontmatter.get("draft")?.value === "true", slug, aliases });
     checkImages(relativePath, lines);
@@ -237,7 +239,23 @@ function checkRequiredFrontmatter(relativePath, lines, frontmatter) {
   }
 }
 
-function checkTags(relativePath, lines, frontmatter) {
+// Category names should not be repeated as tags on the same post.
+// A tag can still describe a post in a different category.
+export function findCategoryTagConflict(category, tags, metadata) {
+  const categorySlug = normalizeTaxonomySlug(category ?? "");
+  if (!categorySlug) return undefined;
+  const aliases = new Map();
+  for (const entry of metadata) {
+    aliases.set(entry.slug, entry.slug);
+    for (const alias of entry.aliases ?? []) aliases.set(normalizeTaxonomySlug(alias), entry.slug);
+  }
+  return tags.find((tag) => {
+    const slug = normalizeTaxonomySlug(tag);
+    return (aliases.get(slug) ?? slug) === categorySlug;
+  });
+}
+
+function checkTags(relativePath, lines, frontmatter, tagMetadata) {
   const tagsEntry = frontmatter.get("tags");
   if (!tagsEntry) return;
 
@@ -245,6 +263,10 @@ function checkTags(relativePath, lines, frontmatter) {
   const normalized = tags.map((tag) => tag.trim().toLowerCase());
   if (new Set(normalized).size !== normalized.length) {
     fail(relativePath, tagsEntry.line, "`tags`에 중복 값이 있습니다.");
+  }
+  const conflict = findCategoryTagConflict(frontmatter.get("category")?.value, tags, tagMetadata);
+  if (conflict !== undefined) {
+    fail(relativePath, tagsEntry.line, `카테고리와 같은 태그(${conflict})는 사용할 수 없습니다. 태그를 구체적인 주제로 바꿔 주세요.`, "taxonomy");
   }
 }
 

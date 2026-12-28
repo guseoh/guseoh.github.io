@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { normalizeTaxonomySlug } from "../src/utils/taxonomySlug.ts";
 import { compareLearningOrder } from "../src/utils/postOrder.ts";
+import { findCategoryTagConflict } from "./check-content.mjs";
 
 const slugCases = [
   [" Spring Security ", "spring-security"],
@@ -13,6 +14,14 @@ const slugCases = [
 for (const [input, expected] of slugCases) {
   assert.equal(normalizeTaxonomySlug(input), expected, `Taxonomy slug: ${input}`);
 }
+
+const metadata = [{ slug: "jpa", name: "JPA" }, { slug: "data-structure", name: "Data Structure", aliases: ["자료구조"] }];
+assert.equal(findCategoryTagConflict("JPA", [" jPa "], metadata), " jPa ");
+assert.equal(findCategoryTagConflict("JPA", ["Hibernate", "EntityManager"], metadata), undefined);
+assert.equal(findCategoryTagConflict("Spring Security", ["JPA"], metadata), undefined);
+assert.equal(findCategoryTagConflict("Data Structure", ["자료구조"], metadata), "자료구조");
+assert.equal(findCategoryTagConflict("Data Structure", ["data_structure"], metadata), "data_structure");
+assert.equal(findCategoryTagConflict("", ["JPA"], metadata), undefined);
 
 function mockPost(date, chapter) {
   return { data: { date: new Date(date), chapter } };
