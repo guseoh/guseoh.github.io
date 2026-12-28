@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
-import questionGroups from "../../src/data/category-questions.json";
+import { readFileSync } from "node:fs";
+import type { CategoryQuestionGroup } from "../../src/utils/categoryQuestions";
 import { normalizeTaxonomySlug } from "../../src/utils/taxonomySlug";
 
 type IndexPost = { slug: string; url: string; title: string; category: string; date: string };
+const questionGroups = JSON.parse(readFileSync(new URL("../../src/data/category-questions.json", import.meta.url), "utf8")) as CategoryQuestionGroup[];
 
 test("카테고리에서 대표 질문을 선택하여 두 번의 탐색으로 실제 공개 글에 도달한다", async ({ page, request }) => {
   const index = await (await request.get("/search-index.json")).json() as IndexPost[];
