@@ -9,7 +9,8 @@ const configuredSeriesIds = new Set(
 
 const blogSchema = z.object({
   title: z.string().trim().min(1),
-  description: z.string().trim().min(1),
+  // Required once the post is published (see superRefine).
+  description: z.string().trim(),
   date: z.date(),
   updated: z.date().optional(),
   lastVerified: z.date().optional(),
@@ -34,6 +35,14 @@ const blogSchema = z.object({
   testedWith: z.record(z.string().trim().min(1), z.string().trim().min(1)).optional(),
   draft: z.boolean().default(false)
 }).superRefine((data, context) => {
+  if (!data.draft && !data.description) {
+    context.addIssue({
+      code: "custom",
+      path: ["description"],
+      message: "발행한 글에는 description이 필요합니다."
+    });
+  }
+
   if (data.updated && data.updated < data.date) {
     context.addIssue({
       code: "custom",

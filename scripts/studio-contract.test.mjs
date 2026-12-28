@@ -20,7 +20,7 @@ for (const key of ["contentDir", "snippets", "series", "tags"]) {
 // Work on a copy so a failing test never leaves files in the real content folder.
 const copy = mkdtempSync(path.join(tmpdir(), "studio-contract-"));
 try {
-  for (const entry of ["studio.config.json", "package.json", "scripts", "src/plugins", "src/data", "src/content"]) {
+  for (const entry of ["studio.config.json", "package.json", "scripts", "src/config", "src/plugins", "src/data", "src/content"]) {
     cpSync(path.join(rootDir, entry), path.join(copy, entry), { recursive: true });
   }
   symlinkSync(path.join(rootDir, "node_modules"), path.join(copy, "node_modules"), "junction");
@@ -48,10 +48,15 @@ try {
   assert.equal(again.status, 1);
   assert.match(JSON.parse(again.stdout).error, /이미 있는 파일/);
 
-  // The template's front matter has comments, which are not headings.
-  assert.deepEqual(check().issues.filter((issue) => issue.file.endsWith("studio-contract.md") && issue.rule === "heading"), []);
-
+  // A new post is blank. What is missing only matters once it is published.
   const post = path.join(copy, config.contentDir, "jpa/studio-contract.md");
+  const blank = readFileSync(post, "utf8");
+  assert.equal(blank.replace(/^---\n[\s\S]*?\n---\n/, ""), "");
+  const missing = () => check().issues.filter((issue) => issue.file.endsWith("studio-contract.md")).map((issue) => `${issue.severity} ${issue.message}`);
+  assert.deepEqual(missing(), ["warn frontmatter에 `description`가 필요합니다.", "warn frontmatter에 `tags`가 필요합니다."]);
+  writeFileSync(post, blank.replace("draft: true\n", ""));
+  assert.deepEqual(missing(), ["block frontmatter에 `description`가 필요합니다.", "block frontmatter에 `tags`가 필요합니다."]);
+
   assert.match(readFileSync(post, "utf8"), /^title: "계약 \\"확인\\""$/m);
   writeFileSync(post, [
     "---", 'title: "계약"', 'description: "설명"', "date: 2026-13-40", "category: JPA", "tags:", "  - JPA", "series: 없는-시리즈", "---",
@@ -69,6 +74,23 @@ try {
   assert.notEqual(rejected.status, 0);
   assert.match(rejected.stderr, /\[studio-verify\] content:check failed/);
 
+  // One process answers every request, in order, until its input closes.
+  const requests = [
+    { id: 1, post: "jpa/studio-contract.md", source: "---\ntitle: x\n---\n\n## 제목\n\n> [!TIP] 상자\n> [[없는 글]] ![그림](a%20b.png)\n\n---\n\n끝\n\n---\n" },
+    { id: 2, post: "jpa/studio-contract.md", source: "```image-grid\n잘못된 줄\n```" },
+    { id: 3, post: "ui-preview/04-obsidian.md", source: "본문\n\n---\n\n[[persistence-context]]" }
+  ];
+  const rendered = run("render", [], requests.map((request) => JSON.stringify(request)).join("\n"));
+  assert.equal(rendered.status, 0, rendered.stderr);
+  const [page, broken, other] = rendered.stdout.trim().split("\n").map((line) => JSON.parse(line));
+  assert.match(page.html, /^<!--line:5-->\n<h2 id="제목">제목<\/h2>\n<!--line:7-->\n<div class="markdown-alert markdown-alert-tip"/);
+  assert.match(page.html, /<!--line:10-->\n<hr>\n<!--line:12-->\n<p>끝<\/p>/);
+  assert.match(page.html, /<img src="a%20b\.png"/);
+  assert.deepEqual([broken.id, broken.html], [2, undefined]);
+  assert.match(broken.error, /^Invalid image-grid line/);
+  assert.match(other.html, /<!--line:3-->/);
+  assert.match(other.html, /href="\/blog\/jpa\/persistence-context\/"/);
+
   const formatted = run("format", [], "## 제목\n본문  \n\n\n\n끝 \n");
   assert.equal(formatted.status, 0, formatted.stderr);
   assert.equal(formatted.stdout, "## 제목\n\n본문  \n\n끝\n");
@@ -76,4 +98,4 @@ try {
   rmSync(copy, { recursive: true, force: true });
 }
 
-console.log("[studio-contract] Passed for check, verify, format and newPost.");
+console.log("[studio-contract] Passed for check, verify, format, newPost and render.");
