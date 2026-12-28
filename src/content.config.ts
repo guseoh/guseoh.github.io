@@ -62,7 +62,9 @@ const blogSchema = z.object({
 
 const blog = defineCollection({
   loader: glob({
-    pattern: "**/[!_]*.md",
+    // Use [^_], not [!_]: Astro's dev watcher does not read [!_] as a negated class,
+    // so edited posts would not reload. Covered by scripts/content-glob.test.mjs.
+    pattern: "**/[^_]*.md",
     base: "./src/content/blog",
     // URL slug = file path, lowercased, spaces to hyphens (e.g. DB/flyway/flyway.md
     // -> db/flyway/flyway). A frontmatter slug overrides it. Scripts mirror this
