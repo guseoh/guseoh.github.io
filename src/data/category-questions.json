@@ -1,0 +1,17 @@
+[
+  {
+    "categorySlug": "jpa",
+    "questions": [
+      { "question": "엔티티의 변경을 JPA는 어떻게 알아낼까?", "postSlug": "jpa/persistence-context" },
+      { "question": "객체 참조를 데이터베이스의 외래 키로 어떻게 매핑할까?", "postSlug": "jpa/relationship-mapping" }
+    ]
+  },
+  {
+    "categorySlug": "spring-security",
+    "questions": [
+      { "question": "인증과 인가는 어떤 차이가 있을까?", "postSlug": "security/basic1" },
+      { "question": "로그인 후 다음 요청에서도 사용자를 어떻게 기억할까?", "postSlug": "security/basic2" },
+      { "question": "보안 처리를 Controller마다 직접 구현하면 어떤 문제가 생길까?", "postSlug": "security/basic3" }
+    ]
+  }
+]

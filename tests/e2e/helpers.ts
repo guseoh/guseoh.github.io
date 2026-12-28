@@ -20,6 +20,8 @@ export const KEY_ROUTES = [
   "/blog/",
   "/search/?q=JPA",
   "/categories/",
+  "/categories/jpa/",
+  "/categories/spring-security/",
   "/tags/",
   "/series/",
   "/about/",
